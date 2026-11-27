@@ -1,6 +1,6 @@
 # ADR-0008: Storefront = Next.js App Router; Saleor Storefront UI adapted under FSL
 
-Status: Accepted (2026-11-06), amended 2026-11-19 (see "Amendment")
+Status: Accepted (2026-11-06), amended 2026-11-19 (see "Amendment") and 2026-11-27 ("Our own look")
 
 ## Context
 `../saleor-storefront` ("Paper") is licensed FSL-1.1-ALv2 (Functional Source License), not BSD. It
@@ -36,6 +36,24 @@ sensible. The last sentence of the decision is replaced by:
   license; not legal advice.)
 - **No Saleor or Paper trademarks**: no Paper logo, name or "Paper sign". The shop name is used,
   as in the dashboard (M1.1.6).
+
+## Amendment (2026-11-27, owner decision): our own look
+The owner finds the storefront generic ("boring", "AI slop") and wants the shop, now named
+**Homely**, to have its own taste (PLAN M17). Changes to the 2026-11-19 amendment:
+
+- **The visual language is ours.** Colour, type, spacing, imagery, the choice of icons and the
+  composition of editorial sections (home, category landing pages, navigation) are designed by
+  the lead with the owner and recorded in `docs/design/`. They are not copied from Paper.
+- **Paper's structure stays where it serves us.** Page structure, flows, accessibility behaviour
+  and component skeletons may still be adapted under the 2026-11-19 rules.
+- **Headers:** a file adapted from Paper keeps its FSL header after restyling, because it is still
+  a derivative. A file written new for the redesign has no header. Nobody rewrites a Paper-derived
+  file just to drop its header.
+- The dashboard is unaffected: it still matches Saleor Dashboard.
+
+Consequences: + the shop's look fits its products and customers. − There is no Paper source to
+compare visual details against, so design review becomes the lead's screenshot review
+(`scripts/ai/shots.sh`) plus the owner's sign-off.
 
 ## Alternatives
 - Vite SPA storefront: simpler, but no SSR/SEO and the checkout token ends up in JS-readable storage.

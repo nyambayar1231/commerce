@@ -2,7 +2,7 @@
 # Starts the OpenCode implementer in a persistent Herdr (hc) terminal and hands it a brief.
 #
 #   scripts/ai/spawn.sh <name> <brief.md> [--cwd <dir>] [--model implement|ui|<provider/model>]
-#                       [--role implementer|tester]
+#                       [--role implementer|tester|researcher]
 #
 #   name   Herdr terminal name, 1-32 chars of a-z 0-9 - _ (also used for the evidence files)
 #   brief  Markdown task brief (template: docs/ai-workflow/prompts/). It is copied to
@@ -14,7 +14,9 @@
 #          ui        = OC_MODEL_UI (storefront UI), or an explicit provider/model.
 #   --role which agent: implementer (default; writes code) or tester (.opencode/agents/tester.md:
 #          walks the QA environment in the browser and writes only .ai/test-reports/; it never
-#          counts as a writer, so it may run next to an implementer in the same directory).
+#          counts as a writer, so it may run next to an implementer in the same directory),
+#          or researcher (.opencode/agents/researcher.md: reads public web pages and writes only
+#          .ai/research/; no browser; never a writer either).
 #
 # Run it from the orchestrator's terminal inside Herdr: the worker becomes its child, reports
 # with `hc send <orchestrator>`, and `hc wait --children any` returns when it finishes.
@@ -40,7 +42,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 [[ "$name" =~ ^[a-z0-9][a-z0-9_-]{0,31}$ ]] || die "name must be 1-32 chars of a-z 0-9 - _"
-[[ "$role" == implementer || "$role" == tester ]] || die "--role must be implementer or tester"
+[[ "$role" =~ ^(implementer|tester|researcher)$ ]] || die "--role must be implementer, tester or researcher"
 [[ -f "$brief" ]] || die "brief not found: $brief"
 
 if [[ -z "$cwd" ]]; then
@@ -59,7 +61,7 @@ if "$HC" get "$name" >/dev/null 2>&1; then
   die "a terminal named '$name' already exists (hc get $name); pick another name or stop it"
 fi
 
-# One writer per working directory (a tester writes no code, so it is never refused here).
+# One writer per working directory (testers and researchers write no code: never refused here).
 if [[ "$role" == implementer ]]; then
   for addr in $("$HC" ls --json | "$JQ" -r '.terminals[].address'); do
     info="$("$HC" get --json "$addr" 2>/dev/null || true)"
@@ -99,7 +101,7 @@ brief_copy="$AI_DIR/briefs/$name.md"
 [[ "$(cd "$(dirname "$brief")" && pwd)/$(basename "$brief")" == "$brief_copy" ]] || cp "$brief" "$brief_copy"
 
 writes=1
-[[ "$role" == tester ]] && writes=0
+[[ "$role" == implementer ]] || writes=0
 config_content="$("$JQ" -cn --arg a "$role" --arg m "$model" '{default_agent: $a, model: $m}')"
 
 launch="$("$HC" run --bg --json --name "$name" --cwd "$cwd" \

@@ -3,13 +3,15 @@
 Hierarchical roadmap. Only the owner advances status to **Approved**; an agent never starts a
 milestone that is not Approved and stops after each sub-milestone.
 
-Status legend: `Draft` → `Approved` → `In progress` → `Done` (or `Deferred`).
+Status legend: `Draft` → `Approved` → `In progress` → `Review` (waits for the owner's sign-off) →
+`Done` (or `Deferred`).
 
 | Milestone | Title | Status |
 |---|---|---|
 | M11 | Dashboard in Mongolian and English | In progress |
 | M4 | Storefront (Paper-like, production ready) | In progress |
 | M16 | Real payments (Wire first, QPay direct later) | In progress |
+| M17 | Storefront redesign: Homely's own look | In progress |
 
 Finished milestones are removed from this file; their specs, results and decisions are in git
 history (`git log -- PLAN.md`), the ADRs and ARCHITECTURE.md. Done so far: P0 (planning), M0
@@ -580,3 +582,36 @@ company first if the shop should be paid as a company.
 **Owner actions:** apply to Wire (done 2026-11-26) and send the lead its answers (fee per method, test mode,
 refund API, payout timing, onboarding time); apply to QPay after the storefront is deployed;
 optionally a bank's card e-commerce contract later for foreign Visa/Mastercard.
+
+## M17 — Storefront redesign: Homely's own look
+
+**Approved by the owner on 2026-11-27.** The live storefront looks like a template: Paper's grey
+placeholder tokens, a text-only hero, grey category tiles, and products without photos or stock.
+Goal: a shop with its own taste. That means a brand ("Homely"), real product photos, category
+navigation that makes a deep tree (modelled on shoppy.mn) easy to use, and a visual language of
+our own. Paper's page structure and flows stay (ADR-0008, amendment 2026-11-27). Checkout,
+payment and auth logic don't change.
+
+**Team** (`docs/ai-workflow/README.md`): the lead is design director. It owns the direction, the
+design system, every spec, the visual review of every screenshot, and the Mongolian copy with the
+owner. DeepSeek V4.1 Flash researches (`researcher`), builds (`implementer`) and tests (`tester`);
+a brief that fails review twice goes to GLM-5.3, then Sonnet. Shared knowledge is in
+`docs/design/`. Evidence for every UI step: `scripts/ai/shots.sh` before and after, at 390 and
+1440 px.
+
+**Branch:** the work lands on a `redesign` branch. It merges into `main`, which deploys, only when
+the owner has approved a complete set, so production never shows half a redesign.
+
+| Step | What | Status |
+|---|---|---|
+| M17.0 | Content and brand [owner]: the name "Homely" in the shop settings, consistent product photos (guide from M17.1), the category tree, category images, the `featured-products` collection, `navbar` and `footer` menus, stock | In progress |
+| M17.1 | Research and direction [researcher, lead]: product photo research and a shooting guide for the owner; category navigation research; 2–3 design directions as private mockup pages (home, category navigation, product page); the owner picks one | In progress |
+| M17.2 | Design system in code: `brand.css` tokens (colour, type with Mongolian Cyrillic, radius, spacing), fonts, buttons, inputs, cards, badges, header and footer; `docs/design/system.md` and `anti-patterns.md` | Draft |
+| M17.3 | Category navigation: desktop menu, mobile, category landing pages | Draft |
+| M17.4 | Home | Draft |
+| M17.5 | Product list and product card, with the no-photo and sold-out states | Draft |
+| M17.6 | Product page | Draft |
+| M17.7 | Cart, checkout, account and sign-in: looks only, logic untouched | Draft |
+| M17.8 | Design QA and merge: tester journeys with the design checklist, axe, Lighthouse, the M4.10 follow-ups (footer contrast, card heading order and link labels, PDP mobile LCP), the owner's review, merge to `main` | Draft |
+
+Each step from M17.2 on needs the owner's approval, given once the direction is chosen.

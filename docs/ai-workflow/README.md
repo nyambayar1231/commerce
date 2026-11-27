@@ -17,6 +17,14 @@ Built and verified with Herdr core `hc` 0.1.18, OpenCode 2.2.6 and Claude Code (
 | **Implementer: GLM** | OpenCode Go, `OC_MODEL_UI` (GLM-5.3) | `spawn.sh <name> <brief> --model ui` | Storefront UI adapted from Paper (pages, components) |
 | **Implementer: Sonnet** | Claude Code subagent (`model: sonnet`, worktree) | the lead's Agent tool | Security- and state-critical code: scaffolds and conventions, sessions/auth, cart, checkout, e2e, deploy |
 | **Implementer: Haiku** | Claude Code subagent (`model: haiku`, worktree) | the lead's Agent tool | Mechanical, fully specified work: message catalogs, translation drafts, SEO files, license headers |
+| **Researcher** | OpenCode Go, DeepSeek V4.1 Flash (`.opencode/agents/researcher.md`) | `spawn.sh <name> <brief> --role researcher --cwd .` | One research question per brief (template `prompts/research.md`); reads public web pages only (no browser), writes only `.ai/research/` |
+| **Tester** | OpenCode Go, DeepSeek V4.1 Flash (`.opencode/agents/tester.md`) | `spawn.sh <name> <brief> --role tester --cwd .` | Walks the QA environment in the browser (below) |
+
+**Storefront redesign (PLAN M17, owner 2026-11-27):** the lead is also design director: direction,
+design system (`docs/design/`), specs and the visual review of every screenshot. DeepSeek V4.1
+Flash builds the storefront UI too, because it costs far less than GLM-5.3 on OpenCode Go
+(monthly limit $100 vs. $200, about 43,300 vs. 2,640 requests per 5 hours, Go docs 2026-11-27);
+GLM-5.3 is the first escalation.
 
 All implementers follow the same `AGENTS.md` and the same brief template, and the lead treats their
 work the same way: it reads the real diff and runs the checks itself. Owner decision 2026-11-19
@@ -74,6 +82,7 @@ scripts/ai/stop.sh <name>           # end it (worktrees are kept)
 | `scripts/ai/collect.sh <name> [--cwd d]` | `.ai/evidence/<name>-<time>.md`: commits, status, full diff, new files, then the worker's report |
 | `scripts/ai/verify.sh [--quick] [--build] [--dir d]` | lint, typecheck, tests (serialized on the shared test DB), schema/codegen drift, optional build |
 | `scripts/ai/stop.sh <name>\|--all` | Ends implementers this setup started; never other terminals |
+| `scripts/ai/shots.sh <out> <url>… [--full]` | Screenshots at 390 and 1440 px with the e2e Playwright (headless, signed out), for design review |
 
 Runtime files live in `.ai/` (gitignored): `briefs/`, `evidence/`, the worker's `.ai/report.md`.
 
