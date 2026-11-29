@@ -5,11 +5,44 @@
 
 import { Eye, EyeOff, Lock, Mail, User } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type InputHTMLAttributes, type ReactNode, useState } from "react";
+import {
+  type InputHTMLAttributes,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useFormStatus } from "react-dom";
 import type { AuthActionState, AuthErrorKey, AuthField } from "@/lib/auth/types";
 import { cn } from "@/lib/utils";
 import { Button } from "@/ui/components/ui/button";
+
+/**
+ * For a form whose success replaces it with a message: `key` remounts the form (a fresh
+ * `useActionState`). `reset` is the "try again" button; the form is also reset when the shopper
+ * leaves after a success, because Next keeps a left page's state (`cacheComponents` hides the
+ * page in a React Activity, which runs effect cleanups). Reset only after a success, so typed
+ * values survive a quick look at another page.
+ */
+export function useResettableForm() {
+  const [key, setKey] = useState(0);
+  const succeeded = useRef(false);
+  const reset = useCallback(() => {
+    succeeded.current = false;
+    setKey((k) => k + 1);
+  }, []);
+  const onSuccess = useCallback((value: boolean) => {
+    succeeded.current = value;
+  }, []);
+  useEffect(
+    () => () => {
+      if (succeeded.current) reset();
+    },
+    [reset],
+  );
+  return { key, reset, onSuccess };
+}
 
 /** Card shell shared by the auth pages (Paper's `AuthFormSection` + card). */
 export function AuthCard({
