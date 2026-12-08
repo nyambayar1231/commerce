@@ -10,6 +10,7 @@
     "includes": [
       "**",
       "!**/*.md",
+      "!.claude/skills",
       "!packages/db/drizzle",
       "!apps/api/schema.graphql",
       "!apps/dashboard/src/assets",

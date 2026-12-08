@@ -12,6 +12,8 @@ Status legend: `Draft` → `Approved` → `In progress` → `Review` (waits for 
 | M4 | Storefront (Paper-like, production ready) | In progress |
 | M16 | Real payments (Wire first, QPay direct later) | In progress |
 | M17 | Storefront redesign: Homely's own look | In progress |
+| M18 | Facebook and Instagram: catalog, ads and an AI reply bot | Draft |
+| M19 | Store and chat sales: hidden-online products, order source, counter checkout with barcodes | Draft |
 
 Finished milestones are removed from this file; their specs, results and decisions are in git
 history (`git log -- PLAN.md`), the ADRs and ARCHITECTURE.md. Done so far: P0 (planning), M0
@@ -605,7 +607,7 @@ the owner has approved a complete set, so production never shows half a redesign
 | Step | What | Status |
 |---|---|---|
 | M17.0 | Content and brand [owner]: the name "Homely" in the shop settings, consistent product photos (guide from M17.1), the category tree, category images, the `featured-products` collection, `navbar` and `footer` menus, stock | In progress |
-| M17.1 | Research and direction [researcher, lead]: product photo research and a shooting guide for the owner; category navigation research; 2–3 design directions as private mockup pages (home, category navigation, product page); the owner picks one | In progress |
+| M17.1 | Research and direction [researcher, lead]: product photo research and a shooting guide for the owner; category navigation research; 2–3 design directions as private mockup pages (home, category navigation, product page); the owner picks one. Research done (`docs/design/research/`, 2026-11-27 and 2026-12-08); three directions drafted 2026-12-09 on a private design canvas (A price first, B calm home store, C facts first): waits for the owner's pick | In progress |
 | M17.2 | Design system in code: `brand.css` tokens (colour, type with Mongolian Cyrillic, radius, spacing), fonts, buttons, inputs, cards, badges, header and footer; `docs/design/system.md` and `anti-patterns.md` | Draft |
 | M17.3 | Category navigation: desktop menu, mobile, category landing pages | Draft |
 | M17.4 | Home | Draft |
@@ -615,3 +617,141 @@ the owner has approved a complete set, so production never shows half a redesign
 | M17.8 | Design QA and merge: tester journeys with the design checklist, axe, Lighthouse, the M4.10 follow-ups (footer contrast, card heading order and link labels, PDP mobile LCP), the owner's review, merge to `main` | Draft |
 
 Each step from M17.2 on needs the owner's approval, given once the direction is chosen.
+
+## M18 — Facebook and Instagram: catalog, ads and an AI reply bot
+
+**Draft, written by the lead at the owner's request on 2026-12-01; not approved.** In Mongolia
+customers find shops on Facebook, and the owner already has a Facebook Page. Goal: Facebook (and
+later Instagram) sends people to our storefront. The products appear in a Meta catalog that
+updates itself, and an AI assistant answers product questions in Messenger and in post comments
+from live catalog data. The owner can step into any conversation at any time. Payment stays on our
+storefront: Meta ended checkout inside Facebook and Instagram on 2025-09-04 and now sends buyers
+to the seller's own website (notice on Meta's commerce "Seller Integration" guide, read
+2026-12-01). Whether Shops and product tags in posts are offered to a Mongolian Page is
+unconfirmed; M18.0 checks it in Commerce Manager.
+
+**Design** (written into ADR-0017 and an ARCHITECTURE section in M18.3, before any bot code):
+- **Intake:** a new API module `apps/api/src/modules/meta/`. It adds `GET /webhooks/meta` (Meta's
+  verify-token challenge) and `POST /webhooks/meta` (the `X-Hub-Signature-256` HMAC-SHA256 over
+  the raw body, checked against the app secret) to `webhookRoute.ts`, next to Wire. It answers
+  200 at once, stores the event once (deduplicated by message or comment id) and queues a
+  pg-boss job. Nothing slow runs inside the request.
+- **Bot job (worker):** an AI model with read-only tools only: search products; price and stock
+  of a variant in the channel; product link; delivery methods and prices; the shop's FAQ text from
+  the dashboard; order status, but only after the order number and the phone or email match.
+  It replies through Meta's Send API, as a public comment reply, or as a private reply (one DM to a
+  commenter, within 7 days). It answers only from tool results: no invented prices, discounts or
+  delivery dates. When unsure, it hands over to the owner.
+- **Owner and bot together:** Meta's Conversation Routing (which replaced the Handover Protocol).
+  When a person replies from the Page's inbox (Meta Business Suite), Meta sends an echo that
+  doesn't carry our app id, and the bot goes quiet in that conversation for a set time (default
+  12 h). The bot hands over by itself for complaints, custom or bulk orders, payment problems,
+  low confidence, or when asked for a person, and the owner gets an email through the existing
+  outbox. The owner keeps using Business Suite on the phone; no inbox is built in our dashboard.
+- **Guardrails:** the bot says it's an automated assistant, has a per-customer rate limit, logs
+  Meta ids rather than message text, keeps conversations only for a set period (decided in
+  M18.3), and has an on/off switch in the dashboard that takes effect at once.
+- **Secrets:** the Meta app secret, a long-lived Page token (system user) and the verify token go
+  in the deploy's secret store like Wire's key (docs/deploy.md). The AI provider's key goes there
+  too.
+
+| Step | What | Needs | Status |
+|---|---|---|---|
+| M18.0 | Meta setup without code [owner, lead guides]: "Shop now" button and website on the Page, `m.me` link, Business Suite with keyword auto-replies as a stopgap, a Meta Business portfolio, business verification, a Meta developer app, a check in Commerce Manager of whether catalogs and Shops are offered for a Mongolian Page, and a privacy policy and data-deletion page as CMS pages (M15) | — | Draft |
+| M18.1 | Product feed [implementer]: public `GET /feeds/meta.csv` from products that are published and visible in the channel: one row per variant (`id`, `item_group_id` = product, `title`, plain-text `description` from EditorJS, `availability` from stock, `condition`, `price` as `12000 MNT` via `@commerce/contracts`, `link`, `image_link`, `brand`). It is cached and tested. It needs a new storefront-URL setting in the API config (today email links take their URL from the client). The owner connects it in Commerce Manager as a scheduled fetch | M18.0 | Draft |
+| M18.2 | Meta Pixel and Conversions API [Sonnet]: Pixel in the storefront (`ViewContent`, `AddToCart`, `InitiateCheckout`, `Purchase`), CSP in `proxy.ts` updated, `Purchase` also sent from the API when an order is paid (outbox job) with a shared `event_id` so Meta counts it once, a privacy notice. Only if the owner wants ads (decision 3) | M18.1, M16.5 live | Draft |
+| M18.3 | Bot ADR and design [lead]: ADR-0017 (Proposed) and an ARCHITECTURE section: tables (events for dedupe, conversation state: page-scoped user id, bot paused until, handed over), tools, prompt in Mongolian, hand-over rules, the Meta permission list checked against Meta's docs (expected: `pages_messaging`, `pages_manage_metadata`, `pages_read_engagement`, `pages_read_user_content`, `pages_manage_engagement`, Human Agent), retention, cost limits | M18.0, decision 2 | Draft |
+| M18.4 | Webhook intake [lead]: the routes, signature check, dedupe, the job queue, the migration, tests against a fake Meta server (bad signature, replay, duplicate, oversize body) | M18.3 | Draft |
+| M18.5 | Messenger replies [lead or Sonnet]: the bot job, the tools over the catalog, inventory, shipping and order modules' `index.ts`, the Send API client (plain `fetch`), the 24-hour window respected, an evaluation set of about 50 Mongolian customer questions (tests with a fake model, plus a script for a live run the lead reviews) | M18.4 | Draft |
+| M18.6 | Comment replies [Sonnet]: the Page `feed` webhook; on our own posts only, one public reply and an optional private reply per comment; skip the Page's own comments, spam and angry comments (handed to the owner) | M18.5 | Draft |
+| M18.7 | Owner takeover and settings [Sonnet; dashboard page matching Saleor's settings pages]: Conversation Routing, pause on a human echo, hand-over with the owner's email, a dashboard page: bot on/off, comment replies on/off, pause length, the shop's FAQ and delivery text the bot may quote | M18.5 | Draft |
+| M18.8 | App Review and go-live [lead + owner]: the screencast and permission requests, business verification done, live test on the real Page, CloudWatch alarms (webhook failures, AI errors, reply latency), `docs/deploy.md` | M18.6, M18.7 | Draft |
+| M18.9 | Instagram [Sonnet], later: the same bot for Instagram DMs and comments (same Meta API, its own permissions) | M18.8 | Draft |
+
+**Owner decisions before approval:**
+1. When it starts: after M17 merges, in parallel with M17 (it touches the API and dashboard, and
+   M17 the storefront), or after payments go live (M16.5). Catalog ads that lead to a shop that
+   can't take payment are wasted money, so M18.2 waits for M16.5 in any case.
+2. AI provider and monthly budget. It's a new vendor and secret: the Anthropic API directly, or
+   Amazon Bedrock in our AWS account (check that the model is offered in ap-northeast-2). A small,
+   fast model is enough for these replies.
+3. Ads: whether to run Meta catalog ads at all. If not, M18.2 is dropped and the storefront stays
+   free of third-party scripts.
+4. Business verification: as the company or as the individual (same question as Wire's
+   registration in M16).
+5. What the bot must never answer and always hand over (for example price negotiation, wholesale,
+   returns), and whether conversation text is kept and for how long.
+
+**Done means:** the catalog on Meta follows the dashboard without manual work; a customer who
+asks in Messenger or under a post gets a correct Mongolian answer with live price, stock and a
+link within a minute; the owner can take over any conversation from Business Suite and the bot
+stays out of it; Meta's App Review passed; alarms in place.
+
+## M19 — Store and chat sales: hidden-online products, order source, counter checkout with barcodes
+
+**Draft, written by the lead at the owner's request on 2026-12-01; not approved.** The shop
+sells in three places: the wholesale shop (walk-in buyers, often in bulk), Facebook and Instagram
+chats, and the online store. Today `product.isPublished` means both "shown on dino-craft.lol" and
+"can be sold": staff orders refuse unpublished products (`orders/draftLines.ts`,
+`orders/draftComplete.ts`), so a product without photos can't be hidden online and still be sold
+in the shop. Adding lines one by one in "Create order" is too slow at the counter. Wholesale
+prices are out of scope (owner, 2026-12-01: built when really needed; that's Saleor channels,
+ADR-0005's extension point).
+
+**Design** (written into a new ADR and ARCHITECTURE §4's deviations table in M19.0):
+- **Published = shown online.** The storefront and checkout keep refusing unpublished products;
+  staff orders accept any product. Saleor requires the product to be published in the draft's
+  channel; Shopify's draft orders take any active product. We follow Shopify here because we have
+  one channel.
+- **Order source:** a new `Order.source` (`ONLINE`, `STORE`, `FACEBOOK`, `INSTAGRAM`, `PHONE`,
+  `OTHER`). Checkout completion sets `ONLINE`; staff choose it on a draft (default `STORE`). The
+  order list shows and filters by it. Not Saleor's `origin` (how an order was made), and not named
+  `channel`, so real channels can come later without a clash.
+- **Staff orders without an email:** a walk-in buyer may give nothing, a chat buyer only a phone.
+  The CHECK that a finalized order has `user_email` applies to `ONLINE` orders only; no
+  confirmation email is sent without an email.
+- **SKU required (owner, 2026-12-02):** every variant has an SKU: uppercase letters, digits and
+  `-`, no spaces or `#`, one per variant (for example `WGSISL105EU-WHT`). Saleor's SKU is
+  optional. The API refuses a create or update without one (`REQUIRED`); the variant list gets a
+  "no SKU" filter so the owner fills the existing ones; once none is left, a migration makes the
+  column `NOT NULL`.
+- **Barcode field (owner, 2026-12-02):** a variant's optional `barcode`, the maker's code printed on
+  the box (EAN-13, EAN-8, UPC-A, GTIN-14: digits with a valid check digit), unique. Shopify has
+  one; Saleor doesn't. The Meta feed (M18.1) can send it as `gtin`.
+- **Scanning:** a scan matches a variant's `barcode`, then its SKU; the API refuses an SKU equal to
+  another variant's barcode and the reverse, so a scan always means one variant. Our own labels
+  are Code 128 of the SKU (letters, digits and `-`), printed for items without a maker's barcode.
+  Scanner: a USB 2D scanner (owner, 2026-12-02); it types the code and Enter like a keyboard,
+  needs no driver, and also reads QR codes and phone screens. The scan field reads physical key
+  codes (`KeyboardEvent.code`), not typed characters, so a Mongolian Cyrillic keyboard layout
+  can't turn `WGS` into Cyrillic letters. Camera scanning is left out (a later step if wanted).
+- **Counter sale:** a dashboard page built only on existing mutations: the first scan creates a
+  draft (`STORE`), each scan adds the variant or adds 1 to its line, and "Complete sale"
+  finalizes, marks as paid with the payment method as the reference (cash, card terminal or bank
+  transfer; QPay invoices when M16 brings them), and fulfils at once (the buyer leaves with the
+  goods). Saleor has no such page; the lead shows a mock-up first.
+- **Not in M19:** wholesale price lists, e-barimt (VAT receipts; the owner checks with the
+  accountant what the shop must issue), cash drawer and shift totals, offline sales.
+
+| Step | What | Needs | Status |
+|---|---|---|---|
+| M19.0 | ADR and design [lead]: the decisions above, the deviations table, the counter page mock-up for the owner | M18 done | Draft |
+| M19.1 | Staff orders accept unpublished products [implementer]: `draftLines.ts` and `draftComplete.ts` drop the publish check, checkout keeps it, tests both ways | M19.0 | Draft |
+| M19.2 | Order source [implementer]: migration (column, `ONLINE` for existing checkout orders and `STORE` for existing drafts and staff orders), `Order.source`, the draft input, the order list column and filter, `schema:print`, codegen | M19.0 | Draft |
+| M19.3 | Staff orders without an email [implementer]: migration for the CHECK, `draftOrderComplete` no longer `REQUIRED` for non-online orders, a phone on the draft, no confirmation email without an email, tests | M19.2 | Draft |
+| M19.4 | Dashboard wording [implementer]: the product's publish toggle reads "Shown on online store", a warning when a published product has no media | M19.1 | Draft |
+| M19.5 | SKU and barcode on variants [implementer]: migration (`barcode` column, unique), SKU `REQUIRED` and its format, barcode check digit, the SKU-barcode clash check, both fields on the variant page and the Variants grid, the "no SKU" filter, `productVariant(barcode:)` lookup, tests | M19.0 | Draft |
+| M19.6 | Scan on the draft order page [Sonnet]: the scan field (physical key codes, Enter ends a scan, an unknown code shown clearly), lookup by barcode then SKU, add or add 1 | M19.1, M19.5 | Draft |
+| M19.7 | Counter sale page [Sonnet]: as designed, receipt from the existing order print view | M19.3, M19.6 | Draft |
+| M19.8 | Barcode labels [implementer]: print Code 128 labels of SKUs from the variant page and for selected products, sized for the owner's label printer (a new dependency for the barcode drawing, the owner approves it) | M19.5, decision 1 | Draft |
+| M19.9 | Golden path and release [lead]: a Playwright path (hidden product sold at the counter by scanning a barcode and an SKU, an online checkout still refusing it), deploy, a real-scanner check by the owner, then the `NOT NULL` migration on SKU once the owner has filled every one | M19.7, M19.8 | Draft |
+
+**Owner decisions (2026-12-02):** a `barcode` field; a USB scanner; payment method at the counter
+is a simple choice for now; M19 starts after M18; the SKU rule above, SKU required.
+
+**Still open:**
+1. The label printer and label size (needed by M19.8 only).
+
+**Done means:** a product without photos is hidden on dino-craft.lol but can be sold in the shop
+and through chats; every order shows where it came from; a walk-in sale of several items takes
+one scan per item and one click to finish, with stock taken off at once.

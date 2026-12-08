@@ -17,7 +17,7 @@ Built and verified with Herdr core `hc` 0.1.18, OpenCode 2.2.6 and Claude Code (
 | **Implementer: GLM** | OpenCode Go, `OC_MODEL_UI` (GLM-5.3) | `spawn.sh <name> <brief> --model ui` | Storefront UI adapted from Paper (pages, components) |
 | **Implementer: Sonnet** | Claude Code subagent (`model: sonnet`, worktree) | the lead's Agent tool | Security- and state-critical code: scaffolds and conventions, sessions/auth, cart, checkout, e2e, deploy |
 | **Implementer: Haiku** | Claude Code subagent (`model: haiku`, worktree) | the lead's Agent tool | Mechanical, fully specified work: message catalogs, translation drafts, SEO files, license headers |
-| **Researcher** | OpenCode Go, DeepSeek V4.1 Flash (`.opencode/agents/researcher.md`) | `spawn.sh <name> <brief> --role researcher --cwd .` | One research question per brief (template `prompts/research.md`); reads public web pages only (no browser), writes only `.ai/research/` |
+| **Researcher** | OpenCode Go, DeepSeek V4.1 Flash (`.opencode/agents/researcher.md`) | `spawn.sh <name> <brief> --role researcher --cwd .` | One research question per brief (template `prompts/research.md`); reads public web pages, and with full `browse` access in the owner's Chrome (owner, 2026-12-08; no purchases, posts or personal data); writes only `.ai/research/` |
 | **Tester** | OpenCode Go, DeepSeek V4.1 Flash (`.opencode/agents/tester.md`) | `spawn.sh <name> <brief> --role tester --cwd .` | Walks the QA environment in the browser (below) |
 
 **Storefront redesign (PLAN M17, owner 2026-11-27):** the lead is also design director: direction,
