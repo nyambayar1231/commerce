@@ -209,8 +209,6 @@
     "password": "Нууц үг",
     "newPassword": "Шинэ нууц үг",
     "confirmPassword": "Нууц үгээ давтах",
-    "firstName": "Нэр",
-    "lastName": "Овог",
     "passwordHint": "Хамгийн багадаа 8 тэмдэгт",
     "showPassword": "Нууц үгийг харуулах",
     "hidePassword": "Нууц үгийг нуух",

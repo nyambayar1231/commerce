@@ -109,11 +109,8 @@ test("a guest buys a product", async ({ page }) => {
 test("a customer signs up, confirms by email, logs in and buys", async ({ page, request }) => {
   await page.goto("/signup");
   await checkAxe(page, "signup");
-  await page.getByLabel(mn.auth.lastName, { exact: true }).fill("Доржийн");
-  await page.getByLabel(mn.auth.firstName, { exact: true }).fill("Бат");
   await page.getByLabel(mn.auth.email, { exact: true }).fill(customerEmail);
   await page.getByLabel(mn.auth.password, { exact: true }).fill(customerPassword);
-  await page.getByLabel(mn.auth.confirmPassword, { exact: true }).fill(customerPassword);
   await page.getByRole("button", { name: mn.auth.signup.submit }).click();
   await expect(page.getByRole("heading", { name: mn.auth.signup.successTitle })).toBeVisible();
 

@@ -256,30 +256,24 @@ describe("logout", () => {
 });
 
 describe("register", () => {
-  const fields = { email: "a@b.mn", password: "12345678", confirm: "12345678" };
+  const fields = { email: "a@b.mn", password: "12345678" };
 
   it("validates first", async () => {
-    const { state } = await run(
-      actions.register(idle, form({ email: "a@b.mn", password: "123", confirm: "1" })),
-    );
+    const { state } = await run(actions.register(idle, form({ email: "a@b.mn", password: "123" })));
     expect(state).toMatchObject({
       status: "error",
-      fieldErrors: { password: "passwordTooShort", confirm: "passwordsMismatch" },
+      fieldErrors: { password: "passwordTooShort" },
     });
     expect(mutate).not.toHaveBeenCalled();
   });
-  it("sends the confirmation URL built from STOREFRONT_URL and shows success", async () => {
+  it("sends only the email, password and confirmation URL, and shows success", async () => {
     mutateAnswers({ AccountRegister: ok({ accountRegister: { errors: [] } }) });
-    const { state } = await run(
-      actions.register(idle, form({ ...fields, firstName: "Ану", lastName: "Бат" })),
-    );
+    const { state } = await run(actions.register(idle, form(fields)));
     expect(state).toEqual({ status: "success", email: "a@b.mn" });
     expect(callsOf("AccountRegister")[0]?.[1].variables).toEqual({
       input: {
         email: "a@b.mn",
         password: "12345678",
-        firstName: "Ану",
-        lastName: "Бат",
         redirectUrl: "http://localhost:3007/confirm-account",
       },
     });

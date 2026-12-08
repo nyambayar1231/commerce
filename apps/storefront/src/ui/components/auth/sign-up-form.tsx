@@ -20,6 +20,10 @@ import {
 const idle: AuthActionState = { status: "idle" };
 
 /**
+ * Email and password only (owner, 2026-12-08): no name and no "repeat password", like shoppy.mn;
+ * the eye button lets the shopper check what they typed. Names are added later in the account
+ * settings or come from the first delivery address.
+ *
  * The success message must not outlive the visit: with `cacheComponents` Next keeps a left page's
  * state (React Activity), so without the reset a shopper coming back to /signup would see "check
  * your email" again and could not register another address.
@@ -75,10 +79,6 @@ function SignUpAttempt({
     >
       <form action={formAction} className="space-y-4">
         <FormError state={state} />
-        <div className="grid grid-cols-2 gap-4">
-          <Field name="lastName" icon="user" label={t("lastName")} autoComplete="family-name" />
-          <Field name="firstName" icon="user" label={t("firstName")} autoComplete="given-name" />
-        </div>
         <Field
           name="email"
           type="email"
@@ -102,16 +102,6 @@ function SignUpAttempt({
           required
           minLength={8}
           error={fieldError(state, "password")}
-        />
-        <Field
-          name="confirm"
-          type="password"
-          icon="lock"
-          placeholder={t("placeholders.password")}
-          label={t("confirmPassword")}
-          autoComplete="new-password"
-          required
-          error={fieldError(state, "confirm")}
         />
         <SubmitButton label={t("signup.submit")} pendingLabel={t("signup.submitting")} />
       </form>

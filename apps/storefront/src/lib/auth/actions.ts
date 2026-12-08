@@ -159,7 +159,7 @@ export async function register(
 ): Promise<AuthActionState> {
   const email = textField(formData, "email").trim();
   const password = textField(formData, "password");
-  const errors = validateRegister({ email, password, confirm: textField(formData, "confirm") });
+  const errors = validateRegister({ email, password });
   if (errors) return invalid(errors, email);
 
   const result = await mutate(AccountRegisterDocument, {
@@ -167,8 +167,6 @@ export async function register(
       input: {
         email,
         password,
-        firstName: textField(formData, "firstName").trim(),
-        lastName: textField(formData, "lastName").trim(),
         redirectUrl: `${getEnv().storefrontUrl}/confirm-account`,
       },
     },

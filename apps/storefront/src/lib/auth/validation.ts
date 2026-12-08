@@ -30,28 +30,25 @@ export function validateLogin(input: { email: string; password: string }): Field
   });
 }
 
-/** A new password with its confirmation. */
+function newPasswordError(password: string): AuthErrorKey | undefined {
+  if (password === "") return "passwordRequired";
+  return password.length < MIN_PASSWORD_LENGTH ? "passwordTooShort" : undefined;
+}
+
+/** A new password with its confirmation (set-password after a reset link). */
 export function validateNewPassword(input: {
   password: string;
   confirm: string;
 }): FieldErrors | null {
   return compact({
-    password:
-      input.password === ""
-        ? "passwordRequired"
-        : input.password.length < MIN_PASSWORD_LENGTH
-          ? "passwordTooShort"
-          : undefined,
+    password: newPasswordError(input.password),
     confirm: input.password !== input.confirm ? "passwordsMismatch" : undefined,
   });
 }
 
-export function validateRegister(input: {
-  email: string;
-  password: string;
-  confirm: string;
-}): FieldErrors | null {
-  return compact({ email: emailError(input.email), ...validateNewPassword(input) });
+/** Sign-up: an email and a new password, no confirmation field. */
+export function validateRegister(input: { email: string; password: string }): FieldErrors | null {
+  return compact({ email: emailError(input.email), password: newPasswordError(input.password) });
 }
 
 export function validateEmail(email: string): FieldErrors | null {

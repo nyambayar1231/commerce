@@ -32,13 +32,14 @@ describe("validation", () => {
     });
   });
   it("validateRegister combines the email and password rules", () => {
-    expect(
-      validateRegister({ email: "a@b.mn", password: "12345678", confirm: "12345678" }),
-    ).toBeNull();
-    expect(validateRegister({ email: "x", password: "123", confirm: "1234" })).toEqual({
+    expect(validateRegister({ email: "a@b.mn", password: "12345678" })).toBeNull();
+    expect(validateRegister({ email: "x", password: "123" })).toEqual({
       email: "invalidEmail",
       password: "passwordTooShort",
-      confirm: "passwordsMismatch",
+    });
+    expect(validateRegister({ email: "", password: "" })).toEqual({
+      email: "required",
+      password: "passwordRequired",
     });
   });
   it("validateEmail", () => {
