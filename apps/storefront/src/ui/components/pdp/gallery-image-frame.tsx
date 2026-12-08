@@ -28,10 +28,10 @@ export const PDP_GALLERY_IMAGE_CLIP_CLASS =
  * element box, so an ancestor `overflow:hidden` viewport can never clip them.
  */
 export const PDP_GALLERY_IMAGE_FOCUS_OVERLAY_CLASS =
-  "pointer-events-none absolute inset-0 rounded-[inherit] ring-inset ring-ring transition-[box-shadow] group-focus-visible:ring-2";
+  "pointer-events-none absolute inset-0 rounded-[inherit] ring-inset ring-ring transition-shadow group-focus-visible:ring-2";
 
 /** Marks the focusable shell as a group and removes the default outline. */
-export const PDP_GALLERY_IMAGE_FOCUS_CLASS = "group focus-visible:outline-none";
+export const PDP_GALLERY_IMAGE_FOCUS_CLASS = "group focus-visible:outline-hidden";
 
 /** Outer tap-to-zoom `<button>` shell — rounded, no overflow clip (the ring is an inset overlay). */
 export const PDP_GALLERY_IMAGE_ZOOM_TRIGGER_CLASS = cn(
@@ -45,7 +45,7 @@ export function galleryImageFrameClass(...mix: ClassValue[]) {
 
 /** Empty-state hero tile (the gallery's no-image block). */
 export const PDP_GALLERY_EMPTY_IMAGE_FRAME_CLASS = galleryImageFrameClass(
-  "flex aspect-[4/5] w-full items-center justify-center",
+  "flex aspect-4/5 w-full items-center justify-center",
 );
 
 interface GalleryImageFrameProps extends React.ComponentProps<"div"> {

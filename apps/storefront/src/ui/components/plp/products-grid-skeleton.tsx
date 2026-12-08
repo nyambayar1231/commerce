@@ -28,7 +28,7 @@ export function ProductsGridSkeleton({
             key={i}
             className="animate-pulse"
           >
-            <div className="mb-4 aspect-[3/4] rounded-card bg-muted" />
+            <div className="mb-4 aspect-3/4 rounded-card bg-muted" />
             <div className="space-y-1.5">
               <div className="h-4 w-3/4 rounded bg-muted" />
               <div className="h-4 w-1/2 rounded bg-muted" />

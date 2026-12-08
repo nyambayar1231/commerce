@@ -97,7 +97,7 @@ export function ProductImageViewer({
       onClick={(event) => {
         if (event.target === dialogRef.current) close();
       }}
-      className="m-0 h-[100dvh] w-screen max-w-none overflow-hidden bg-background p-0 text-foreground"
+      className="m-0 h-dvh w-screen max-w-none overflow-hidden bg-background p-0 text-foreground"
     >
       <div className="relative isolate flex h-full w-full flex-col overflow-hidden bg-background">
         <header className="relative z-20 flex shrink-0 items-center justify-end px-4 pb-2 pt-4">

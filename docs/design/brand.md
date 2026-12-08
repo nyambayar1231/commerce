@@ -57,6 +57,23 @@ Prices are much lower than shoppy.mn's (owner, 2026-11-27), so price is the main
 here. Inference for design (M17.2): readable type at phone size, prices large and easy to compare,
 and the facts an apartment buyer checks (size, power, capacity) shown without opening tabs.
 
+## Direction (owner, 2026-12-09)
+
+**A, price first**, chosen from three directions drawn in M17.1 (private design canvas; B "calm
+home store" and C "facts first" were the others). A shop for busy people who come for a low price:
+
+- The price is the largest text on every product card; every card has its own add-to-cart button.
+- Onest (has Mongolian Ө and Ү), white ground, one cool grey family, one deep green accent
+  (#0b6b4f), corners 10–12 px.
+- Phones: a full-width search field on the first screen, a one-line delivery strip, a labelled
+  bottom bar (Нүүр, Ангилал, Сагс, Миний); categories as a side rail with the subcategories beside it.
+- No delivery day is promised ("маргааш" was dropped, owner 2026-12-09: orders can arrive the same
+  day); a real time comes back only with a rule, such as an order cut-off hour.
+- Taken from C later: a "Гол үзүүлэлт" (key specs) block on the product page, once the storefront
+  API exposes product attributes and specs are entered.
+- Risk to manage: looking like a discount marketplace. Kept calm by one accent, one grey family and
+  photos shot to `photography.md`.
+
 ## Voice
 
 *Open.* Mongolian only (ADR-0015 amendment 10). Plain, warm and specific. No "Тавтай морил"

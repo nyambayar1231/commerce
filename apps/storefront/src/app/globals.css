@@ -2,9 +2,223 @@
 /* See THIRD_PARTY_LICENSES.md */
 /* Tokens (src/styles/brand.css) are imported by the root layout, before this file. */
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@plugin "@tailwindcss/forms";
+
+@theme {
+  --color-background: oklch(var(--background));
+  --color-foreground: oklch(var(--foreground));
+
+  --color-card: oklch(var(--card));
+  --color-card-foreground: oklch(var(--card-foreground));
+
+  --color-popover: oklch(var(--popover));
+  --color-popover-foreground: oklch(var(--popover-foreground));
+
+  --color-primary: oklch(var(--primary));
+  --color-primary-foreground: oklch(var(--primary-foreground));
+
+  --color-secondary: oklch(var(--secondary));
+  --color-secondary-foreground: oklch(var(--secondary-foreground));
+
+  --color-muted: oklch(var(--muted));
+  --color-muted-foreground: oklch(var(--muted-foreground));
+
+  --color-accent: oklch(var(--accent));
+  --color-accent-foreground: oklch(var(--accent-foreground));
+
+  --color-destructive: oklch(var(--destructive));
+  --color-destructive-foreground: oklch(var(--destructive-foreground));
+
+  --color-success: oklch(var(--success));
+  --color-success-foreground: oklch(var(--success-foreground));
+
+  --color-bestseller: oklch(var(--bestseller));
+  --color-border: oklch(var(--border));
+  --color-input: oklch(var(--input));
+  --color-ring: oklch(var(--ring));
+
+  --color-inverse: oklch(var(--inverse));
+  --color-inverse-subtle: oklch(var(--inverse-subtle));
+  --color-inverse-muted: oklch(var(--inverse-muted));
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-button: var(--radius-button);
+  --radius-card: var(--radius-card);
+
+  --container-content: var(--container-content);
+  --container-wide: var(--container-wide);
+  --container-super-wide: var(--container-super-wide);
+
+  --spacing-section-sm: var(--section-space-sm);
+  --spacing-section-md: var(--section-space-md);
+  --spacing-section-lg: var(--section-space-lg);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-elevated: var(--shadow-elevated);
+  --shadow-overlay: var(--shadow-overlay);
+
+  --transition-duration-fast: var(--duration-fast);
+  --transition-duration-base: var(--duration-base);
+  --transition-duration-slow: var(--duration-slow);
+
+  --ease-standard: var(--ease-standard);
+  --ease-emphasized: var(--ease-emphasized);
+
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+
+  --text-display: var(--text-display);
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.03em;
+  --text-display--font-weight: 700;
+  --text-h1: var(--text-h1);
+  --text-h1--line-height: 1.05;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h1--font-weight: 700;
+  --text-h2: var(--text-h2);
+  --text-h2--line-height: 1.12;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h2--font-weight: 600;
+  --text-h3: var(--text-h3);
+  --text-h3--line-height: 1.25;
+  --text-h3--letter-spacing: -0.005em;
+  --text-h3--font-weight: 600;
+  --text-lead: var(--text-lead);
+  --text-lead--line-height: 1.55;
+  --text-eyebrow: var(--text-eyebrow);
+  --text-eyebrow--line-height: 1.4;
+  --text-eyebrow--letter-spacing: 0.1em;
+  --text-eyebrow--font-weight: 600;
+  --border-color-inverse: oklch(var(--border-inverse));
+
+  --default-ring-color: oklch(var(--ring));
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-skeleton-delayed: skeleton-fade-in 0.2s ease-in 0.25s forwards;
+  --animate-skeleton-delayed-long: skeleton-fade-in 0.2s ease-in 0.4s forwards;
+  --animate-cart-badge-pop: cart-badge-pop 0.3s ease-out;
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+  @keyframes skeleton-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes cart-badge-pop {
+    0% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.4);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: oklch(var(--border));
+  }
+}
+
+/* Canonical page-width containers — bundle centering + responsive gutters + a width token,
+ * so the `mx-auto max-w-7xl px-4 sm:px-6 lg:px-8` incantation lives in ONE place.
+ * Optional and additive: plain Tailwind (`mx-auto max-w-7xl px-4 …`) still works everywhere.
+ * Width is a design choice — `container-full` is a first-class option, not a hack. */
+
+@utility container-prose {
+  @apply mx-auto w-full px-4 sm:px-6 lg:px-8;
+  max-width: var(--container-prose);
+}
+
+@utility container-content {
+  @apply mx-auto w-full px-4 sm:px-6 lg:px-8;
+  max-width: var(--container-content);
+}
+
+@utility container-wide {
+  @apply mx-auto w-full px-4 sm:px-6 lg:px-8;
+  max-width: var(--container-wide);
+}
+
+@utility container-super-wide {
+  @apply mx-auto w-full px-4 sm:px-6 lg:px-8;
+  max-width: var(--container-super-wide);
+}
+
+@utility container-full {
+  @apply mx-auto w-full px-4 sm:px-6 lg:px-8;
+  max-width: var(--container-full);
+}
+
+@utility container-nav {
+  @apply mx-auto w-full px-4 sm:px-6 lg:px-8;
+  /* Header/nav column — width driven by --container-nav (see brand.css). */
+  max-width: var(--container-nav);
+}
+
+@utility badge-bestseller {
+  /* Merchandising badge — explicit class so color survives global border reset + JIT cache.
+	 * Tokens are bare channels, so wrap in oklch() (see brand.css). */
+  color: oklch(var(--bestseller));
+  border-color: oklch(var(--bestseller));
+}
+
+/* Semantic heading tokens use --font-display (Geist). */
+
+@utility text-display {
+  font-family: var(--font-display);
+}
+
+@utility text-h1 {
+  font-family: var(--font-display);
+}
+
+@utility text-h2 {
+  font-family: var(--font-display);
+}
+
+@utility text-h3 {
+  font-family: var(--font-display);
+}
 
 @layer base {
   *,
@@ -18,56 +232,5 @@
     color: oklch(var(--foreground));
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-  }
-}
-
-/* Canonical page-width containers — bundle centering + responsive gutters + a width token,
- * so the `mx-auto max-w-7xl px-4 sm:px-6 lg:px-8` incantation lives in ONE place.
- * Optional and additive: plain Tailwind (`mx-auto max-w-7xl px-4 …`) still works everywhere.
- * Width is a design choice — `container-full` is a first-class option, not a hack. */
-@layer components {
-  .container-prose,
-  .container-content,
-  .container-wide,
-  .container-super-wide,
-  .container-full,
-  .container-nav {
-    @apply mx-auto w-full px-4 sm:px-6 lg:px-8;
-  }
-  .container-prose {
-    max-width: var(--container-prose);
-  }
-  .container-content {
-    max-width: var(--container-content);
-  }
-  .container-wide {
-    max-width: var(--container-wide);
-  }
-  .container-super-wide {
-    max-width: var(--container-super-wide);
-  }
-  .container-full {
-    max-width: var(--container-full);
-  }
-  /* Header/nav column — width driven by --container-nav (see brand.css). */
-  .container-nav {
-    max-width: var(--container-nav);
-  }
-
-  /* Merchandising badge — explicit class so color survives global border reset + JIT cache.
-	 * Tokens are bare channels, so wrap in oklch() (see brand.css). */
-  .badge-bestseller {
-    color: oklch(var(--bestseller));
-    border-color: oklch(var(--bestseller));
-  }
-}
-
-/* Semantic heading tokens use --font-display (Geist). */
-@layer utilities {
-  .text-display,
-  .text-h1,
-  .text-h2,
-  .text-h3 {
-    font-family: var(--font-display);
   }
 }

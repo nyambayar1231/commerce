@@ -130,7 +130,7 @@ export function ShippingStep({
                   onClick={() => setPicked(saved)}
                   aria-pressed={picked?.id === saved.id}
                   className={cn(
-                    "rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "rounded-lg text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                     picked?.id === saved.id && "ring-2 ring-foreground",
                   )}
                 >

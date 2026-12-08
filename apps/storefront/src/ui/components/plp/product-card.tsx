@@ -41,7 +41,7 @@ export function ProductCard({
 
   return (
     <article className="group">
-      <div className="relative mb-4 aspect-[3/4] overflow-hidden rounded-card bg-secondary">
+      <div className="relative mb-4 aspect-3/4 overflow-hidden rounded-card bg-secondary">
         <ProductCardLink
           href={product.href}
           tabIndex={-1}

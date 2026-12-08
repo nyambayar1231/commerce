@@ -68,7 +68,7 @@ export function CartDrawer({ itemCount, children }: { itemCount: number; childre
             type="button"
             onClick={close}
             aria-label={t("close")}
-            className="flex h-10 w-10 items-center justify-center rounded-md transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex h-10 w-10 items-center justify-center rounded-md transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

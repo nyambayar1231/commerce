@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 // since the panel follows it in the DOM.
 
 const TOP_LEVEL_CLASS =
-  "inline-flex items-baseline h-auto rounded-none border-b-2 border-transparent bg-transparent px-0 py-1 text-sm font-medium text-muted-foreground no-underline hover:bg-transparent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  "inline-flex items-baseline h-auto rounded-none border-b-2 border-transparent bg-transparent px-0 py-1 text-sm font-medium text-muted-foreground no-underline hover:bg-transparent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 const COLUMN_HEADER_CLASS =
   "mb-0 block text-sm font-semibold tracking-tight text-foreground no-underline transition-colors hover:text-foreground/80";

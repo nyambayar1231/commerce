@@ -47,7 +47,7 @@ function RemoveButton({ line, removeLine }: { line: CartLineView; removeLine: Re
         onClick={remove}
         disabled={pending}
         aria-describedby={messageId}
-        className="-mr-2 -mt-1 flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
+        className="-mr-2 -mt-1 flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
       >
         <Trash2 className="h-4 w-4" aria-hidden="true" />
         <span className="sr-only">{t("remove", { name: line.productName })}</span>

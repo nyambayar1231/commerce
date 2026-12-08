@@ -46,7 +46,7 @@ export function FilterChoiceList({
             href={choice.href}
             aria-current={choice.selected ? "true" : undefined}
             className={cn(
-              "flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-foreground outline-none",
+              "flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-foreground outline-hidden",
               "hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent",
               choice.selected && "font-medium",
             )}
@@ -98,7 +98,7 @@ export function FilterPill({ id, label, count, heading, choices, className }: Fi
         popover="auto"
         className={cn(
           "w-56 max-w-[calc(100vw-2rem)] rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md",
-          "supports-[position-area:bottom]:[inset:auto] supports-[position-area:bottom]:[margin:0.25rem_0_0]",
+          "supports-[position-area:bottom]:inset-auto supports-[position-area:bottom]:m-[0.25rem_0_0]",
         )}
         style={{
           positionAnchor: anchor,

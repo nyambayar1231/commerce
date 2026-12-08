@@ -34,7 +34,7 @@ export function ProductGalleryFallback({ image, imageCount }: ProductGalleryFall
           <span className="text-muted-foreground">{t("noImage")}</span>
         </div>
       ) : (
-        <GalleryImageFrame className="aspect-[4/5] w-full">
+        <GalleryImageFrame className="aspect-4/5 w-full">
           <ProductImage
             image={{ src: image.src, srcSet: image.srcSet, alt: image.alt }}
             sizes={PDP_MAIN_IMAGE_SIZES}

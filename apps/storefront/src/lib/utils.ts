@@ -4,7 +4,7 @@
 import { type ClassValue, clsx } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
-/** Custom semantic type tokens from tailwind.config.ts: registered so twMerge does not treat
+/** Custom semantic type tokens (the @theme block in src/app/globals.css): registered so twMerge does not treat
  *  `text-display` + `text-foreground` as conflicting `text-*` utilities. */
 const twMerge = extendTailwindMerge({
   extend: {

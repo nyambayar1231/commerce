@@ -165,7 +165,7 @@ export function FilterBar({ view, filtered, clearHref, totalCount }: FilterBarPr
         aria-label={t("filters")}
         className={cn(
           "m-0 h-dvh max-h-none w-[280px] max-w-[85vw] flex-col border-0 bg-background p-0 text-foreground shadow-lg",
-          "[inset:0_auto_0_0] backdrop:bg-black/50 open:flex lg:hidden",
+          "inset-[0_auto_0_0] backdrop:bg-black/50 open:flex lg:hidden",
         )}
       >
         <div className="flex items-center justify-between border-b border-border px-4 py-4">

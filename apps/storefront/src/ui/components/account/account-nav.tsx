@@ -76,7 +76,7 @@ export function AccountNav({
                 "flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-center text-xs font-medium transition-colors",
                 "md:flex-row md:justify-start md:gap-3 md:px-3.5 md:py-2.5 md:text-sm",
                 active
-                  ? "bg-foreground text-background shadow-sm md:shadow-none"
+                  ? "bg-foreground text-background shadow-xs md:shadow-none"
                   : "text-muted-foreground md:hover:bg-secondary md:hover:text-foreground",
               )}
             >

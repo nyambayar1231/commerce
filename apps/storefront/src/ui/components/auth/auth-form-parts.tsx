@@ -57,7 +57,7 @@ export function AuthCard({
   return (
     <section className="container-content py-8 pb-24">
       <div className="mx-auto mt-8 w-full max-w-md">
-        <div className="rounded-lg border border-border bg-card p-8 shadow-sm">
+        <div className="rounded-lg border border-border bg-card p-8 shadow-xs">
           <div className="mb-6 text-center">
             <h1 className="text-balance text-h1">{title}</h1>
             {intro ? <p className="mt-2 text-sm text-muted-foreground">{intro}</p> : null}
@@ -120,7 +120,7 @@ export function Field({
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className="block text-sm leading-6 font-medium">
         {label}
       </label>
       <div className="relative">

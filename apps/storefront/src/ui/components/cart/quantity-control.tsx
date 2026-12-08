@@ -47,7 +47,7 @@ export function QuantityControl({
   };
 
   const buttonClass =
-    "flex h-9 w-9 items-center justify-center transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40";
+    "flex h-9 w-9 items-center justify-center transition-colors hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40";
 
   return (
     <div>

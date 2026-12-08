@@ -39,10 +39,10 @@ export function CategoryTileGrid({ heading, tiles, className }: CategoryTileGrid
             <li key={tile.slug}>
               <Link
                 href={`/categories/${tile.slug}`}
-                className="group relative block overflow-hidden rounded-card bg-secondary no-underline hover:no-underline aspect-[4/3]"
+                className="group relative block overflow-hidden rounded-card bg-secondary no-underline hover:no-underline aspect-4/3"
               >
                 <div
-                  className="absolute inset-0 bg-gradient-to-t from-foreground/75 via-foreground/15 to-transparent"
+                  className="absolute inset-0 bg-linear-to-t from-foreground/75 via-foreground/15 to-transparent"
                   aria-hidden="true"
                 />
                 <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-6">
@@ -78,7 +78,7 @@ export function CategoryTileGridSkeleton({
             <li
               // biome-ignore lint/suspicious/noArrayIndexKey: identical static skeleton cells; the index is their only identity and the list never reorders.
               key={i}
-              className="aspect-[4/3] animate-pulse rounded-card bg-muted-foreground/10"
+              className="aspect-4/3 animate-pulse rounded-card bg-muted-foreground/10"
             />
           ))}
         </ul>

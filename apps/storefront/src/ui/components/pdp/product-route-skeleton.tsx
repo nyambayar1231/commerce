@@ -35,7 +35,7 @@ function BreadcrumbSkeleton() {
 function GallerySkeleton() {
   return (
     <ProductGalleryShell imageCount={4}>
-      <div className="aspect-[4/5] w-full animate-pulse rounded-lg bg-muted" />
+      <div className="aspect-4/5 w-full animate-pulse rounded-lg bg-muted" />
     </ProductGalleryShell>
   );
 }

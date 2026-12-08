@@ -14,17 +14,17 @@ export const buttonVariants = cva(
   cn(
     "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-button font-medium",
     "transition-all duration-200",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+    "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
   ),
   {
     variants: {
       variant: {
-        default: "hover:bg-primary/90 shadow-sm bg-primary text-primary-foreground",
+        default: "hover:bg-primary/90 shadow-xs bg-primary text-primary-foreground",
         secondary: "hover:bg-secondary/80 bg-secondary text-secondary-foreground",
         "outline-solid":
-          "shadow-sm border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+          "shadow-xs border border-input bg-background hover:bg-accent hover:text-accent-foreground",
         ghost: "hover:bg-accent hover:text-accent-foreground",
-        destructive: "hover:bg-destructive/90 shadow-sm bg-destructive text-destructive-foreground",
+        destructive: "hover:bg-destructive/90 shadow-xs bg-destructive text-destructive-foreground",
       },
       size: {
         default: "h-10 px-4 py-2 text-sm",

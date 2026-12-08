@@ -189,7 +189,7 @@ async function BuyBox({
   const stickyShow = selected !== null && selected.stock !== "outOfStock";
 
   return (
-    <form className="order-3 mt-4 space-y-6">
+    <form className="order-3 mt-4 flex flex-col gap-6">
       <NonMatrixBuyBox
         variants={product.variants}
         selectedVariantId={selected?.id ?? null}

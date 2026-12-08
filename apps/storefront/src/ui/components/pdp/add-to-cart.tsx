@@ -69,7 +69,7 @@ export function AddToCartButton({
       <p
         role="status"
         aria-live="polite"
-        className={cn("text-sm text-destructive", messageClassName)}
+        className={cn("text-sm text-destructive empty:mb-0", messageClassName)}
       >
         {error === null ? null : tCart(`errors.${error}`)}
       </p>

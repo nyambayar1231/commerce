@@ -60,7 +60,7 @@ export function UserMenu({
         aria-expanded={open}
         aria-controls="user-menu-panel"
         onClick={() => setOpen((value) => !value)}
-        className="relative flex h-10 w-10 items-center justify-center rounded-full text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="relative flex h-10 w-10 items-center justify-center rounded-full text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <span className="sr-only">{t("open")}</span>
         <span

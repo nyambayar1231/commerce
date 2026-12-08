@@ -4,7 +4,6 @@
 // No postcss-import: src/app/globals.css is imported next to brand.css in the root layout.
 export default {
   plugins: {
-    tailwindcss: {},
-    autoprefixer: {},
+    "@tailwindcss/postcss": {},
   },
 };

@@ -607,8 +607,8 @@ the owner has approved a complete set, so production never shows half a redesign
 | Step | What | Status |
 |---|---|---|
 | M17.0 | Content and brand [owner]: the name "Homely" in the shop settings, consistent product photos (guide from M17.1), the category tree, category images, the `featured-products` collection, `navbar` and `footer` menus, stock | In progress |
-| M17.1 | Research and direction [researcher, lead]: product photo research and a shooting guide for the owner; category navigation research; 2–3 design directions as private mockup pages (home, category navigation, product page); the owner picks one. Research done (`docs/design/research/`, 2026-11-27 and 2026-12-08); three directions drafted 2026-12-09 on a private design canvas (A price first, B calm home store, C facts first): waits for the owner's pick | In progress |
-| M17.2 | Design system in code: `brand.css` tokens (colour, type with Mongolian Cyrillic, radius, spacing), fonts, buttons, inputs, cards, badges, header and footer; `docs/design/system.md` and `anti-patterns.md` | Draft |
+| M17.1 | Research and direction [researcher, lead]: product photo research and a shooting guide for the owner; category navigation research; 2–3 design directions as private mockup pages (home, category navigation, product page); the owner picks one. Research done (`docs/design/research/`, 2026-11-27 and 2026-12-08); three directions drafted 2026-12-09 on a private design canvas; the owner chose **A, price first** (2026-12-09; `docs/design/brand.md`) | Done |
+| M17.2 | Design system in code: `brand.css` tokens (colour, type with Mongolian Cyrillic, radius, spacing), fonts, buttons, inputs, cards, badges, header and footer; `docs/design/system.md` and `anti-patterns.md` | In progress |
 | M17.3 | Category navigation: desktop menu, mobile, category landing pages | Draft |
 | M17.4 | Home | Draft |
 | M17.5 | Product list and product card, with the no-photo and sold-out states | Draft |
@@ -617,6 +617,77 @@ the owner has approved a complete set, so production never shows half a redesign
 | M17.8 | Design QA and merge: tester journeys with the design checklist, axe, Lighthouse, the M4.10 follow-ups (footer contrast, card heading order and link labels, PDP mobile LCP), the owner's review, merge to `main` | Draft |
 
 Each step from M17.2 on needs the owner's approval, given once the direction is chosen.
+
+**M17.2 steps** (owner, 2026-12-09: direction A; shadcn/ui on Tailwind 4, rebuilt area by area, no
+rewrite in one go; ADR-0008 amendment 2026-12-09):
+
+| Step | What | Status |
+|---|---|---|
+| M17.2a | Tailwind 3.4 → 4.3 [lead]: Tailwind's upgrade tool, plugins as `@plugin`, four spacing fixes for v4's `space-y`; 12 before/after shots identical, e2e green | Done |
+| M17.2b | shadcn/ui set-up [lead]: `components.json`, `tw-animate-css`, the token mapping to `brand.css`, only the primitives M17.2c uses | Draft |
+| M17.2c | Direction A in code [implementer]: tokens (Onest, the green, greys, radii, type scale), button, input, badge, header with search, phone bottom bar, footer | Draft |
+| M17.2d | `docs/design/system.md` and `anti-patterns.md` [lead] | Draft |
+
+## M20 — Owner assistant: OpenClaw on OpenCode Go
+
+**Draft, written by the lead at the owner's request on 2026-12-09; not approved. Runs before M18**
+(owner, 2026-12-09). A personal AI assistant for the owner only, always on, in a chat app on the
+owner's phone: "how many orders today?", "what is unpaid or not shipped?", "what is low on stock?",
+"find order 1042". It runs on OpenClaw (self-hosted gateway, MIT, v2026.12.5) with the OpenCode
+Go subscription. Research: `.ai/research/r-openclaw.md` (2026-12-09, key claims re-checked by the
+lead). Why the customer bot (M18) is not built this way: OpenCode Go's terms allow only "your own
+internal use, and not on behalf of or for the benefit of any third party" and ban auto-responders;
+OpenClaw states "Not supported: one shared gateway/agent used by mutually untrusted or adversarial
+users", and has no official Messenger channel. The owner talking to a private assistant is the case
+both are made for.
+
+**Design** (written into an ADR and an ARCHITECTURE section in M20.1, before any code):
+- **API access, the Saleor way:** Saleor's `App` and `AppToken` (`../saleor-core/saleor/app/models.py`):
+  an app with permissions from `PermissionEnum`, tokens stored hashed with only `token_last_4`
+  kept, sent as `Authorization: Bearer`. GraphQL: `appCreate`, `appTokenCreate`, `appTokenDelete`,
+  `appDelete`, `apps`, `app`. No staff password is ever stored in the assistant.
+- **Read-only by construction:** a small MCP server `apps/assistant-mcp` (stdio, started by
+  OpenClaw) that holds the app token and runs only fixed GraphQL queries, typed from
+  `schema.graphql`. Tools (about 6): `sales_summary` (orders and totals for a date range, sums with
+  `@commerce/contracts`), `orders_needing_action` (unpaid, unfulfilled), `get_order` (by number),
+  `low_stock` (threshold), `search_products` (price, stock per warehouse), `get_customer_orders`.
+  No mutation exists in it, so a confused or tricked model can't change anything. Write actions
+  (mark as paid, fulfil) are a later milestone, each with an explicit confirm step.
+- **OpenClaw locked down:** one agent; `tools.profile: "messaging"` plus our MCP server through
+  `tools.gatewayPolicy` (concrete tool names); no `exec`, files, web, browser or ClawHub skills;
+  the chat channel's `dmPolicy: "allowlist"` with only the owner's account; gateway bound to
+  loopback; `openclaw security audit` clean; the version pinned and updated deliberately after
+  reading the release notes (security fixes ship most weeks).
+- **Model:** `opencode-go/deepseek-v4.1-flash`. It shares the Go allowance with the AI team's
+  implementers and researchers (5-hour cap 20 %, weekly cap 50 % of the monthly allowance; not
+  topped up when it runs out). Replies only when the owner writes: no scheduled reports, because
+  Go's terms also ban "processes that run or are activated while you are not logged into the
+  Services" (decision 3).
+- **Secrets:** the OpenCode key, the chat bot token and the app token live only on the host, in the
+  OpenClaw state directory or the deploy's secret store, never in prompts or the repo.
+
+| Step | What | Needs | Status |
+|---|---|---|---|
+| M20.0 | Owner setup [owner, lead guides]: the decisions below; the chat bot account (for Telegram: BotFather) | — | Draft |
+| M20.1 | ADR and design [lead]: the decisions above, ARCHITECTURE section, the tool list with the exact GraphQL documents, the OpenClaw config file | M20.0 | Draft |
+| M20.2 | Apps and app tokens in the API [implementer]: migration (`app`, `app_token`, app permissions), the mutations and queries above with Saleor's names, Bearer auth that tells app tokens from staff JWTs, permission checks, tests on the real DB, `schema:print` | M20.1 | Draft |
+| M20.3 | Dashboard: apps and tokens [implementer]: create an app with permissions, create a token (shown once), delete, matching Saleor Dashboard's local apps pages; codegen, messages | M20.2 | Draft |
+| M20.4 | Assistant MCP server [Sonnet]: `apps/assistant-mcp`, the tools, answers short and in the owner's language, tests against the API on `commerce_test`; new dependency `@modelcontextprotocol/sdk` (owner approves) | M20.2 | Draft |
+| M20.5 | Host and OpenClaw [lead]: the host (decision 1), OpenClaw from the official image, the locked config, a backup of the state directory, `/readyz` health check, `docs/assistant.md` (start, stop, update, revoke the token) | M20.3, M20.4 | Draft |
+| M20.6 | Go-live [owner + lead]: a week of real use, the questions it got wrong fixed in tool descriptions, Go usage checked against the allowance | M20.5 | Draft |
+
+**Owner decisions before approval:**
+1. Where it runs: a small EC2 instance in ap-northeast-2 made with CDK in `infra/aws` (always on,
+   a few dollars a month, recommended), or the owner's Mac (free, but off when the Mac sleeps).
+2. Chat app: Telegram (official OpenClaw channel, simplest), WhatsApp or Signal. Messenger is not
+   an official OpenClaw channel.
+3. Accept that the assistant shares the Go allowance with the AI team, and that it answers only
+   when asked (no morning report) while it runs on Go.
+4. Language of answers: Mongolian, English, or the language the owner writes in.
+
+**Done means:** the owner asks in the chat app and gets correct numbers from live data within a
+minute, at any hour; nobody else can talk to it; it can't change any data; the token can be
+revoked from the dashboard in one click.
 
 ## M18 — Facebook and Instagram: catalog, ads and an AI reply bot
 

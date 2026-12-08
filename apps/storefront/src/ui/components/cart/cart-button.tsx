@@ -18,7 +18,7 @@ export function CartButton({ count }: { count: number }) {
       onClick={open}
       aria-haspopup="dialog"
       data-testid="CartNavItem"
-      className="relative inline-flex h-10 w-10 items-center justify-center rounded-md transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className="relative inline-flex h-10 w-10 items-center justify-center rounded-md transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       <ShoppingBag className="h-5 w-5" aria-hidden="true" />
       {count > 0 && (

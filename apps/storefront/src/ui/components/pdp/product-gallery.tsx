@@ -71,7 +71,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
       <div className="flex flex-col gap-4 md:flex-row md:items-start">
         {hasMultiple ? (
           // The thumbnail column, beside the stage on desktop; mobile shows dots instead.
-          <div className="hidden max-h-[40rem] gap-2 overflow-y-auto px-1 py-1 [scrollbar-width:none] md:flex md:flex-col">
+          <div className="hidden max-h-160 gap-2 overflow-y-auto px-1 py-1 scrollbar-none md:flex md:flex-col">
             {images.map((thumb, thumbIndex) => (
               <button
                 key={thumb.id}
@@ -111,7 +111,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
         ) : null}
 
         <div className="min-w-0 flex-1">
-          <div className={galleryImageFrameClass("group aspect-[4/5] w-full")}>
+          <div className={galleryImageFrameClass("group aspect-4/5 w-full")}>
             <button
               type="button"
               onClick={() => openViewer(index)}

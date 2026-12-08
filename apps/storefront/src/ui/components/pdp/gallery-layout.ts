@@ -7,7 +7,7 @@
 // all take their classes from here so they can never disagree.
 
 /** Sticky offset that clears the (sticky) header with a small gap. */
-const STICKY_BELOW_HEADER = "lg:top-[calc(var(--header-height)_+_2rem)]";
+const STICKY_BELOW_HEADER = "lg:top-[calc(var(--header-height)+2rem)]";
 
 /** The page's main wrapper and grid. */
 export const PDP_LAYOUT = {

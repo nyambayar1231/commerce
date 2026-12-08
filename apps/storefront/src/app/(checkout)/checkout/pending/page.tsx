@@ -19,7 +19,7 @@ export default async function PaymentPendingPage() {
     <div className="mx-auto max-w-md px-4 py-16 sm:px-6 lg:px-8">
       <meta httpEquiv="refresh" content="4;url=/checkout/return" />
       <div
-        className="rounded-lg border border-border bg-card p-8 text-center shadow-sm"
+        className="rounded-lg border border-border bg-card p-8 text-center shadow-xs"
         role="status"
         aria-live="polite"
       >
