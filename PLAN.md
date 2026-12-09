@@ -625,7 +625,9 @@ rewrite in one go; ADR-0008 amendment 2026-12-09):
 |---|---|---|
 | M17.2a | Tailwind 3.4 → 4.3 [lead]: Tailwind's upgrade tool, plugins as `@plugin`, four spacing fixes for v4's `space-y`; 12 before/after shots identical, e2e green | Done |
 | M17.2b | shadcn/ui set-up [lead]: `components.json` (style `radix-nova`), `radix-ui` 1.8.3 (1.8.4 is younger than pnpm's release-age rule), `shadcn` CLI and `tw-animate-css` pinned; `brand.css` colours are full `oklch()` read through `@theme inline`; `dark:` tied to a `.dark` class we never set; `input` and `badge` added; Biome forbids the `cn` package the CLI writes (use `@/lib/utils`); 12 shots unchanged, e2e green | Done |
-| M17.2c | Direction A in code [implementer]: tokens (Onest, the green, greys, radii, type scale), button (shadcn's replaces Paper's, 23 importers), input, badge, header with search, phone bottom bar, footer | Draft |
+| M17.2c1 | Direction A tokens [lead]: Onest (next/font, Mongolian Ө Ү and ₮), white ground, #15171a text, #5b616b secondary, #0b6b4f primary and focus ring, field borders at 3.2:1, corners 10/12, a shop-sized type scale; Geist removed | Done |
+| M17.2c2 | Button [implementer]: shadcn's button, sized for A, replaces Paper's (23 importers) | Draft |
+| M17.2c3 | Header with search, phone bottom bar (Нүүр, Ангилал, Сагс, Миний), footer [implementer]; input and badge in use | Draft |
 | M17.2d | `docs/design/system.md` and `anti-patterns.md` [lead] | Draft |
 
 ## M21 — Storefront direction C: facts first (later)

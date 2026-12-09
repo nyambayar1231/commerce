@@ -5,8 +5,8 @@
 
 import "@/styles/brand.css";
 import "@/app/globals.css";
-import { GeistSans } from "geist/font/sans";
 import { AlertCircle, RefreshCw } from "lucide-react";
+import { onest } from "@/lib/fonts";
 import { buttonClassName } from "@/ui/components/ui/button";
 
 /**
@@ -20,7 +20,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   return (
-    <html lang="mn" className={`${GeistSans.variable} min-h-dvh`}>
+    <html lang="mn" className={`${onest.variable} min-h-dvh`}>
       <body className="min-h-dvh font-sans">
         <div className="flex min-h-[50vh] flex-col items-center justify-center px-4 py-16">
           <div className="mx-auto max-w-md text-center">

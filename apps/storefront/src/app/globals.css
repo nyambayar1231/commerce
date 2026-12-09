@@ -76,7 +76,7 @@
   --ease-standard: var(--ease-standard);
   --ease-emphasized: var(--ease-emphasized);
 
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-sans: var(--font-onest), system-ui, sans-serif;
   --font-mono: ui-monospace, monospace;
 
   --text-display: var(--text-display);
@@ -208,7 +208,7 @@
   border-color: var(--bestseller);
 }
 
-/* Semantic heading tokens use --font-display (Geist). */
+/* Semantic heading tokens use --font-display (Onest). */
 
 @utility text-display {
   font-family: var(--font-display);

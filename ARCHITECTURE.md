@@ -848,9 +848,9 @@ Mutations end with `refresh()`.
   new primitives are shadcn/ui on Radix in shadcn's standard `src/components/ui/`, and they
   replace Paper's one by one (ADR-0008). Components use tokens (`bg-background`,
   `text-foreground`), never hard-coded colors (Paper's rule).
-- **Fonts**: Paper's Geist Sans (`geist` package, self-hosted through `next/font`, no runtime
-  Google requests). Checked 2026-11-24: Geist 1.7.2 has the Mongolian Cyrillic letters Ө ө Ү ү
-  (U+04E8, U+04E9, U+04AE, U+04AF) but not ₮ (U+20AE), which the fallback stack draws.
+- **Fonts**: Onest (direction A, M17.2c, 2026-12-09) through `next/font/google`: downloaded at build
+  time and self-hosted, no runtime Google requests. Subsets latin, latin-ext (₮ U+20AE),
+  cyrillic and cyrillic-ext (Mongolian Ө ө Ү ү). Replaced Paper's Geist.
 - **Logo**: the shop name as text (no Paper logo or "Paper sign", ADR-0008).
 - **Images** come from the API's stored WebP thumbnails, not the Next.js optimizer: queries request
   `url(size: …, format: WEBP)` at the sizes a component needs (cards 256/512, gallery 1024/2048,

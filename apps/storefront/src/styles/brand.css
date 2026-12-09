@@ -2,7 +2,7 @@
 /* See THIRD_PARTY_LICENSES.md */
 /**
  * ========================================
- * SALEOR STOREFRONT - DESIGN TOKENS
+ * HOMELY DESIGN TOKENS: direction A, "price first" (docs/design/brand.md)
  * ========================================
  *
  * Single source of truth for visual design. Edit this file to rebrand.
@@ -24,24 +24,24 @@
 	 * (Until 2026-12-09 these were bare `L C H` channels for Tailwind 3's <alpha-value>.)
 	 *
 	 * Cool, neutral palette: crisp near-white page with soft grey panels. */
-  --background: oklch(0.99 0 0); /* Page background - crisp near-white */
+  --background: oklch(1 0 0); /* Page: white */
   --card: oklch(1 0 0); /* Cards, dropdowns, modals */
   --popover: oklch(1 0 0);
-  --secondary: oklch(0.965 0 0); /* Soft grey panels (hero/editorial image tiles) */
-  --muted: oklch(0.95 0 0);
-  --accent: oklch(0.95 0 0);
+  --secondary: oklch(0.964 0.003 264.5); /* #f2f3f5: grey panels, search field, image wells */
+  --muted: oklch(0.964 0.003 264.5);
+  --accent: oklch(0.964 0.003 264.5); /* hover fill (shadcn's accent), not the brand colour */
 
   /* --- Foregrounds (text on light surfaces) --- */
-  --foreground: oklch(0.12 0 0);
-  --card-foreground: oklch(0.12 0 0);
-  --popover-foreground: oklch(0.12 0 0);
-  --secondary-foreground: oklch(0.12 0 0);
-  --muted-foreground: oklch(0.45 0 0);
-  --accent-foreground: oklch(0.12 0 0);
+  --foreground: oklch(0.204 0.007 258.4); /* #15171a, 18:1 on white */
+  --card-foreground: oklch(0.204 0.007 258.4);
+  --popover-foreground: oklch(0.204 0.007 258.4);
+  --secondary-foreground: oklch(0.204 0.007 258.4);
+  --muted-foreground: oklch(0.491 0.018 260.7); /* #5b616b, 6.2:1 on white, 5.6:1 on secondary */
+  --accent-foreground: oklch(0.204 0.007 258.4);
 
   /* --- Primary (CTAs, key actions) --- */
-  --primary: oklch(0.12 0 0);
-  --primary-foreground: oklch(0.98 0 0);
+  --primary: oklch(0.47 0.094 166.5); /* #0b6b4f deep green: buttons, links, active tab */
+  --primary-foreground: oklch(1 0 0); /* white on green 6.5:1 */
 
   /* --- Semantic --- */
   --destructive: oklch(0.55 0.2 25);
@@ -51,9 +51,9 @@
   --bestseller: oklch(0.56 0.084 68); /* Bronze outline (~#8B6B3D) — bestseller badge */
 
   /* --- Interactive --- */
-  --border: oklch(0.915 0 0);
-  --input: oklch(0.915 0 0);
-  --ring: oklch(0.12 0 0);
+  --border: oklch(0.921 0.005 258.3); /* #e3e5e8: dividers and card edges (decorative) */
+  --input: oklch(0.66 0.012 258); /* ~#8a9099: field borders, 3.2:1 on white (WCAG 1.4.11) */
+  --ring: oklch(0.47 0.094 166.5); /* focus ring: the green */
 
   /* --- Inverse surfaces (dark bands: bg-foreground text-background) --- */
   --inverse: oklch(0.82 0 0);
@@ -67,13 +67,13 @@
 	 * Weight / tracking / line-height are baked into the Tailwind fontSize tokens
 	 * (see the @theme block in globals.css: --text-*): text-display/h1/h2/h3/lead.
 	 *
-	 * --font-display: heading family (Geist). */
-  --font-display: var(--font-geist-sans), system-ui, sans-serif;
-  --text-display: clamp(2.75rem, 1.9rem + 4.2vw, 4.5rem); /* 44 → 72px */
-  --text-h1: clamp(2rem, 1.5rem + 2.4vw, 3rem); /* 32 → 48px */
-  --text-h2: clamp(1.5rem, 1.25rem + 1.2vw, 2.25rem); /* 24 → 36px */
-  --text-h3: clamp(1.125rem, 1.05rem + 0.4vw, 1.5rem); /* 18 → 24px */
-  --text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); /* 17 → 20px */
+	 * --font-display: heading family (Onest, like the body). */
+  --font-display: var(--font-onest), system-ui, sans-serif;
+  --text-display: clamp(2rem, 1.6rem + 2vw, 3rem); /* 32 → 48px: a shop, not a magazine */
+  --text-h1: clamp(1.5rem, 1.3rem + 1vw, 2rem); /* 24 → 32px */
+  --text-h2: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem); /* 20 → 24px */
+  --text-h3: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); /* 17 → 20px */
+  --text-lead: clamp(1rem, 0.95rem + 0.25vw, 1.125rem); /* 16 → 18px */
   --text-eyebrow: 0.75rem; /* 12px fixed — overlines, brand labels */
 
   /* --- Layout / shape ---
@@ -81,9 +81,9 @@
 	 * To experiment with a different look in dev, change these here — every button,
 	 * input, card and tile follows. E.g. set --radius-button: 9999px for pill buttons
 	 * site-wide, or --radius-card: 0 for hard-edged tiles. No component edits needed. */
-  --radius: 0.5rem; /* base scale → rounded-sm/md/lg/xl */
-  --radius-button: calc(var(--radius) - 2px); /* buttons + token-backed link CTAs */
-  --radius-card: calc(var(--radius) + 4px); /* cards, tiles, image panels */
+  --radius: 0.75rem; /* 12px base: cards, search, sheets → rounded-sm/md/lg/xl */
+  --radius-button: 0.625rem; /* 10px: buttons and button-like links */
+  --radius-card: 0.75rem; /* 12px: cards, tiles, image panels */
 
   /* --- Container widths ---
 	 * Named page-width tokens. `content` is the canonical storefront body width
@@ -128,9 +128,9 @@
   --section-space-lg: clamp(5rem, 3rem + 7vw, 9rem); /* 80 → 144px */
 
   /* --- Elevation (use shadow-card / shadow-elevated / shadow-overlay) --- */
-  --shadow-card: 0 1px 2px 0 oklch(0.12 0 0 / 0.05);
-  --shadow-elevated: 0 4px 16px -2px oklch(0.12 0 0 / 0.1);
-  --shadow-overlay: 0 12px 40px -4px oklch(0.12 0 0 / 0.18);
+  --shadow-card: 0 1px 2px 0 oklch(0.204 0.007 258.4 / 0.05);
+  --shadow-elevated: 0 4px 16px -2px oklch(0.204 0.007 258.4 / 0.1);
+  --shadow-overlay: 0 12px 40px -4px oklch(0.204 0.007 258.4 / 0.18);
 
   /* --- Motion ---
 	 * Standard durations / easings (use duration-fast|base|slow, ease-standard|emphasized).
