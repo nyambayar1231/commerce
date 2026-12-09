@@ -56,7 +56,7 @@ One family: **Onest** (`next/font`, weights 400 to 700, Latin, Cyrillic and thei
 | `text-lead` | 16 → 18 px | 400 | one intro paragraph |
 | `text-base` | 16 px | 400 | body text and every form field |
 | `text-sm` | 14 px | 400/500 | secondary text: labels, meta, captions |
-| `text-xs` | 12 px | 500 | bottom-bar labels and badges only |
+| `text-xs` | 12 px | 500 | badges and the labels under tab icons (the bottom bar, the account tabs on phones) only |
 
 - **Prices** are the largest text on a product card and on the first screen of the product page:
   `font-bold tabular-nums`, `text-foreground`, formatted with `formatMoney`
@@ -127,6 +127,13 @@ One family: **Onest** (`next/font`, weights 400 to 700, Latin, Cyrillic and thei
 - **Chrome** (M17.2c3): `header-frame.tsx` (phones: name and cart, then the full-width search;
   from `md`: sticky one row; from `lg`: nav row), `nav/bottom-bar.tsx` (phones: Нүүр, Ангилал, Сагс,
   Миний; the current tab is green with `aria-current="page"`), `footer.tsx` (light grey).
+- **Links** (M17.7): green (`text-primary`). Inside a sentence also underlined (`font-medium
+  underline underline-offset-4`): colour alone does not mark a link in text (WCAG 1.4.1). On
+  their own line or beside a heading ("Сагс засах", "Нууц үгээ мартсан уу?"): no underline at
+  rest, `hover:underline`, `inline-flex min-h-11 items-center`.
+- **Native radios and checkboxes** take the brand green with `accent-primary` (M17.7b).
+- **Two forms in one view** (checkout's shipping step, account settings): only the step's main
+  action is green; the other form's submit is `outline` (`SubmitButton variant`).
 - **One label per intent**: reuse the message key that already says it (`pdp.addToCart` and
   `plp.quickAdd` are both "Сагсанд хийх"). A new wording for an existing action needs the owner.
 - **Adding a shadcn component**: `pnpm --filter @commerce/storefront exec shadcn add <name>`, then
