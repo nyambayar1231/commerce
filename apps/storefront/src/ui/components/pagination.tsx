@@ -22,7 +22,7 @@ export function Pagination({ previousHref, nextHref }: PaginationProps) {
   const t = useTranslations("pagination");
   if (previousHref === null && nextHref === null) return null;
 
-  const linkClassName = buttonVariants();
+  const linkClassName = buttonVariants({ variant: "outline" });
   // The button greys a link out through `[a]:aria-disabled`; a span needs the same look itself.
   const disabledClassName = cn(
     linkClassName,
@@ -36,7 +36,7 @@ export function Pagination({ previousHref, nextHref }: PaginationProps) {
           {t("previous")}
         </span>
       ) : (
-        <Button asChild>
+        <Button asChild variant="outline">
           <Link href={previousHref} rel="prev">
             {t("previous")}
           </Link>
@@ -48,7 +48,7 @@ export function Pagination({ previousHref, nextHref }: PaginationProps) {
           {t("next")}
         </span>
       ) : (
-        <Button asChild>
+        <Button asChild variant="outline">
           <Link href={nextHref} rel="next">
             {t("next")}
           </Link>

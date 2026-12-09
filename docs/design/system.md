@@ -32,7 +32,7 @@ One accent (green), one cool grey family, white ground.
   tokens, with an opacity modifier if needed (`bg-primary/90` for hover, `bg-foreground/50` for a
   dialog scrim). Check:
   `grep -rnE "(bg|text|border)-(white|black|gray|zinc|neutral|slate)|#[0-9a-fA-F]{6}" apps/storefront/src --include=*.tsx`
-  (today: one hit, the filter sheet's `backdrop:bg-black/50`, replaced in M17.5).
+  (no hits since M17.5).
 - Contrast: text at least 4.5:1, controls and focus rings at least 3:1 (measured from the
   `oklch()` values, 2026-12-09). `foreground`, `muted-foreground`, `primary` and `destructive` pass
   on white and on `secondary`; `success` and `bestseller` text passes on white only. Forms sit on

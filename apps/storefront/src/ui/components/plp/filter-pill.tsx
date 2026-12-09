@@ -21,10 +21,10 @@ export type FilterChoice = {
   level?: number;
 };
 
-/** Paper's small count badge. */
+/** Paper's small count badge: a selected state (primary), round like every count (system.md §4). */
 export function CountBadge({ count }: { count: number }) {
   return (
-    <span className="inline-flex h-5 items-center rounded-full bg-secondary px-1.5 text-xs font-semibold text-secondary-foreground">
+    <span className="inline-flex h-5 items-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground">
       {count}
     </span>
   );
@@ -46,14 +46,14 @@ export function FilterChoiceList({
             href={choice.href}
             aria-current={choice.selected ? "true" : undefined}
             className={cn(
-              "flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-foreground outline-hidden",
+              "flex min-h-11 items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-foreground outline-hidden",
               "hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent",
               choice.selected && "font-medium",
             )}
             style={choice.level ? { paddingLeft: `${0.5 + choice.level}rem` } : undefined}
           >
             <span className="flex h-4 w-4 shrink-0 items-center justify-center">
-              {choice.selected && <Check className="h-4 w-4" aria-hidden="true" />}
+              {choice.selected && <Check className="h-4 w-4 text-primary" aria-hidden="true" />}
             </span>
             <span className="flex-1">{choice.label}</span>
           </Link>
@@ -82,8 +82,7 @@ export function FilterPill({ id, label, count, heading, choices, className }: Fi
       <Button
         type="button"
         variant="outline"
-        size="sm"
-        className="shrink-0 bg-transparent"
+        className="shrink-0"
         popoverTarget={id}
         style={{ anchorName: anchor }}
       >
@@ -95,7 +94,7 @@ export function FilterPill({ id, label, count, heading, choices, className }: Fi
         id={id}
         popover="auto"
         className={cn(
-          "w-56 max-w-[calc(100vw-2rem)] rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md",
+          "w-56 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-elevated",
           "supports-[position-area:bottom]:inset-auto supports-[position-area:bottom]:m-[0.25rem_0_0]",
         )}
         style={{

@@ -49,6 +49,7 @@
     "title": "Бүх бүтээгдэхүүн",
     "description": "Дэлгүүрийн бүх бүтээгдэхүүнийг ангилал, үнээр шүүж үзээрэй.",
     "productCount": "{count} бүтээгдэхүүн",
+    "resultsHeading": "Бүтээгдэхүүн",
     "filters": "Шүүлтүүр",
     "filterCategory": "Ангилал",
     "filterCollection": "Коллекц",

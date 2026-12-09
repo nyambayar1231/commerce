@@ -94,4 +94,34 @@ describe("CategoryPageHeader", () => {
     render(<CategoryPageHeader name="Аяга" ancestors={ancestors} subcategories={[]} />);
     expect(screen.queryByRole("navigation", { name: "Дэд ангилалууд" })).toBeNull();
   });
+
+  it("renders no phone back link when back is null", () => {
+    render(
+      <CategoryPageHeader name="Бүх бүтээгдэхүүн" ancestors={[]} subcategories={[]} back={null} />,
+    );
+    expect(screen.queryByRole("link", { name: "Ангилал" })).toBeNull();
+    const trail = screen.getByRole("navigation", { name: "Таны байршил" });
+    expect(within(trail).getAllByRole("link")).toHaveLength(1);
+  });
+
+  it("renders no phone back link to a parent when back is null", () => {
+    render(<CategoryPageHeader name="Аяга" ancestors={ancestors} subcategories={[]} back={null} />);
+    // Only the desktop trail links the parent now; the phone row's link is gone.
+    const parentLinks = screen.getAllByRole("link", { name: "Гал тогоо" });
+    expect(parentLinks).toHaveLength(1);
+    expect(parentLinks[0]?.className).not.toContain("md:hidden");
+  });
+
+  it("renders the given back link on phones", () => {
+    render(
+      <CategoryPageHeader
+        name="Аяга"
+        ancestors={ancestors}
+        subcategories={[]}
+        back={{ name: "Бүх бүтээгдэхүүн", href: "/products" }}
+      />,
+    );
+    const back = screen.getByRole("link", { name: "Бүх бүтээгдэхүүн" });
+    expect(back.getAttribute("href")).toBe("/products");
+  });
 });

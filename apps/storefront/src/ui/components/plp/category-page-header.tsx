@@ -10,29 +10,43 @@ interface CategoryPageHeaderProps {
   ancestors: CategoryLinkView[];
   /** The direct child categories, as text tiles with their product counts. */
   subcategories: CategoryNavNode[];
+  /**
+   * The phones' back link. Left out, it is the last ancestor, or the category screen at the top
+   * level. `null` hides it (a page the bottom bar already leads to, like `/products`).
+   */
+  back?: CategoryLinkView | null;
 }
 
 /**
- * A category page's header: back navigation, the category name, and its subcategories as text
+ * A category page's header: back navigation, the page name, and its subcategories as text
  * tiles (system.md §6: the API has no category photos). On phones the way back is one link to the
  * parent; from `md` it is the full breadcrumb trail. No decorative band, so the filter row and the
  * first products sit on the first phone screen.
  */
-export function CategoryPageHeader({ name, ancestors, subcategories }: CategoryPageHeaderProps) {
+export function CategoryPageHeader({
+  name,
+  ancestors,
+  subcategories,
+  back,
+}: CategoryPageHeaderProps) {
   const t = useTranslations("plp");
   const tBreadcrumbs = useTranslations("breadcrumbs");
   const tCategories = useTranslations("categories");
   const parent = ancestors.at(-1);
+  const backLink =
+    back !== undefined ? back : (parent ?? { name: tCategories("title"), href: "/categories" });
 
   return (
     <div className="container-content pt-3 pb-4 md:pt-6 md:pb-6">
-      <Link
-        href={parent?.href ?? "/categories"}
-        className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground md:hidden"
-      >
-        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-        {parent?.name ?? tCategories("title")}
-      </Link>
+      {backLink !== null && (
+        <Link
+          href={backLink.href}
+          className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground md:hidden"
+        >
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+          {backLink.name}
+        </Link>
+      )}
 
       <Breadcrumbs
         items={[{ name: tBreadcrumbs("home"), href: "/" }, ...ancestors, { name }]}
@@ -68,16 +82,18 @@ export function CategoryPageHeader({ name, ancestors, subcategories }: CategoryP
 }
 
 /** The header island's placeholder: the same wrapper and the final layout's shape. */
-export function CategoryPageHeaderSkeleton() {
+export function CategoryPageHeaderSkeleton({ back }: { back?: CategoryLinkView | null }) {
   return (
     <div
       aria-hidden="true"
       className="container-content animate-skeleton-delayed pt-3 pb-4 opacity-0 md:pt-6 md:pb-6"
     >
       {/* The back link is 44px tall (its touch target), so its placeholder row is too. */}
-      <div className="flex min-h-11 items-center md:hidden">
-        <div className="h-5 w-24 animate-pulse rounded bg-muted" />
-      </div>
+      {back !== null && (
+        <div className="flex min-h-11 items-center md:hidden">
+          <div className="h-5 w-24 animate-pulse rounded bg-muted" />
+        </div>
+      )}
       <div className="hidden h-5 w-64 animate-pulse rounded bg-muted md:block" />
       <div className="mt-1 h-8 w-2/3 animate-pulse rounded bg-muted md:mt-3 md:h-10" />
       <ul className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0 lg:grid-cols-6">

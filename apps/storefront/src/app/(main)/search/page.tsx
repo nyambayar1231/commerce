@@ -40,7 +40,11 @@ export default function SearchPage({ searchParams }: { searchParams: SearchParam
 
 /** The results for the current `q`: the count, the grid, the pagination — or the prompt or the empty state. */
 async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
-  const [t, search] = await Promise.all([getTranslations("search"), searchParams]);
+  const [t, tPlp, search] = await Promise.all([
+    getTranslations("search"),
+    getTranslations("plp"),
+    searchParams,
+  ]);
   const { q, after, before } = parseSearchPageParams(search);
 
   if (q === null) return <SearchPrompt title={t("promptTitle")} body={t("promptBody")} />;
@@ -75,6 +79,8 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
       </div>
       <div className="w-full">
         <div className="container-content py-8">
+          {/* The cards' h3 need an h2 above them (system.md §2: one h1 per page). */}
+          <h2 className="sr-only">{tPlp("resultsHeading")}</h2>
           <ProductGrid items={listing.items} addAction={addToCart} />
           <Pagination previousHref={previousHref} nextHref={nextHref} />
         </div>

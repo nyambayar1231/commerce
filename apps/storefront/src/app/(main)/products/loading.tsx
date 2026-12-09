@@ -1,5 +1,11 @@
-import { PlpPageLoading } from "@/ui/components/plp/plp-page-loading";
+import { CategoryPageHeaderSkeleton } from "@/ui/components/plp/category-page-header";
+import { PlpListingSkeleton } from "@/ui/components/plp/plp-page-loading";
 
 export default function Loading() {
-  return <PlpPageLoading />;
+  return (
+    <>
+      <CategoryPageHeaderSkeleton back={null} />
+      <PlpListingSkeleton />
+    </>
+  );
 }

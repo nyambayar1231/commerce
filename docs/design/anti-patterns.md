@@ -28,10 +28,10 @@ so nobody brings it back.
   repeats the title. On a phone the first screen ends before any product name or price.
 - **Instead:** a one-line title, the filter and sort row, and the first row of products, with
   prices, on the first phone screen (system.md §3: no decorative band taller than about 120 px).
-- **Fixed on category pages in M17.3** (`src/ui/components/plp/category-page-header.tsx`: a back
-  link or breadcrumbs, the title and subcategory tiles, then the filter row).
-- **Still in:** `/products` and `/collections/[slug]` (`src/ui/components/plp/category-hero.tsx`
-  and `wave-pattern.tsx`). Rebuilt in M17.5 (product list).
+- **Fixed in:** M17.3 on category pages and M17.5 on `/products` and `/collections/[slug]`
+  (`src/ui/components/plp/category-page-header.tsx`: a back link or breadcrumbs, the title and
+  any subcategory tiles, then the filter row; `category-hero.tsx` and `wave-pattern.tsx` are
+  deleted).
 
 ### 3 A product card where the price isn't the point
 

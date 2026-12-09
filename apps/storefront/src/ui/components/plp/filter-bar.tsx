@@ -98,7 +98,10 @@ export function FilterBar({ view, filtered, clearHref, totalCount }: FilterBarPr
   const activeCount = groups.reduce((sum, group) => sum + group.count, 0);
 
   return (
-    <div key={view.key} className="sticky top-16 z-30 border-b border-border bg-background">
+    <div
+      key={view.key}
+      className="sticky top-0 z-30 border-b border-border bg-background md:top-(--header-height) lg:top-[calc(var(--header-height)+var(--nav-row-height))]"
+    >
       <nav aria-label={t("filters")} className="container-content py-4">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
@@ -106,8 +109,7 @@ export function FilterBar({ view, filtered, clearHref, totalCount }: FilterBarPr
             <Button
               type="button"
               variant="outline"
-              size="sm"
-              className="shrink-0 bg-transparent lg:hidden"
+              className="shrink-0 lg:hidden"
               popoverTarget="plp-filter-sheet"
             >
               <SlidersHorizontal aria-hidden="true" />
@@ -131,7 +133,7 @@ export function FilterBar({ view, filtered, clearHref, totalCount }: FilterBarPr
             {filtered && (
               <Link
                 href={clearHref}
-                className="hidden whitespace-nowrap px-1 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground lg:inline"
+                className="hidden min-h-11 items-center whitespace-nowrap px-1 text-sm text-primary underline underline-offset-4 hover:text-primary/90 lg:inline-flex"
               >
                 {t("clearFilters")}
               </Link>
@@ -162,28 +164,27 @@ export function FilterBar({ view, filtered, clearHref, totalCount }: FilterBarPr
         role="dialog"
         aria-label={t("filters")}
         className={cn(
-          "m-0 h-dvh max-h-none w-[280px] max-w-[85vw] flex-col border-0 bg-background p-0 text-foreground shadow-lg",
-          "inset-[0_auto_0_0] backdrop:bg-black/50 open:flex lg:hidden",
+          "m-0 h-dvh max-h-none w-[280px] max-w-[85vw] flex-col rounded-r-card border-0 bg-background p-0 text-foreground shadow-overlay",
+          "inset-[0_auto_0_0] backdrop:bg-foreground/50 open:flex lg:hidden",
         )}
       >
         <div className="flex items-center justify-between border-b border-border px-4 py-4">
-          <h2 className="text-lg font-semibold">{t("filters")}</h2>
-          <button
+          <h2 className="text-h3">{t("filters")}</h2>
+          <Button
             type="button"
+            variant="ghost"
+            size="icon"
             popoverTarget="plp-filter-sheet"
             popoverTargetAction="hide"
             aria-label={t("closeFilters")}
-            className="rounded-sm p-1 text-muted-foreground hover:text-foreground"
           >
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
+            <X aria-hidden="true" />
+          </Button>
         </div>
         <div className="flex-1 divide-y divide-border overflow-y-auto">
           {groups.map((group) => (
             <section key={group.id} className="px-2 py-4">
-              <h3 className="mb-2 px-2 text-sm font-medium uppercase tracking-wide text-muted-foreground">
-                {group.heading}
-              </h3>
+              <h3 className="mb-2 px-2 text-sm font-semibold text-foreground">{group.heading}</h3>
               <FilterChoiceList choices={group.choices} />
             </section>
           ))}
