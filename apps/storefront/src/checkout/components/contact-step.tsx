@@ -46,7 +46,7 @@ export function ContactStep({
             <button
               type="button"
               onClick={() => logout()}
-              className="text-muted-foreground underline underline-offset-2"
+              className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
             >
               {t("notYou")}
             </button>
@@ -75,7 +75,7 @@ export function ContactStep({
             {t("haveAccount")}{" "}
             <Link
               href="/login?next=/checkout"
-              className="font-medium text-foreground underline underline-offset-2"
+              className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
             >
               {t("signIn")}
             </Link>

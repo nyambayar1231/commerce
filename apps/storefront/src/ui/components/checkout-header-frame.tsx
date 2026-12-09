@@ -33,8 +33,8 @@ export function CheckoutHeaderFrame({
           {steps}
 
           <div className="flex items-center gap-1.5 text-muted-foreground">
-            <Lock className="h-3.5 w-3.5" />
-            <span className="text-xs">{t("checkout.secureCheckout")}</span>
+            <Lock className="size-4" />
+            <span className="text-sm">{t("checkout.secureCheckout")}</span>
           </div>
         </div>
         {mobileSteps}

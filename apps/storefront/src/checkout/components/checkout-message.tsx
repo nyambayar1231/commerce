@@ -12,8 +12,8 @@ export function CheckoutMessage({ kind }: { kind: "empty" | "unavailable" }) {
   return (
     <div className="mx-auto max-w-md px-4 py-16 sm:px-6 lg:px-8">
       <div className="rounded-lg border border-border bg-card p-8 text-center shadow-xs">
-        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-muted">
-          <ShoppingCart className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
+        <div className="mx-auto mb-6 flex size-16 items-center justify-center rounded-full bg-muted">
+          <ShoppingCart className="size-8 text-muted-foreground" aria-hidden="true" />
         </div>
         <h1 className="mb-2 text-xl font-semibold text-foreground">{t("title")}</h1>
         <p className="mb-8 text-muted-foreground">{t("body")}</p>

@@ -73,9 +73,10 @@ export function PaymentStep({
 
           <fieldset className="space-y-4">
             <legend className="mb-2 text-lg font-semibold">{t("billingTitle")}</legend>
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex min-h-11 items-center gap-3 text-sm">
               <input
                 type="checkbox"
+                className="size-4 accent-primary"
                 name="billingSameAsShipping"
                 value="true"
                 checked={same}
@@ -99,9 +100,9 @@ export function PaymentStep({
           <SubmitButton label={t("placeOrder")} pendingLabel={t("placing")} />
           <p
             role="note"
-            className="flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground"
+            className="flex items-center justify-center gap-1.5 text-center text-sm text-muted-foreground"
           >
-            <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <Lock className="size-4 shrink-0" aria-hidden="true" />
             {t("secure")}
           </p>
         </form>
@@ -109,7 +110,7 @@ export function PaymentStep({
       <p className="text-sm">
         <Link
           href="/checkout?step=shipping"
-          className="text-muted-foreground underline underline-offset-2"
+          className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
         >
           {t("back")}
         </Link>

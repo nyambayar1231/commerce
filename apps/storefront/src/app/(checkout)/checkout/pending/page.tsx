@@ -23,9 +23,9 @@ export default async function PaymentPendingPage() {
         role="status"
         aria-live="polite"
       >
-        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-muted">
+        <div className="mx-auto mb-6 flex size-16 items-center justify-center rounded-full bg-muted">
           <Loader2
-            className="h-8 w-8 animate-spin text-muted-foreground motion-reduce:animate-none"
+            className="size-8 animate-spin text-muted-foreground motion-reduce:animate-none"
             aria-hidden="true"
           />
         </div>
@@ -37,7 +37,7 @@ export default async function PaymentPendingPage() {
           </Button>
           <Link
             href="/checkout?step=payment"
-            className="text-sm text-muted-foreground underline underline-offset-4"
+            className="inline-flex min-h-11 items-center justify-center text-sm font-medium text-primary underline-offset-4 hover:underline"
           >
             {t("back")}
           </Link>
