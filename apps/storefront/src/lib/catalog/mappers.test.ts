@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { FilterOptionsQuery, ProductCardFragment, ProductListingQuery } from "@/gql/graphql";
-import { toFilterOptions, toListing, toProductCard } from "./mappers";
+import type {
+  CategoryTreeQuery,
+  FilterOptionsQuery,
+  ProductCardFragment,
+  ProductListingQuery,
+} from "@/gql/graphql";
+import { toCategoryTree, toFilterOptions, toListing, toProductCard } from "./mappers";
 
 // The card mapper (ARCHITECTURE §10.3): generated GraphQL in, view models out, money formatted
 // on the server. Tracked and untracked variants, price ranges, images and their fallbacks.
@@ -179,5 +184,120 @@ describe("toFilterOptions", () => {
       ],
       collections: [{ name: "Шинэ бараа", slug: "shine-baraa" }],
     });
+  });
+});
+
+// The navigation tree (ARCHITECTURE §10.3, §10.7): three levels of `CategoryTreeQuery` in, a
+// sorted tree of view models out, with empty categories dropped.
+
+type TreeNode = {
+  name: string;
+  slug: string;
+  products: { totalCount: number | null } | null;
+  children: { edges: { node: TreeNode }[] } | null;
+};
+
+function treeNode(
+  name: string,
+  slug: string,
+  productCount: number | null,
+  children: TreeNode[] = [],
+): TreeNode {
+  return {
+    name,
+    slug,
+    products: productCount === null ? null : { totalCount: productCount },
+    children: children.length > 0 ? { edges: children.map((node) => ({ node })) } : null,
+  };
+}
+
+function tree(...nodes: TreeNode[]): CategoryTreeQuery {
+  return { categories: { edges: nodes.map((node) => ({ node })) } };
+}
+
+describe("toCategoryTree", () => {
+  it("maps names, links and product counts, recursively", () => {
+    const nodes = toCategoryTree(
+      tree(treeNode("Гэр ахуй", "ger-akhui", 12, [treeNode("Гал тогоо", "gal-togoo", 7)])),
+    );
+    expect(nodes).toHaveLength(1);
+    expect(nodes[0]).toMatchObject({
+      name: "Гэр ахуй",
+      slug: "ger-akhui",
+      href: "/categories/ger-akhui",
+      productCount: 12,
+    });
+    expect(nodes[0]?.children).toEqual([
+      {
+        name: "Гал тогоо",
+        slug: "gal-togoo",
+        href: "/categories/gal-togoo",
+        productCount: 7,
+        children: [],
+      },
+    ]);
+  });
+
+  it("drops a zero-count node with its whole subtree", () => {
+    const nodes = toCategoryTree(
+      tree(
+        treeNode("Гэр ахуй", "ger-akhui", 5, [
+          treeNode("Хоосон", "khooson", 0, [treeNode("Дотор нь", "dotor-n", 3)]),
+          treeNode("Гал тогоо", "gal-togoo", 2),
+        ]),
+        treeNode("Аялал", "ayalal", 0),
+      ),
+    );
+    expect(nodes.map((node) => node.slug)).toEqual(["ger-akhui"]);
+    expect(nodes[0]?.children.map((node) => node.slug)).toEqual(["gal-togoo"]);
+  });
+
+  it("drops a node whose products connection is null", () => {
+    expect(toCategoryTree(tree(treeNode("Аялал", "ayalal", null)))).toEqual([]);
+  });
+
+  it("sorts each level by count desc, then by name", () => {
+    const nodes = toCategoryTree(
+      tree(
+        treeNode("Аялал", "ayalal", 2),
+        treeNode("Цахилгаан хэрэгсэл", "tsakhilgaan", 9, [
+          treeNode("Баруун", "baruun", 4),
+          treeNode("Аялал", "ayalal-2", 4),
+          treeNode("Гал тогоо", "gal-togoo", 8),
+        ]),
+        treeNode("Гэр ахуй", "ger-akhui", 5),
+      ),
+    );
+    expect(nodes.map((node) => node.slug)).toEqual(["tsakhilgaan", "ger-akhui", "ayalal"]);
+    expect(nodes[0]?.children.map((node) => node.slug)).toEqual([
+      "gal-togoo",
+      "ayalal-2",
+      "baruun",
+    ]);
+  });
+
+  it("returns an empty tree when categories is null", () => {
+    expect(toCategoryTree({ categories: null })).toEqual([]);
+  });
+
+  it("gives a third-level node without a children field an empty children list", () => {
+    const nodes = toCategoryTree(
+      tree(
+        treeNode("Цахилгаан хэрэгсэл", "tsakhilgaan", 3, [
+          treeNode("Гал тогооны цахилгаан хэрэгсэл", "gal-togoo", 3, [
+            treeNode("Хөргөгч", "khorgogch", 2),
+          ]),
+        ]),
+      ),
+    );
+    expect(nodes[0]?.children[0]?.children).toEqual([
+      {
+        name: "Хөргөгч",
+        slug: "khorgogch",
+        href: "/categories/khorgogch",
+        productCount: 2,
+        children: [],
+      },
+    ]);
   });
 });

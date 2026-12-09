@@ -1,5 +1,6 @@
 import type {
   CategoryBySlugQuery,
+  CategoryTreeQuery,
   CollectionBySlugQuery,
   FilterOptionsQuery,
   ProductCardFragment,
@@ -8,6 +9,7 @@ import type {
 import { formatMoney } from "@/lib/format";
 import { toMoney } from "@/lib/money";
 import type {
+  CategoryNavNode,
   CategoryView,
   CollectionView,
   FilterOptionsView,
@@ -68,6 +70,43 @@ export function toCategory(category: NonNullable<CategoryBySlugQuery["category"]
     slug: category.slug,
     children: category.children?.edges.map((edge) => edge.node) ?? [],
   };
+}
+
+/** One node of the category tree query, at any of its three levels (the deepest has no children). */
+type TreeSource = {
+  name: string;
+  slug: string;
+  products: { totalCount: number | null } | null;
+  children?: { edges: { node: TreeSource }[] } | null;
+};
+
+function sortNav(nodes: CategoryNavNode[]): CategoryNavNode[] {
+  return nodes.sort(
+    (a, b) => b.productCount - a.productCount || a.name.localeCompare(b.name, "mn"),
+  );
+}
+
+function toNavNode(node: TreeSource): CategoryNavNode | null {
+  const productCount = node.products?.totalCount;
+  // No published products in the subtree (or no products field): the category is not navigation.
+  if (!productCount) return null;
+  const children = node.children?.edges.map((edge) => toNavNode(edge.node)) ?? [];
+  return {
+    name: node.name,
+    slug: node.slug,
+    href: `/categories/${node.slug}`,
+    productCount,
+    children: sortNav(children.filter((child): child is CategoryNavNode => child !== null)),
+  };
+}
+
+/**
+ * The published category tree as navigation (ARCHITECTURE §10.3, §10.7): empty categories dropped,
+ * every level sorted by product count desc then name, each node with its link and product count.
+ */
+export function toCategoryTree(data: CategoryTreeQuery): CategoryNavNode[] {
+  const nodes = data.categories?.edges.map((edge) => toNavNode(edge.node)) ?? [];
+  return sortNav(nodes.filter((node): node is CategoryNavNode => node !== null));
 }
 
 export function toCollection(

@@ -654,6 +654,7 @@ per-request data), `noindex` where marked.
 |---|---|---|
 | `/` | featured collection (`featured-products`), top-level categories | S |
 | `/products`, `/categories/[slug]`, `/collections/[slug]` | listing (§10.7) | S+I (grid reads `searchParams`) |
+| `/categories` | category tree (the phone category screen, M17.3) | S |
 | `/products/[slug]` | product, its category ancestors | S+I (variant from `?variant=`) |
 | `/pages/[slug]` | page (EditorJS) | S |
 | `/search?q=` | `products(search:)` | D, noindex |
@@ -665,7 +666,7 @@ per-request data), `noindex` where marked.
 | `/checkout/return` | route handler: `transactionProcess`, `checkoutComplete` (ADR-0016) | D, redirect only |
 | `/checkout/pending` | none (meta refresh to `/checkout/return`) | S, noindex |
 
-Header and footer (menus `navbar` and `footer`, shop name) are cached; the user menu and the cart
+Header and footer (the category tree for the nav, the `footer` menu, shop name) are cached; the user menu and the cart
 button are dynamic islands inside them. Every route has a `loading` state sized like its content, and
 `not-found.tsx` (unmatched URLs and `notFound()`) and `error.tsx` are in Mongolian.
 
@@ -717,8 +718,9 @@ Every API call goes through one of three functions. Paper has the same kernel
 - **Profile** (`next.config.ts` `cacheLife`): `catalog` = stale 60 s, revalidate 120 s, expire
   1 day (ADR-0015). Staff edits appear within about two minutes.
 - **Tags** (one builder in `src/lib/api/cache.ts`): `products`, `product:<slug>`,
-  `category:<slug>`, `collection:<slug>`, `page:<slug>`, `menu:<slug>`, `shop`. Nothing revalidates
-  them yet; they are there so on-demand revalidation (later) is a route, not a refactor.
+  `category:<slug>`, `categories` (the tree), `collection:<slug>`, `page:<slug>`, `menu:<slug>`,
+  `shop`. Nothing revalidates them yet; they are there so on-demand revalidation (later) is a
+  route, not a refactor.
 - **Listings**: `searchParams` are parsed and normalized in the island (unknown sort → default,
   prices → non-negative integers, cursor kept as is), then passed to a cached loader. Page size 24.
   Sort options: newest, price ascending/descending, name. Filters: category, collection, price range.
@@ -945,6 +947,7 @@ catalog pages; fonts preloaded with `display: swap`.
 | CMS sections from Saleor models, announcement bar | home: hero copy from messages, featured collection, category tiles | No page types/attributes in our API |
 | Stripe, analytics, Vercel cost tooling, `/order/find`, delete account, cross-tab chrome sync | not built | Not in M4 (later milestones or no API support) |
 | Webhook-driven revalidation | time-based (two minutes) | No webhooks yet (ADR-0015) |
+| Header nav and mobile menu from the `navbar` menu | the published category tree: top level in the nav row, a panel per category, a `/categories` screen on phones; empty categories hidden, sorted by product count | The owner keeps one tree, not a copy in a menu; counts need the tree (owner, 2026-12-09, M17.3) |
 
 ---
 

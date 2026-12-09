@@ -744,6 +744,13 @@ export type CategoryBySlugQueryVariables = Exact<{
 
 export type CategoryBySlugQuery = { category: { id: string, name: string, slug: string, children: { edges: Array<{ node: { name: string, slug: string } }> } | null } | null };
 
+export type CategoryTreeNodeFragment = { name: string, slug: string, products: { totalCount: number | null } | null };
+
+export type CategoryTreeQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type CategoryTreeQuery = { categories: { edges: Array<{ node: { name: string, slug: string, children: { edges: Array<{ node: { name: string, slug: string, children: { edges: Array<{ node: { name: string, slug: string, products: { totalCount: number | null } | null } }> } | null, products: { totalCount: number | null } | null } }> } | null, products: { totalCount: number | null } | null } }> } | null };
+
 export type CollectionBySlugQueryVariables = Exact<{
   slug: string;
 }>;
@@ -1114,6 +1121,15 @@ export const ProductCardFragmentDoc = new TypedDocumentString(`
   }
 }
     `, {"fragmentName":"ProductCard"}) as unknown as TypedDocumentString<ProductCardFragment, unknown>;
+export const CategoryTreeNodeFragmentDoc = new TypedDocumentString(`
+    fragment CategoryTreeNode on Category {
+  name
+  slug
+  products(first: 1) {
+    totalCount
+  }
+}
+    `, {"fragmentName":"CategoryTreeNode"}) as unknown as TypedDocumentString<CategoryTreeNodeFragment, unknown>;
 export const CartFragmentDoc = new TypedDocumentString(`
     fragment Cart on Checkout {
   id
@@ -1984,6 +2000,37 @@ export const CategoryBySlugDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<CategoryBySlugQuery, CategoryBySlugQueryVariables>;
+export const CategoryTreeDocument = new TypedDocumentString(`
+    query CategoryTree {
+  categories(level: 0, first: 100) {
+    edges {
+      node {
+        ...CategoryTreeNode
+        children(first: 100) {
+          edges {
+            node {
+              ...CategoryTreeNode
+              children(first: 100) {
+                edges {
+                  node {
+                    ...CategoryTreeNode
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+    fragment CategoryTreeNode on Category {
+  name
+  slug
+  products(first: 1) {
+    totalCount
+  }
+}`) as unknown as TypedDocumentString<CategoryTreeQuery, CategoryTreeQueryVariables>;
 export const CollectionBySlugDocument = new TypedDocumentString(`
     query CollectionBySlug($slug: String!) {
   collection(slug: $slug) {

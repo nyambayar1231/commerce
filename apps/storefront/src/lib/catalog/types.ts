@@ -81,6 +81,17 @@ export type CategoryView = {
   children: CategoryChildView[];
 };
 
+/** A category in the navigation: published, with at least one published product in its subtree. */
+export type CategoryNavNode = {
+  name: string;
+  slug: string;
+  /** `/categories/<slug>`. */
+  href: string;
+  /** Published products in the category and all its descendants. */
+  productCount: number;
+  children: CategoryNavNode[];
+};
+
 export type CollectionView = {
   id: string;
   name: string;

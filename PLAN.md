@@ -606,10 +606,14 @@ the owner has approved a complete set, so production never shows half a redesign
 
 | Step | What | Status |
 |---|---|---|
-| M17.0 | Content and brand [owner]: the name "Homely" in the shop settings, consistent product photos (guide from M17.1), the category tree, category images, the `featured-products` collection, `navbar` and `footer` menus, stock | In progress |
+| M17.0 | Content and brand [owner]: the name "Homely" in the shop settings, consistent product photos (guide from M17.1), the category tree, category images, the `featured-products` collection, the `footer` menu (the `navbar` menu is not needed: navigation comes from the category tree, M17.3), stock | In progress |
 | M17.1 | Research and direction [researcher, lead]: product photo research and a shooting guide for the owner; category navigation research; 2–3 design directions as private mockup pages (home, category navigation, product page); the owner picks one. Research done (`docs/design/research/`, 2026-11-27 and 2026-12-08); three directions drafted 2026-12-09 on a private design canvas; the owner chose **A, price first** (2026-12-09; `docs/design/brand.md`) | Done |
 | M17.2 | Design system in code: `brand.css` tokens (colour, type with Mongolian Cyrillic, radius, spacing), fonts, buttons, inputs, cards, badges, header and footer; `docs/design/system.md` and `anti-patterns.md`. Done 2026-12-09 on `redesign`: Tailwind 4.3, shadcn/ui (`radix-nova`, `src/components/ui/`), direction A tokens and Onest, button and input sized for A, header with search, phone bottom bar, light footer, the two docs | Done |
-| M17.3 | Category navigation: desktop menu, mobile, category landing pages | Draft |
+| M17.3 | Category navigation: desktop menu, mobile, category landing pages. Approved 2026-12-09; built from the published category tree, not the `navbar` menu (owner, 2026-12-09): biggest groups first, counts shown, empty categories hidden. Sub-steps below, run continuously | In progress |
+| M17.3a | Category tree loader: one cached query, the tree without empty categories, sorted by product count; rail groups and the trail to a category as pure helpers | Done |
+| M17.3b | Desktop menu: top-level categories in the nav row, a panel per category ("Бүгдийг үзэх" first, a column per group), hover delay, the current scope marked | Draft |
+| M17.3c | Phone Ангилал screen: a `/categories` page with the rail of groups and their subcategories (approved mockup A); the Ангилал tab and the tablet menu button link to it; the menu dialog goes | Draft |
+| M17.3d | Category pages and tiles: breadcrumbs, title and subcategory tiles instead of the 340 px band; home category tiles as text tiles (no gradient) | Draft |
 | M17.4 | Home | Draft |
 | M17.5 | Product list and product card, with the no-photo and sold-out states | Draft |
 | M17.6 | Product page | Draft |
