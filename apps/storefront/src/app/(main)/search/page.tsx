@@ -3,13 +3,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { type ReactNode, Suspense } from "react";
+import { Button } from "@/components/ui/button";
 import { addToCart } from "@/lib/cart/actions";
 import type { RawSearchParams } from "@/lib/catalog/listing-params";
 import { parseSearchPageParams, searchProducts } from "@/lib/catalog/search";
 import { Pagination } from "@/ui/components/pagination";
 import { ProductGrid } from "@/ui/components/plp/product-grid";
 import { ProductsGridSkeleton } from "@/ui/components/plp/products-grid-skeleton";
-import { buttonClassName } from "@/ui/components/ui/button";
 
 // Product search (ARCHITECTURE §10.4, §10.7): dynamic and `noindex`, uncached through
 // `sessionQuery`. An empty `q` makes no API call — the page shows the search prompt instead.
@@ -125,12 +125,9 @@ function SearchEmpty({
   return (
     <SearchMessage title={title} body={body}>
       <div className="flex flex-col justify-center gap-3 sm:flex-row">
-        <Link
-          href="/products"
-          className={buttonClassName({ asLink: true, className: "rounded-lg px-6 py-3" })}
-        >
-          {browseAll}
-        </Link>
+        <Button asChild>
+          <Link href="/products">{browseAll}</Link>
+        </Button>
       </div>
     </SearchMessage>
   );

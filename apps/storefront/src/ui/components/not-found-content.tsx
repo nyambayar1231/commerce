@@ -4,7 +4,7 @@
 import { Home } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { buttonClassName } from "@/ui/components/ui/button";
+import { Button } from "@/components/ui/button";
 
 /** Shared 404 UI for `not-found.tsx` boundaries. */
 export function NotFoundContent() {
@@ -21,10 +21,12 @@ export function NotFoundContent() {
         <p className="mb-8 text-muted-foreground">{t("description")}</p>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-          <Link href="/" className={buttonClassName({ asLink: true })}>
-            <Home className="h-4 w-4" />
-            {t("goHome")}
-          </Link>
+          <Button asChild>
+            <Link href="/">
+              <Home className="size-4" />
+              {t("goHome")}
+            </Link>
+          </Button>
         </div>
       </div>
     </div>

@@ -6,7 +6,7 @@
 import { ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { buttonClassName } from "@/ui/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { useCartUI } from "./cart-context";
 
 /** The empty cart and the "cart unavailable" notice: a message and a way on. */
@@ -26,9 +26,11 @@ export function CartMessage({ kind }: { kind: "empty" | "unavailable" }) {
         {kind === "empty" ? t("emptyBody") : t("unavailableBody")}
       </p>
       {kind === "empty" && (
-        <Link href="/products" onClick={close} className={buttonClassName({ asLink: true })}>
-          {t("browseProducts")}
-        </Link>
+        <Button asChild>
+          <Link href="/products" onClick={close}>
+            {t("browseProducts")}
+          </Link>
+        </Button>
       )}
     </div>
   );

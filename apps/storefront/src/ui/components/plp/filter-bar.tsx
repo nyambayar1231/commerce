@@ -5,9 +5,9 @@
 import { SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
 import type { FilterBarView, ListingParams, PriceRangeText } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
-import { buttonClassName } from "@/ui/components/ui/button";
 import { CountBadge, type FilterChoice, FilterChoiceList, FilterPill } from "./filter-pill";
 
 interface FilterBarProps {
@@ -103,19 +103,17 @@ export function FilterBar({ view, filtered, clearHref, totalCount }: FilterBarPr
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             {/* Phones: one button, the sheet lists every filter. */}
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
+              className="shrink-0 bg-transparent lg:hidden"
               popoverTarget="plp-filter-sheet"
-              className={buttonClassName({
-                variant: "outline-solid",
-                size: "sm",
-                className: "shrink-0 bg-transparent lg:hidden",
-              })}
             >
-              <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+              <SlidersHorizontal aria-hidden="true" />
               {t("filters")}
               {activeCount > 0 && <CountBadge count={activeCount} />}
-            </button>
+            </Button>
 
             {/* Desktop: one pill per filter. */}
             {groups.map((group) => (
@@ -192,12 +190,9 @@ export function FilterBar({ view, filtered, clearHref, totalCount }: FilterBarPr
         </div>
         {filtered && (
           <div className="border-t border-border p-4">
-            <Link
-              href={clearHref}
-              className={buttonClassName({ variant: "outline-solid", className: "w-full" })}
-            >
-              {t("clearFilters")}
-            </Link>
+            <Button asChild variant="outline" className="w-full">
+              <Link href={clearHref}>{t("clearFilters")}</Link>
+            </Button>
           </div>
         )}
       </div>

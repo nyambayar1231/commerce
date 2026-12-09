@@ -5,12 +5,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { Button } from "@/components/ui/button";
 import { getOrdersPage } from "@/lib/account/loaders";
 import { AccountSectionSkeleton } from "@/ui/components/account/account-skeleton";
 import { AccountLoadFailed } from "@/ui/components/account/account-unavailable";
 import { OrderRow } from "@/ui/components/account/order-row";
 import { Pagination } from "@/ui/components/pagination";
-import { buttonClassName } from "@/ui/components/ui/button";
 
 type SearchParams = Promise<{ after?: string | string[]; before?: string | string[] }>;
 
@@ -36,9 +36,9 @@ async function OrdersContent({ searchParams }: { searchParams: SearchParams }) {
       {orders.length === 0 ? (
         <div className="rounded-lg border border-dashed p-8 text-center">
           <p className="text-muted-foreground">{t("empty")}</p>
-          <Link href="/products" className={buttonClassName({ asLink: true, className: "mt-4" })}>
-            {t("browse")}
-          </Link>
+          <Button asChild className="mt-4">
+            <Link href="/products">{t("browse")}</Link>
+          </Button>
         </div>
       ) : (
         <>

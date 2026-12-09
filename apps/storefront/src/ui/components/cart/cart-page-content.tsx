@@ -3,13 +3,13 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
 import {
   type CartLoad,
   isCartUnavailable,
   type RemoveLineAction,
   type UpdateLineAction,
 } from "@/lib/cart/types";
-import { buttonClassName } from "@/ui/components/ui/button";
 import { CartMessage } from "./cart-empty";
 import { CartLineList } from "./cart-line-list";
 
@@ -55,16 +55,9 @@ export function CartPageContent({ cart, updateLine, removeLine }: CartPageConten
             </div>
           </div>
           <div className="mt-10 text-center">
-            <Link
-              href="/checkout"
-              className={buttonClassName({
-                asLink: true,
-                size: "lg",
-                className: "w-full sm:w-1/3",
-              })}
-            >
-              {t("checkout")}
-            </Link>
+            <Button asChild size="lg" className="w-full sm:w-1/3">
+              <Link href="/checkout">{t("checkout")}</Link>
+            </Button>
           </div>
         </div>
       </div>

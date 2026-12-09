@@ -2,7 +2,7 @@
 // See THIRD_PARTY_LICENSES.md
 
 import { ShoppingBag } from "lucide-react";
-import { buttonClassName } from "@/ui/components/ui/button";
+import { Button } from "@/components/ui/button";
 
 interface BuyBoxFallbackProps {
   /** The no-selection price (the range), from data the parent island already resolved. */
@@ -14,7 +14,8 @@ interface BuyBoxFallbackProps {
 /**
  * The buy box island's Suspense fallback, rendered from data the parent island already has:
  * the price range and the disabled "choose a variant" button, so the streamed buy box does not
- * read as a stall. A server component — it must not import the client button.
+ * read as a stall. A server component: the button uses no hooks, so the fallback needs no
+ * JavaScript of its own.
  */
 export function BuyBoxFallback({
   price,
@@ -27,17 +28,10 @@ export function BuyBoxFallback({
         <div className="flex items-baseline gap-3">
           <span className="text-2xl font-semibold tabular-nums tracking-tight">{price}</span>
         </div>
-        <button
-          type="button"
-          disabled
-          className={buttonClassName({
-            size: "lg",
-            className: "h-14 w-full text-base font-medium",
-          })}
-        >
-          <ShoppingBag className="mr-2 h-5 w-5" />
+        <Button type="button" size="lg" disabled className="w-full">
+          <ShoppingBag />
           {selectVariantLabel}
-        </button>
+        </Button>
         <div className="flex items-center justify-center gap-6 pt-2 text-xs text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <svg

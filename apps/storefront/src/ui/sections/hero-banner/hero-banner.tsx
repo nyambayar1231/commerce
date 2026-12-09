@@ -2,8 +2,8 @@
 // See THIRD_PARTY_LICENSES.md
 
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { buttonClassName } from "@/ui/components/ui/button";
 
 // Paper's hero banner, text-only (M4.4): the owner has no hero image yet, so the image branch,
 // its scrim and the secondary CTA are left out; the text comes from `messages` and the button
@@ -58,12 +58,9 @@ export function HeroBanner({
           ) : null}
           {primaryCta ? (
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                href={primaryCta.href}
-                className={buttonClassName({ asLink: true, size: "lg" })}
-              >
-                {primaryCta.label}
-              </Link>
+              <Button asChild size="lg">
+                <Link href={primaryCta.href}>{primaryCta.label}</Link>
+              </Button>
             </div>
           ) : null}
         </div>

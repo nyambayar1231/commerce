@@ -6,8 +6,8 @@
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
+import { Button } from "@/components/ui/button";
 import type { ProductViewImage } from "@/lib/catalog/types";
-import { Button } from "@/ui/components/ui/button";
 import { GalleryProgressDots } from "./gallery-progress-dots";
 
 interface ProductImageViewerProps {
@@ -109,7 +109,7 @@ export function ProductImageViewer({
             aria-label={t("viewer.close")}
             className="text-foreground hover:bg-accent"
           >
-            <X className="h-6 w-6" />
+            <X className="size-6" />
           </Button>
         </header>
 
@@ -127,23 +127,23 @@ export function ProductImageViewer({
             <div className="pointer-events-none absolute inset-0 flex items-center justify-between px-2">
               <Button
                 type="button"
-                variant="outline-solid"
+                variant="outline"
                 size="icon"
                 onClick={goToPrevious}
                 aria-label={t("viewer.previousImage")}
                 className="pointer-events-auto rounded-full bg-background/90 shadow-none"
               >
-                <ChevronLeft className="h-5 w-5" />
+                <ChevronLeft />
               </Button>
               <Button
                 type="button"
-                variant="outline-solid"
+                variant="outline"
                 size="icon"
                 onClick={goToNext}
                 aria-label={t("viewer.nextImage")}
                 className="pointer-events-auto rounded-full bg-background/90 shadow-none"
               >
-                <ChevronRight className="h-5 w-5" />
+                <ChevronRight />
               </Button>
             </div>
           )}

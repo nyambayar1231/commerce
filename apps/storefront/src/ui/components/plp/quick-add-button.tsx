@@ -5,10 +5,10 @@
 
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
 import type { AddToCartAction } from "@/lib/cart/types";
 import { cn } from "@/lib/utils";
 import { useAddToCart } from "@/ui/components/cart/use-add-to-cart";
-import { Button } from "@/ui/components/ui/button";
 
 interface QuickAddButtonProps {
   variantId: string;
@@ -41,7 +41,7 @@ export function QuickAddButton({ variantId, productName, addAction }: QuickAddBu
         aria-label={t("quickAddLabel", { name: productName })}
         onClick={() => add(variantId)}
       >
-        <Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
+        <Plus aria-hidden="true" />
         {pending ? t("quickAdding") : t("quickAdd")}
       </Button>
       <p

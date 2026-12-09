@@ -4,9 +4,9 @@
 import { CheckCircle, CreditCard, Mail, MapPin, Package } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
 import { OrderStatusBadge } from "@/ui/components/account/order-status-badge";
 import { AddressCard } from "@/ui/components/address/address-card";
-import { buttonClassName } from "@/ui/components/ui/button";
 import type { OrderConfirmationView } from "../types";
 
 /**
@@ -94,12 +94,9 @@ export function OrderConfirmation({ confirmation }: { confirmation: OrderConfirm
               </div>
 
               <div className="flex flex-col items-center gap-3">
-                <Link
-                  href="/products"
-                  className={buttonClassName({ asLink: true, className: "min-w-[200px] px-8" })}
-                >
-                  {t("continueShopping")}
-                </Link>
+                <Button asChild className="min-w-[200px]">
+                  <Link href="/products">{t("continueShopping")}</Link>
+                </Button>
               </div>
             </div>
           </div>

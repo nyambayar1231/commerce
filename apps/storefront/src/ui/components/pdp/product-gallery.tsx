@@ -6,10 +6,10 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
+import { Button } from "@/components/ui/button";
 import type { ProductViewImage } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
 import { ProductImage } from "@/ui/atoms/product-image";
-import { Button } from "@/ui/components/ui/button";
 import {
   galleryImageFrameClass,
   PDP_GALLERY_EMPTY_IMAGE_FRAME_CLASS,
@@ -145,7 +145,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
                     "hidden disabled:opacity-0 md:flex",
                   )}
                 >
-                  <ChevronLeft className="h-5 w-5" />
+                  <ChevronLeft />
                 </Button>
                 <Button
                   type="button"
@@ -161,7 +161,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
                     "hidden disabled:opacity-0 md:flex",
                   )}
                 >
-                  <ChevronRight className="h-5 w-5" />
+                  <ChevronRight />
                 </Button>
               </>
             )}

@@ -6,7 +6,7 @@
 import { AlertCircle, ArrowLeft, Home, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { buttonClassName } from "@/ui/components/ui/button";
+import { Button } from "@/components/ui/button";
 
 export interface ErrorContentProps {
   error: Error & { digest?: string };
@@ -29,15 +29,17 @@ export function ErrorContent({ error, reset }: ErrorContentProps) {
         <p className="mb-8 text-muted-foreground">{t("description")}</p>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-          <button type="button" onClick={reset} className={buttonClassName()}>
-            <RefreshCw className="h-4 w-4" />
+          <Button type="button" onClick={reset}>
+            <RefreshCw className="size-4" />
             {t("retry")}
-          </button>
+          </Button>
 
-          <Link href="/" className={buttonClassName({ asLink: true, variant: "outline-solid" })}>
-            <Home className="h-4 w-4" />
-            {t("goHome")}
-          </Link>
+          <Button asChild variant="outline">
+            <Link href="/">
+              <Home className="size-4" />
+              {t("goHome")}
+            </Link>
+          </Button>
         </div>
 
         <button

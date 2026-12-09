@@ -2,7 +2,7 @@ import { Loader2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { buttonClassName } from "@/ui/components/ui/button";
+import { Button } from "@/components/ui/button";
 
 // While a payment is confirmed at the gateway (ADR-0016): the page asks again every few seconds
 // through /checkout/return, without JavaScript (a meta refresh), until the order exists or the
@@ -32,12 +32,9 @@ export default async function PaymentPendingPage() {
         <h1 className="mb-2 text-xl font-semibold text-foreground">{t("title")}</h1>
         <p className="mb-8 text-muted-foreground">{t("body")}</p>
         <div className="flex flex-col gap-3">
-          <a
-            href="/checkout/return"
-            className={buttonClassName({ asLink: true, size: "lg", className: "h-12 w-full" })}
-          >
-            {t("check")}
-          </a>
+          <Button asChild size="lg" className="w-full">
+            <a href="/checkout/return">{t("check")}</a>
+          </Button>
           <Link
             href="/checkout?step=payment"
             className="text-sm text-muted-foreground underline underline-offset-4"

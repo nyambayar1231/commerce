@@ -5,11 +5,11 @@
 
 import { ShoppingBag } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
 import type { AddToCartAction } from "@/lib/cart/types";
 import type { VariantStock } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
 import { useAddToCart } from "@/ui/components/cart/use-add-to-cart";
-import { Button } from "@/ui/components/ui/button";
 
 /** The add-to-cart button's three states, Paper's set: nothing chosen, sold out, ready. */
 export type AddToCartState = "chooseVariant" | "outOfStock" | "ready";
@@ -63,7 +63,7 @@ export function AddToCartButton({
         data-variant-id={variantId ?? undefined}
         className={cn(className, pending && "cursor-wait opacity-70")}
       >
-        <ShoppingBag className="mr-2 h-5 w-5" aria-hidden="true" />
+        <ShoppingBag aria-hidden="true" />
         {label}
       </Button>
       <p
@@ -115,7 +115,7 @@ export function AddToCart({ price, stock, buttonState, variantId, addAction }: A
         state={buttonState}
         variantId={variantId}
         addAction={addAction}
-        className="h-14 w-full text-base font-medium"
+        className="w-full"
       />
 
       <div className="flex items-center justify-center gap-6 pt-2 text-xs text-muted-foreground">

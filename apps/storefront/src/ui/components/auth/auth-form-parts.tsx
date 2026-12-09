@@ -14,9 +14,9 @@ import {
   useState,
 } from "react";
 import { useFormStatus } from "react-dom";
+import { Button } from "@/components/ui/button";
 import type { AuthActionState, AuthErrorKey, AuthField } from "@/lib/auth/types";
 import { cn } from "@/lib/utils";
-import { Button } from "@/ui/components/ui/button";
 
 /**
  * For a form whose success replaces it with a message: `key` remounts the form (a fresh
@@ -180,7 +180,7 @@ export function Field({
 export function SubmitButton({ label, pendingLabel }: { label: string; pendingLabel: string }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" disabled={pending} className="h-12 w-full text-base font-semibold">
+    <Button type="submit" size="lg" disabled={pending} className="w-full">
       {pending ? pendingLabel : label}
     </Button>
   );

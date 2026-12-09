@@ -4,7 +4,7 @@
 import { ShoppingBag, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { buttonClassName } from "@/ui/components/ui/button";
+import { Button } from "@/components/ui/button";
 
 /** The checkout without a cart to pay for (`empty`), or one the API could not be asked about. */
 export function CheckoutMessage({ kind }: { kind: "empty" | "unavailable" }) {
@@ -17,13 +17,12 @@ export function CheckoutMessage({ kind }: { kind: "empty" | "unavailable" }) {
         </div>
         <h1 className="mb-2 text-xl font-semibold text-foreground">{t("title")}</h1>
         <p className="mb-8 text-muted-foreground">{t("body")}</p>
-        <Link
-          href={kind === "empty" ? "/products" : "/"}
-          className={buttonClassName({ asLink: true, size: "lg", className: "h-12 w-full" })}
-        >
-          <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-          {t("action")}
-        </Link>
+        <Button asChild size="lg" className="w-full">
+          <Link href={kind === "empty" ? "/products" : "/"}>
+            <ShoppingBag className="size-4" aria-hidden="true" />
+            {t("action")}
+          </Link>
+        </Button>
       </div>
     </div>
   );

@@ -6,6 +6,7 @@
 import { Pencil, Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useActionState, useCallback, useEffect, useId, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 import type {
   AddressAction,
   AddressView,
@@ -13,7 +14,6 @@ import type {
   SimpleAction,
   SimpleActionState,
 } from "@/lib/account/types";
-import { Button } from "@/ui/components/ui/button";
 import { AddressForm } from "./address-form";
 import { FormMessage } from "./form-field";
 
@@ -107,12 +107,12 @@ export function AddressDialog({
           onClick={show}
           aria-label={t("editAria", { name })}
         >
-          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+          <Pencil className="size-3.5" aria-hidden="true" />
           <span className="sr-only sm:not-sr-only">{t("edit")}</span>
         </Button>
       ) : (
-        <Button type="button" variant="outline-solid" size="sm" onClick={show}>
-          <Plus className="h-4 w-4" aria-hidden="true" />
+        <Button type="button" variant="outline" size="sm" onClick={show}>
+          <Plus aria-hidden="true" />
           {t("add")}
         </Button>
       )}

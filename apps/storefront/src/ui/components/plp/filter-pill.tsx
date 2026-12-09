@@ -3,8 +3,8 @@
 
 import { Check, ChevronDown } from "lucide-react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { buttonClassName } from "@/ui/components/ui/button";
 
 // Paper's dropdown pills without Radix or client JavaScript: the pill is a `<button
 // popovertarget>` and its panel a native `popover` (light dismiss and Escape included); every
@@ -79,20 +79,18 @@ export function FilterPill({ id, label, count, heading, choices, className }: Fi
   const anchor = `--${id}`;
   return (
     <div className={className}>
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="sm"
+        className="shrink-0 bg-transparent"
         popoverTarget={id}
-        className={buttonClassName({
-          variant: "outline-solid",
-          size: "sm",
-          className: "shrink-0 bg-transparent",
-        })}
         style={{ anchorName: anchor }}
       >
         {label}
         {count > 0 && <CountBadge count={count} />}
-        <ChevronDown className="h-4 w-4 opacity-50" aria-hidden="true" />
-      </button>
+        <ChevronDown className="opacity-50" aria-hidden="true" />
+      </Button>
       <div
         id={id}
         popover="auto"
