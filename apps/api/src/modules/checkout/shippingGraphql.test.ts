@@ -31,8 +31,13 @@ type MethodData = {
   price: { amount: number; currency: string };
 };
 
-async function createMethod(token: string, name: string, price: string): Promise<MethodData> {
-  const { body } = await client.gql(CREATE_METHOD, { input: { name, price } }, token);
+async function createMethod(
+  token: string,
+  name: string,
+  price: string,
+  isActive = true,
+): Promise<MethodData> {
+  const { body } = await client.gql(CREATE_METHOD, { input: { name, price, isActive } }, token);
   const payload = body.data?.shippingPriceCreate as {
     shippingMethod: MethodData | null;
     errors: unknown[];
@@ -118,6 +123,44 @@ describe("shipping method administration", () => {
     expectPermissionDenied(await client.gql("{ shippingMethods { name } }", {}, other.token), [
       "MANAGE_SHIPPING",
     ]);
+  });
+});
+
+describe("shop available shipping methods", () => {
+  it("lists the active methods anonymously with checkout-ready ShippingMethod IDs", async () => {
+    const staff = await createStaff(db, ["MANAGE_SHIPPING"]);
+    const standard = await createMethod(staff.token, "Standard", "5000");
+    await createMethod(staff.token, "Express", "9000", false);
+
+    const standardId = toGlobalId("ShippingMethod", decodeGlobalId(standard.id).id);
+    const { body } = await client.gql(`{
+      shop { availableShippingMethods { id name active price { amount currency } } }
+    }`);
+    expect(body.data?.shop).toEqual({
+      availableShippingMethods: [
+        {
+          id: standardId,
+          name: "Standard",
+          active: true,
+          price: { amount: 5000, currency: "MNT" },
+        },
+      ],
+    });
+
+    // That id is the ShippingMethod global id checkoutDeliveryMethodUpdate accepts.
+    const id = await checkoutId();
+    const chosen = await client.gql(
+      `mutation($id: ID!, $method: ID) {
+        checkoutDeliveryMethodUpdate(id: $id, deliveryMethodId: $method) {
+          checkout { delivery { id } } errors { field code }
+        }
+      }`,
+      { id, method: standardId },
+    );
+    expect(chosen.body.data?.checkoutDeliveryMethodUpdate).toEqual({
+      checkout: { delivery: { id: standardId } },
+      errors: [],
+    });
   });
 });
 
