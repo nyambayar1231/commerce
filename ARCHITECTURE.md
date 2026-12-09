@@ -720,7 +720,7 @@ Every API call goes through one of three functions. Paper has the same kernel
   1 day (ADR-0015). Staff edits appear within about two minutes.
 - **Tags** (one builder in `src/lib/api/cache.ts`): `products`, `product:<slug>`,
   `category:<slug>`, `categories` (the tree), `collection:<slug>`, `page:<slug>`, `menu:<slug>`,
-  `shop`. Nothing revalidates them yet; they are there so on-demand revalidation (later) is a
+  `shop`, `shipping` (the home's delivery price). Nothing revalidates them yet; they are there so on-demand revalidation (later) is a
   route, not a refactor.
 - **Listings**: `searchParams` are parsed and normalized in the island (unknown sort → default,
   prices → non-negative integers, cursor kept as is), then passed to a cached loader. Page size 24.

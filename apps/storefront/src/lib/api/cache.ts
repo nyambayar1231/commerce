@@ -8,4 +8,5 @@ export const tags = {
   page: (slug: string) => `page:${slug}`,
   menu: (slug: string) => `menu:${slug}`,
   shop: "shop",
+  shipping: "shipping",
 } as const;

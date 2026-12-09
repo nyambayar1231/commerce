@@ -942,6 +942,11 @@ export type ShopInfoQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type ShopInfoQuery = { shop: { name: string } };
 
+export type DeliveryPricesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type DeliveryPricesQuery = { shop: { availableShippingMethods: Array<{ price: { amount: number, currency: string } }> } };
+
 export class TypedDocumentString<TResult, TVariables>
   extends String
   implements DocumentTypeDecoration<TResult, TVariables>
@@ -2727,3 +2732,15 @@ export const ShopInfoDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<ShopInfoQuery, ShopInfoQueryVariables>;
+export const DeliveryPricesDocument = new TypedDocumentString(`
+    query DeliveryPrices {
+  shop {
+    availableShippingMethods {
+      price {
+        amount
+        currency
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<DeliveryPricesQuery, DeliveryPricesQueryVariables>;

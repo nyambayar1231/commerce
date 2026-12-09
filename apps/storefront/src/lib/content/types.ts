@@ -37,3 +37,9 @@ export type FeaturedCollectionView = {
 
 /** One home category tile: a top-level category's name, link and product count. */
 export type CategoryTileView = { name: string; href: string; productCount: number };
+
+/**
+ * The delivery strip's price (M17.4c): free delivery, or the shop's cheapest shipping price
+ * already formatted (`formatMoney`), with `from` true when the methods' prices differ.
+ */
+export type DeliveryPriceView = { kind: "free" } | { kind: "price"; price: string; from: boolean };
