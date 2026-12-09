@@ -70,6 +70,40 @@ permissions:
   - { action: shell, resource: "npm *", effect: deny }
   - { action: shell, resource: "npx *", effect: deny }
   - { action: shell, resource: "yarn *", effect: deny }
+  # agent-browser (owner, 2026-12-09; AGENTS.md "Browser checks"): local pages only (spawn.sh sets
+  # AGENT_BROWSER_ALLOWED_DOMAINS); never another browser, session or domain list, stored state,
+  # files in or out, plugins, AI or setup.
+  - { action: shell, resource: "*AGENT_BROWSER_*", effect: deny }
+  - { action: shell, resource: "agent-browser*--cdp*", effect: deny }
+  - { action: shell, resource: "agent-browser*--auto-connect*", effect: deny }
+  - { action: shell, resource: "agent-browser*--provider*", effect: deny }
+  - { action: shell, resource: "agent-browser*--profile*", effect: deny }
+  - { action: shell, resource: "agent-browser*--state*", effect: deny }
+  - { action: shell, resource: "agent-browser*--session*", effect: deny }
+  - { action: shell, resource: "agent-browser*--headed*", effect: deny }
+  - { action: shell, resource: "agent-browser*--extension*", effect: deny }
+  - { action: shell, resource: "agent-browser*--args*", effect: deny }
+  - { action: shell, resource: "agent-browser*--executable-path*", effect: deny }
+  - { action: shell, resource: "agent-browser*--init-script*", effect: deny }
+  - { action: shell, resource: "agent-browser*--proxy*", effect: deny }
+  - { action: shell, resource: "agent-browser*--config*", effect: deny }
+  - { action: shell, resource: "agent-browser*--all*", effect: deny }
+  - { action: shell, resource: "agent-browser*--allowed-domains*", effect: deny }
+  - { action: shell, resource: "agent-browser* download*", effect: deny }
+  - { action: shell, resource: "agent-browser* upload*", effect: deny }
+  - { action: shell, resource: "agent-browser* auth*", effect: deny }
+  - { action: shell, resource: "agent-browser* state *", effect: deny }
+  - { action: shell, resource: "agent-browser* credentials *", effect: deny }
+  - { action: shell, resource: "agent-browser* connect*", effect: deny }
+  - { action: shell, resource: "agent-browser* plugin*", effect: deny }
+  - { action: shell, resource: "agent-browser* flow *", effect: deny }
+  - { action: shell, resource: "agent-browser* webmcp*", effect: deny }
+  - { action: shell, resource: "agent-browser* chat*", effect: deny }
+  - { action: shell, resource: "agent-browser* mcp*", effect: deny }
+  - { action: shell, resource: "agent-browser* dashboard*", effect: deny }
+  - { action: shell, resource: "agent-browser* stream*", effect: deny }
+  - { action: shell, resource: "agent-browser* install*", effect: deny }
+  - { action: shell, resource: "agent-browser* upgrade*", effect: deny }
   # Browser (owner, 2026-11-18): the browse MCP tools may check the local dashboard (AGENTS.md
   # "Browser checks"). OpenCode's execute, which could call tools from code, stays denied.
   - { action: browser, resource: "*", effect: deny }

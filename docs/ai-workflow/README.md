@@ -96,7 +96,8 @@ re-checks every failure. How to run it: [testing.md](testing.md); the journeys:
 ## Browser checks
 
 The implementer may check its own UI work with `browse` (OpenCode's Chrome driver, through its
-paired extension in your Chrome) since 2026-11-18: the server is declared in `.opencode/opencode.json`
+paired extension in your Chrome) since 2026-11-18, and with agent-browser first since 2026-12-09
+(below): the server is declared in `.opencode/opencode.json`
 (workers don't read the global config) and `browse_*` is allowed in the agent's permissions, while
 OpenCode's `execute` stays denied. The rules are in AGENTS.md ("Browser checks"). The lead still
 checks every UI step in Claude in Chrome before committing.
@@ -129,7 +130,16 @@ npm install -g agent-browser@0.45.0
 agent-browser install        # Chrome for Testing, ~190 MB in ~/.agent-browser/browsers
 ```
 
-The tester and the implementer still use `browse`; moving them is a separate decision.
+**Tester and implementer** (owner, 2026-12-09): they also work in agent-browser first, but
+`spawn.sh` locks their browser to `localhost` (`AGENT_BROWSER_ALLOWED_DOMAINS`; their rules deny
+overriding it), and they must **also verify in the owner's real Chrome** with `browse`:
+
+- The tester walks every journey in agent-browser (J7 mobile width included), then repeats every
+  FAIL and BLOCKED step and J2 end to end in the owner's Chrome ("Real Chrome check" in its report).
+- The implementer checks the storefront at 390 and 1440 px in agent-browser, then the same pages,
+  and dashboard pages (they need the owner's signed-in session), in the owner's Chrome
+  (AGENTS.md "Browser checks").
+- Phone widths are agent-browser only: `browse_emulate` drops the viewport.
 
 ## Development phases (owner priority)
 

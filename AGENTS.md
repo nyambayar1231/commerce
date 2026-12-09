@@ -39,11 +39,29 @@ The team layout, roles and lifecycle are documented in `docs/ai-workflow/README.
 
 ## Browser checks
 
-You may use the `browse` tools to check dashboard UI you changed (owner, 2026-11-18). They drive
-the owner's own Chrome through a paired extension, so you see the dashboard already signed in.
+Check UI you changed in two browsers, in this order (owner, 2026-12-09):
 
-- Only `http://localhost:5173` (the dashboard dev server, if it's running) and, for comparison, the
-  real Saleor dashboard at `http://localhost:9000/dashboard/`. No other sites.
+1. **agent-browser**, your own headless Chrome. `spawn.sh` gave you a session limited to
+   `localhost`; never pass `--session` or `--allowed-domains`. URLs in double quotes:
+   - `agent-browser open "<url>"`, then `agent-browser snapshot -i -c` lists the controls with refs
+     (`@e3`); snapshot again after every page change. `click @e3`, `fill @e3 "text"`,
+     `press Enter`, `read` (the page's text), `errors` (console errors), `eval "<one expression>"`
+     (sizes, `getComputedStyle`), `close` when you are done. More: `agent-browser --help`.
+   - Storefront pages at phone width (`agent-browser set device "iPhone 14"`, 390 px) and desktop
+     (`agent-browser set viewport 1440 900`).
+   - Screenshots for your report: `agent-browser screenshot ./.ai/shots/<name>-390.png` (keep the
+     `./`: a path starting with `.ai` is read as a CSS selector).
+2. **The owner's real Chrome**, with the `browse` tools (a paired extension; the dashboard is
+   already signed in there): open the same pages once more and confirm they look and behave the
+   same. Dashboard pages need that sign-in, so check them here only. `browse` cannot emulate a
+   phone, so phone widths are agent-browser's. Write any difference between the two browsers in
+   your report.
+
+In both browsers:
+
+- Only the storefront dev server `http://localhost:3000` and the dashboard dev server
+  `http://localhost:5173` (if they're running) and, for comparison, the real Saleor dashboard at
+  `http://localhost:9000/dashboard/`. No other sites.
 - Never type passwords, tokens or payment data. If a page asks you to sign in, stop and report it.
 - Prefer reading pages over changing data. Make test data only when the check needs it: name it
   `ZZ <purpose> QA`, delete it before you finish, and list it in your report. Never edit or delete

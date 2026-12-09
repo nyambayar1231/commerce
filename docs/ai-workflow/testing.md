@@ -1,7 +1,7 @@
 # Browser QA with the tester agent
 
 A local copy of the whole shop (the **QA environment**) and an OpenCode **tester** agent that walks
-it in the owner's Chrome and writes a report; the lead (Claude Code) reviews the report and
+it in agent-browser, re-checks the failures and the QPay purchase in the owner's Chrome, and writes a report; the lead (Claude Code) reviews the report and
 re-checks every failure itself. Asked for by the owner on 2026-11-27 to catch what unit and e2e
 tests miss (e.g. production had no delivery methods, so checkout stopped after the address).
 
