@@ -24,11 +24,8 @@ deployability, 2026-11-12), M10 (deploy to AWS, 2026-11-13), M12 (continuous dep
 
 - **M15 (owner actions):** give staff groups the new `MANAGE_PAGES` / `MANAGE_MENUS` permissions in Configuration → Permission Groups (superusers already have them), and fill the empty `navbar` and `footer` menus before the storefront's header and footer (M4.4) go live.
 
-- **M4.10 (follow-ups, need the owner):** the PDP's mobile LCP is 3.1–3.4 s in Lighthouse
-  (budget 2.5 s) because a thumbnail size not yet generated is a `302` from the API's `/thumbnail`
-  to storage and the image arrives in a streamed island; Lighthouse's a11y notes for M4.11's axe
-  pass: footer text contrast, product card heading order (`h3` without `h2`) and card link labels
-  that differ from their visible text.
+- **M4.10 (follow-ups):** re-measured in M17.8a; the accessibility notes no longer apply, the
+  PDP's mobile LCP is M17.8d.
 
 Accepted by the owner as documented (2026-11-11); each is revisited when a milestone needs it:
 
@@ -614,7 +611,13 @@ the owner has approved a complete set, so production never shows half a redesign
 | M17.5 | Product list and product card. Done 2026-12-09 on `redesign`: prices "5,000₮" and starting prices "30,000₮-өөс" (owner, mockup A; M17.5a); the price-first card: square well with "Зураг байхгүй" when there is no photo (84 of production's 92 products), the price in bold above a two-line name, one full-width button ("Сагсанд хийх", an outline "Хувилбар сонгох" for several variants (owner), or a disabled "Дууссан"), five columns from xl (b); `/products` and collections without the decorative band, the filter bar sticking under the header at every width with 44 px controls, the phone sheet on tokens, outline pagination (c). The filter's category list still shows empty categories | Done |
 | M17.6 | Product page, from mockup A. Done 2026-12-09 on `redesign`: without a photo a short band (160 px, 256 px from md) instead of a screen-filling well (anti-pattern #5), photos square; the price first and largest, then the name and a plain category link; a box with the delivery price from the API and the stock; green variant chips; no secure-checkout row (M17.6a); on phones an always-visible buy bar (price and "Сагсанд хийх") replaces the tab bar on product pages, the header stays (owner; b); "Төстэй бараа": up to ten products from the same category, cards without buttons, a sideways row on phones and five columns from lg (c) | Done |
 | M17.7 | Cart, checkout, account and sign-in: looks only, logic untouched. Done 2026-12-09 on `redesign`, no mockups, one checklist (`.ai/briefs/m17-7-checklist.md`, the lasting rules now in system.md §2 and §7): the cart page, drawer and header cart button with square icon thumbnails, bold amounts, 44 px stepper and remove, a green count (a); checkout steps, links, selections and native radios in green, the summary on LineThumbnail, a green success check on the confirmation (b); sign-in and account pages with green links, the current account tab in green, orders and addresses on 14 px text and the corner lock, one green button where a view has two forms (c). The phone account tab "Нийтлэг мэдээлэл" is still cut off (before M17.7 too) | Done |
-| M17.8 | Design QA and merge: tester journeys with the design checklist, axe, Lighthouse, the M4.10 follow-ups (footer contrast, card heading order and link labels, PDP mobile LCP), the owner's review, merge to `main` | Draft |
+| M17.8 | Design QA and merge: tester journeys with the design checklist, axe, Lighthouse, the M4.10 follow-ups (footer contrast, card heading order and link labels, PDP mobile LCP), the owner's review, merge to `main` | In progress |
+| M17.8a | Measure [tester, lead]: the tester walks J1–J7 in the QA environment with a design checklist at 390 and 1440 px; the lead runs `pnpm e2e` (axe on every golden path) and Lighthouse on mobile (home, `/products`, a category, a product page with and without a photo, the cart); one findings list. Done 2026-12-10: journeys J1–J7 39 of 39 passed (`.ai/test-reports/2026-12-10-0012.md`); axe no violations on 21 page checks; Lighthouse accessibility 100 and performance 89–93 (medians) on all six pages, simulated LCP 3.1–3.3 s everywhere but 2.1–2.4 s with real throttling, so not the photo path; real findings below; the many-green-buttons grid (M17.5b) and the regular-weight summary rows are intended, now written in system.md | Done |
+| M17.8b | Layout and tokens [implementer]: the cart page's footer shift (CLS 0.13 in 2 of 3 runs: the skeleton and the empty cart differ in height); the unused `inverse` tokens removed. The M4.10 accessibility notes need nothing: axe and Lighthouse pass | In progress |
+| M17.8c | Design fixes [implementer]: the account pages on phones: the tab "Нийтлэг мэдээлэл" cut off (M17.7) and two 36 px controls on the address book (c1); country names in Mongolian ("Монгол", not the API's "Mongolia"), the not-found page without its "404" badge, the filter's category list without empty categories (M17.5; c2) | In progress |
+| M17.8d | Product page mobile LCP [owner's decision]: measured in M17.8a, the photo is a 9 KB preloaded WebP with high priority (the thumbnail redirect costs about 0.5 s once per size); Lighthouse's simulation puts 88 KB of fonts and 187 KB of JS on every page's LCP path. Accept as measured, or cut page weight | Draft |
+| M17.8e | The owner's review: screenshots of every page at 390 and 1440 px, the owner's comments fixed | Draft |
+| M17.8f | Merge: `main` into `redesign` (the M20 commits), `verify.sh` and `pnpm e2e`, then `redesign` into `main`; pushing deploys production, so only on the owner's word | Draft |
 
 Each step from M17.2 on needs the owner's approval, given once the direction is chosen.
 

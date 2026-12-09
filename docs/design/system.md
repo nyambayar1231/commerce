@@ -63,6 +63,11 @@ One family: **Onest** (`next/font`, weights 400 to 700, Latin, Cyrillic and thei
   (`apps/storefront/src/lib/format.ts`), never built by hand: the number, then ₮, no space
   ("5,000₮", owner 2026-12-09). A starting price is "30,000₮-өөс" (₮ reads "төгрөг", so the ending
   is always "-өөс"). Money maths: `@commerce/contracts`.
+- **Which amounts are bold** (M17.7, settled in M17.8a): the amount to pay is bold. In a summary
+  that ends in a total (checkout, the order page, an account order) only the total is bold; the
+  rows above it (items, delivery) are `tabular-nums text-foreground` at normal weight. The cart
+  page has no total, so its line totals and item subtotal are bold. A unit price under a name is
+  `text-sm tabular-nums text-foreground`. An amount is never `muted-foreground`.
 - **Mongolian Cyrillic**: no all-caps and no letter-spacing on labels (`uppercase tracking-wide`
   makes Cyrillic words long and hard to read; Paper's `text-eyebrow uppercase` goes when a page is
   touched). Long words wrap (`break-words`); never truncate a product name to one line on phones
@@ -120,7 +125,7 @@ One family: **Onest** (`next/font`, weights 400 to 700, Latin, Cyrillic and thei
 
 | Component | Sizes | Rules |
 |---|---|---|
-| `Button` | `default` 44 px, `sm` 36, `lg` 48, `icon` 44, `icon-sm` 36 | One green (`default`) button per view: the main action (Сагсанд хийх, Захиалга баталгаажуулах). Others are `outline` (second actions), `secondary` (low emphasis), `ghost` (icon buttons in chrome and menus), `destructive` (delete, cancel), `link` (inline). `lg` for the page's main action on the product page and in checkout; `sm` for dense rows (quick add on cards, filters). A link styled as a button is `<Button asChild><Link/></Button>`. Disabled is grey; a disabled link uses `aria-disabled`. Sold out shows "Дууссан" disabled, never a working button. |
+| `Button` | `default` 44 px, `sm` 36, `lg` 48, `icon` 44, `icon-sm` 36 | One green (`default`) button per view: the main action (Сагсанд хийх, Захиалга баталгаажуулах). A product grid repeats its card's green "Сагсанд хийх" on every card (M17.5b, mockup A): the same action for each item counts as one. Others are `outline` (second actions), `secondary` (low emphasis), `ghost` (icon buttons in chrome and menus), `destructive` (delete, cancel), `link` (inline). `lg` for the page's main action on the product page and in checkout; `sm` for dense rows (quick add on cards, filters). A link styled as a button is `<Button asChild><Link/></Button>`. Disabled is grey; a disabled link uses `aria-disabled`. Sold out shows "Дууссан" disabled, never a working button. |
 | `Input` | 44 px, 16 px text | Always with a visible label (never the placeholder as the label). Errors under the field in `destructive`, linked with `aria-invalid` and `aria-describedby`. Paper's form fields move to `Input` in M17.7. |
 | `Badge` | 12 px text, round | Counts (the cart) and statuses (Дууссан). Never decoration. The count is also in the accessible name. |
 
