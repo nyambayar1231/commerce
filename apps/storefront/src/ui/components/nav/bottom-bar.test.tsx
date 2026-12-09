@@ -73,6 +73,21 @@ describe("BottomBar", () => {
     expect(link().getAttribute("aria-current")).toBeNull();
   });
 
+  it("links Ангилал to the category screen and marks it current there", () => {
+    for (const path of ["/categories", "/categories/induu"]) {
+      pathname = path;
+      render(<BottomBarLink tab="categories" />);
+      expect(link().getAttribute("href")).toBe("/categories");
+      expect(link().getAttribute("aria-current")).toBe("page");
+      cleanup();
+    }
+
+    pathname = "/";
+    render(<BottomBarLink tab="categories" />);
+    expect(link().getAttribute("href")).toBe("/categories");
+    expect(link().getAttribute("aria-current")).toBeNull();
+  });
+
   it("shows the cart count in a badge and in the accessible name", () => {
     render(<BottomBarLink tab="cart" count={3} />);
     expect(screen.getByRole("link", { name: "Сагс, 3 бараа" })).toBeTruthy();

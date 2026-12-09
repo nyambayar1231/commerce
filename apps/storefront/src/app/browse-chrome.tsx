@@ -6,7 +6,6 @@ import { type ReactNode, Suspense } from "react";
 import {
   BottomBarAccountSlot,
   BottomBarCartSlot,
-  BottomBarCategoriesSlot,
   BottomBarHomeSlot,
   BottomBarTabSkeleton,
   CartButtonSlot,
@@ -14,8 +13,6 @@ import {
   CopyrightSlot,
   FooterMenuSkeleton,
   FooterMenuSlot,
-  MobileMenuSlot,
-  MobileMenuSlotSkeleton,
   NavSlot,
   NavSlotSkeleton,
   ShopNameSkeleton,
@@ -27,14 +24,15 @@ import { CartButtonSkeleton } from "@/ui/components/cart/cart-button";
 import { CartUIProvider } from "@/ui/components/cart/cart-context";
 import { Footer } from "@/ui/components/footer";
 import { HeaderFrame } from "@/ui/components/header-frame";
-import { BottomBar } from "@/ui/components/nav/bottom-bar";
+import { BottomBar, BottomBarLink } from "@/ui/components/nav/bottom-bar";
 import { SearchBar } from "@/ui/components/nav/search-bar";
 
 /**
  * Skip link, header, `<main>`, footer and the phone bottom bar. Shared by the browse layout and
- * the top-level 404, which renders outside every route group. The nav, mobile menu and footer
- * menu are cached data islands; the search form reads no data, so it renders directly. The cart
- * drawer and the header's cart button share the open state through `CartUIProvider`.
+ * the top-level 404, which renders outside every route group. The nav and footer menu are cached
+ * data islands; the search form reads no data, so it renders directly. The Ангилал tab reads only
+ * the pathname for its current state, so its boundary streams at once with the other tabs'. The
+ * cart drawer and the header's cart button share the open state through `CartUIProvider`.
  */
 export function BrowseChrome({ children }: { children: ReactNode }) {
   const t = useTranslations("common");
@@ -70,11 +68,6 @@ export function BrowseChrome({ children }: { children: ReactNode }) {
             <CartButtonSlot />
           </Suspense>
         }
-        mobileMenu={
-          <Suspense fallback={<MobileMenuSlotSkeleton />}>
-            <MobileMenuSlot />
-          </Suspense>
-        }
       />
       <Suspense fallback={null}>
         <CartDrawerSlot />
@@ -87,7 +80,7 @@ export function BrowseChrome({ children }: { children: ReactNode }) {
         }
         categories={
           <Suspense fallback={<BottomBarTabSkeleton />}>
-            <BottomBarCategoriesSlot />
+            <BottomBarLink tab="categories" />
           </Suspense>
         }
         cart={

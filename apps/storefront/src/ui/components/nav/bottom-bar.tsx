@@ -1,6 +1,6 @@
 "use client";
 
-import { House, type LucideIcon, ShoppingBag, User } from "lucide-react";
+import { House, LayoutGrid, type LucideIcon, ShoppingBag, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -11,20 +11,35 @@ import { cn } from "@/lib/utils";
 // Direction A's phone navigation: a fixed bar with four labelled tabs (docs/design/brand.md).
 // The frame places four slots (the app layer fills them, so data streams in without shifting the
 // bar); `BottomBarLink` is the small client link that marks the current tab from the pathname.
-// The Ангилал tab is the mobile menu's dialog with a tab-style trigger, not a link.
+// The Ангилал tab is a link to the category screen.
 
-/** Tabs rendered by `BottomBarLink` (Ангилал is the menu's dialog). */
-type BottomBarTabName = "home" | "cart" | "account";
+/** Tabs rendered by `BottomBarLink`. */
+type BottomBarTabName = "home" | "categories" | "cart" | "account";
 
 const ICONS: Record<BottomBarTabName, LucideIcon> = {
   home: House,
+  categories: LayoutGrid,
   cart: ShoppingBag,
   account: User,
 };
 
-/** A tab is current on its own page: home on `/`, cart on `/cart`, account on its pages. */
+/** Each tab's link; the account's becomes `/login` when signed out. */
+const HREFS: Record<BottomBarTabName, string> = {
+  home: "/",
+  categories: "/categories",
+  cart: "/cart",
+  account: "/account",
+};
+
+/**
+ * A tab is current on its own page: home on `/`, Ангилал on the category screen and every
+ * category page, cart on `/cart`, account on its pages.
+ */
 function isActive(tab: BottomBarTabName, pathname: string): boolean {
   if (tab === "home") return pathname === "/";
+  if (tab === "categories") {
+    return pathname === "/categories" || pathname.startsWith("/categories/");
+  }
   if (tab === "cart") return pathname === "/cart";
   return pathname === "/login" || pathname === "/account" || pathname.startsWith("/account/");
 }
@@ -48,9 +63,8 @@ export function BottomBarLink({
   const pathname = usePathname();
   const Icon = ICONS[tab];
   const active = isActive(tab, pathname);
-  const href = tab === "home" ? "/" : tab === "cart" ? "/cart" : signedIn ? "/account" : "/login";
-  const label =
-    tab === "home" ? t("tabs.home") : tab === "cart" ? t("tabs.cart") : t("tabs.account");
+  const href = tab === "account" && !signedIn ? "/login" : HREFS[tab];
+  const label = t(`tabs.${tab}`);
 
   return (
     <Link

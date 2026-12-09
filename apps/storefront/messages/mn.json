@@ -8,9 +8,6 @@
     "allProducts": "Бүх бүтээгдэхүүн",
     "viewAll": "Бүгдийг үзэх",
     "viewAllLabel": "{label}: бүгдийг үзэх",
-    "mobileOpen": "Цэс нээх",
-    "mobileClose": "Цэс хаах",
-    "mobileTitle": "Навигацийн цэс",
     "cartButton": "Сагс, {count} бараа",
     "tabs": {
       "home": "Нүүр",
@@ -18,6 +15,11 @@
       "cart": "Сагс",
       "account": "Миний"
     }
+  },
+  "categories": {
+    "title": "Ангилал",
+    "railLabel": "Ангилалын бүлгүүд",
+    "empty": "Одоогоор ангилал алга байна."
   },
   "footer": {
     "copyright": "© {year} {shopName}. Бүх эрх хуулиар хамгаалагдсан."

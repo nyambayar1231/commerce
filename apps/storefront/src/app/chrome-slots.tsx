@@ -11,13 +11,11 @@ import { isCartUnavailable } from "@/lib/cart/types";
 import { getCategoryTree } from "@/lib/catalog/categories";
 import { getMenu } from "@/lib/content/menus";
 import { getShop } from "@/lib/content/shop";
-import type { MenuItemView } from "@/lib/content/types";
 import { CartButton } from "@/ui/components/cart/cart-button";
 import { CartDrawer } from "@/ui/components/cart/cart-drawer";
 import { CartDrawerContents } from "@/ui/components/cart/cart-drawer-contents";
 import { FooterMenuColumns } from "@/ui/components/footer";
 import { BottomBarLink } from "@/ui/components/nav/bottom-bar";
-import { MobileMenu } from "@/ui/components/nav/mobile-menu";
 import { NavLinksDesktop } from "@/ui/components/nav/nav-links-desktop";
 import { UserMenu } from "@/ui/components/nav/user-menu/user-menu";
 import { UserMenuLoginLink } from "@/ui/components/nav/user-menu/user-menu-login-link";
@@ -26,25 +24,6 @@ import { UserMenuUnavailable } from "@/ui/components/nav/user-menu/user-menu-una
 // The chrome's data islands. They live in src/app because they call loaders; the frames in
 // src/ui receive them as slots (ARCHITECTURE §10.3). Each one reads runtime data, so it is always
 // rendered inside `<Suspense>` with a fallback of the same size.
-
-/**
- * The navbar menu's items with Paper's "All products" link first. The navbar menu is empty
- * for now, so this is the one fallback link "Бүх бүтээгдэхүүн" → `/products`; once the owner
- * fills the menu it stays as the first link (Paper's first nav entry).
- */
-async function navbarItems(): Promise<MenuItemView[]> {
-  const [items, t] = await Promise.all([getMenu("navbar"), getTranslations("nav")]);
-  return [
-    {
-      id: "all-products",
-      name: t("allProducts"),
-      href: "/products",
-      external: false,
-      children: [],
-    },
-    ...items,
-  ];
-}
 
 /** The shop's name from the API (cached). */
 export async function ShopNameSlot() {
@@ -78,26 +57,9 @@ export function NavSlotSkeleton() {
   );
 }
 
-/** The mobile menu button and its dialog: the same tree, plus the search form (cached). */
-export async function MobileMenuSlot() {
-  return <MobileMenu items={await navbarItems()} />;
-}
-
-/** Skeleton for `MobileMenuSlot`: the menu button's square, hidden at `lg` like the button. */
-export function MobileMenuSlotSkeleton() {
-  return (
-    <div aria-hidden="true" className="h-10 w-10 animate-pulse rounded-md bg-muted lg:hidden" />
-  );
-}
-
 /** The bottom bar's Нүүр tab: a link to the home page. */
 export function BottomBarHomeSlot() {
   return <BottomBarLink tab="home" />;
-}
-
-/** The bottom bar's Ангилал tab: the mobile menu's dialog with a tab-style trigger (cached). */
-export async function BottomBarCategoriesSlot() {
-  return <MobileMenu items={await navbarItems()} trigger="tab" searchId="bottom-bar-search" />;
 }
 
 /** The bottom bar's Сагс tab with the item count, from the checkout cookie. */

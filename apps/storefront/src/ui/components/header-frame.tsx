@@ -1,18 +1,19 @@
 // Adapted from saleor-storefront: src/app/(storefront)/[locale]/[channel]/(main)/browse-header-frame.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
 // See THIRD_PARTY_LICENSES.md
 
+import { LayoutGrid } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
 
 /**
  * Header frame (direction A): shop name, fixed-size slots for nav, search, user menu and cart
- * (filled by the app layer, so later islands don't shift the layout), plus the mobile menu
- * button. Below `md` it is not sticky: row one holds the name and the cart, row two the
- * full-width search (the bottom bar is the phone navigation). From `md` it sticks to the top as
- * one row (name, wide search, user menu, cart, and the menu button below `lg`); from `lg` the
- * desktop links sit in a second row. `nav` is hidden below `lg`, where the mobile menu button
- * takes over.
+ * (filled by the app layer, so later islands don't shift the layout), plus the category screen's
+ * link. Below `md` it is not sticky: row one holds the name and the cart, row two the full-width
+ * search (the bottom bar is the phone navigation). From `md` it sticks to the top as one row
+ * (name, wide search, user menu, cart, and the Ангилал link below `lg`); from `lg` the desktop
+ * links sit in a second row. `nav` is hidden below `lg`, where the Ангилал link takes over.
  */
 export function HeaderFrame({
   shopName,
@@ -20,14 +21,12 @@ export function HeaderFrame({
   search,
   userMenu,
   cart,
-  mobileMenu,
 }: {
   shopName: ReactNode;
   nav: ReactNode;
   search: ReactNode;
   userMenu: ReactNode;
   cart: ReactNode;
-  mobileMenu: ReactNode;
 }) {
   const t = useTranslations();
 
@@ -50,7 +49,12 @@ export function HeaderFrame({
           <div className="order-2 ml-auto flex items-center gap-1 md:order-3 md:shrink-0">
             <div className="hidden md:block">{userMenu}</div>
             {cart}
-            <div className="hidden md:block lg:hidden">{mobileMenu}</div>
+            <Button asChild variant="ghost" className="hidden md:inline-flex lg:hidden">
+              <Link href="/categories">
+                <LayoutGrid className="size-5" aria-hidden="true" />
+                {t("nav.tabs.categories")}
+              </Link>
+            </Button>
           </div>
         </div>
       </div>
