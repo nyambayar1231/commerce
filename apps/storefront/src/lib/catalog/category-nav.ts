@@ -1,5 +1,5 @@
-// Navigation helpers over the category tree (ARCHITECTURE §10.7). Pure and dependency-free: client
-// components import them too, so no `server-only` here and no imports except the view type.
+// Navigation helpers over the category tree (ARCHITECTURE §10.7). Pure and dependency-free, so no
+// `server-only`. Pages call them and pass the result to `src/ui` as props (§10.3).
 
 import type { CategoryNavNode } from "./types";
 
@@ -9,17 +9,4 @@ import type { CategoryNavNode } from "./types";
  */
 export function categoryRailGroups(tree: CategoryNavNode[]): CategoryNavNode[] {
   return tree.flatMap((node) => (node.children.length > 0 ? node.children : [node]));
-}
-
-/**
- * The nodes from the top level down to the category with `slug`, inclusive; `[]` when the slug is
- * not in the tree.
- */
-export function categoryTrail(tree: CategoryNavNode[], slug: string): CategoryNavNode[] {
-  for (const node of tree) {
-    if (node.slug === slug) return [node];
-    const below = categoryTrail(node.children, slug);
-    if (below.length > 0) return [node, ...below];
-  }
-  return [];
 }

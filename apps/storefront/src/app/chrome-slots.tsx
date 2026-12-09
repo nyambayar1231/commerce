@@ -8,6 +8,7 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { removeLine, updateLine } from "@/lib/cart/actions";
 import { getCart } from "@/lib/cart/cart";
 import { isCartUnavailable } from "@/lib/cart/types";
+import { getCategoryTree } from "@/lib/catalog/categories";
 import { getMenu } from "@/lib/content/menus";
 import { getShop } from "@/lib/content/shop";
 import type { MenuItemView } from "@/lib/content/types";
@@ -61,9 +62,9 @@ export function ShopNameSkeleton() {
   );
 }
 
-/** The desktop nav: the navbar menu's links and dropdowns (cached). */
+/** The desktop nav: "Бүх бүтээгдэхүүн" and the published category tree (cached). */
 export async function NavSlot() {
-  return <NavLinksDesktop items={await navbarItems()} />;
+  return <NavLinksDesktop categories={await getCategoryTree()} />;
 }
 
 /** Skeleton for `NavSlot`: a row of link-sized pulses inside the desktop nav's width. */

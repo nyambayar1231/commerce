@@ -611,7 +611,7 @@ the owner has approved a complete set, so production never shows half a redesign
 | M17.2 | Design system in code: `brand.css` tokens (colour, type with Mongolian Cyrillic, radius, spacing), fonts, buttons, inputs, cards, badges, header and footer; `docs/design/system.md` and `anti-patterns.md`. Done 2026-12-09 on `redesign`: Tailwind 4.3, shadcn/ui (`radix-nova`, `src/components/ui/`), direction A tokens and Onest, button and input sized for A, header with search, phone bottom bar, light footer, the two docs | Done |
 | M17.3 | Category navigation: desktop menu, mobile, category landing pages. Approved 2026-12-09; built from the published category tree, not the `navbar` menu (owner, 2026-12-09): biggest groups first, counts shown, empty categories hidden. Sub-steps below, run continuously | In progress |
 | M17.3a | Category tree loader: one cached query, the tree without empty categories, sorted by product count; rail groups and the trail to a category as pure helpers | Done |
-| M17.3b | Desktop menu: top-level categories in the nav row, a panel per category ("Бүгдийг үзэх" first, a column per group), hover delay, the current scope marked | Draft |
+| M17.3b | Desktop menu: top-level categories in the nav row, a panel per category ("Бүгдийг үзэх" first, a column per group), hover delay, the current scope marked | Done |
 | M17.3c | Phone Ангилал screen: a `/categories` page with the rail of groups and their subcategories (approved mockup A); the Ангилал tab and the tablet menu button link to it; the menu dialog goes | Draft |
 | M17.3d | Category pages and tiles: breadcrumbs, title and subcategory tiles instead of the 340 px band; home category tiles as text tiles (no gradient) | Draft |
 | M17.4 | Home | Draft |
