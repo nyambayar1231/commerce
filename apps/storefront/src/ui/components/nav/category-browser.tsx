@@ -102,12 +102,13 @@ export function CategoryBrowser({ groups }: { groups: CategoryNavNode[] }) {
           <h2 className="pt-3 text-h3 md:pt-0">{group.name}</h2>
           <ul className="mt-2">
             <li>
-              <Link
-                href={group.href}
-                aria-label={t("viewAllLabel", { label: group.name })}
-                className={cn(ROW_CLASS, "font-semibold text-primary")}
-              >
-                <span className="min-w-0 flex-1">{t("viewAll")}</span>
+              {/* The group's name is a hidden prefix, not an aria-label, so the accessible name
+                  still holds the visible text and count (WCAG 2.5.3, axe label-content-name). */}
+              <Link href={group.href} className={cn(ROW_CLASS, "font-semibold text-primary")}>
+                <span className="min-w-0 flex-1">
+                  <span className="sr-only">{t("viewAllScope", { label: group.name })}</span>{" "}
+                  {t("viewAll")}
+                </span>{" "}
                 <span className="text-sm text-muted-foreground tabular-nums">
                   {group.productCount}
                 </span>

@@ -16,7 +16,7 @@ vi.mock("next-intl", () => ({
   useTranslations: (ns: string) => (key: string, values?: Record<string, string>) => {
     if (key === "allProducts") return "Бүх бүтээгдэхүүн";
     if (key === "viewAll") return "Бүгдийг үзэх";
-    if (key === "viewAllLabel") return `${values?.label}: бүгдийг үзэх`;
+    if (key === "viewAllScope") return `${values?.label}:`;
     return `${ns}.${key}`;
   },
 }));
@@ -71,7 +71,7 @@ describe("CategoryBrowser", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Гал тогоо" })).toBeTruthy();
 
     const panel = screen.getByRole("tabpanel");
-    const viewAll = within(panel).getByRole("link", { name: "Гал тогоо: бүгдийг үзэх" });
+    const viewAll = within(panel).getByRole("link", { name: "Гал тогоо: Бүгдийг үзэх 12" });
     expect(viewAll.getAttribute("href")).toBe("/categories/gal-togoo");
     expect(viewAll.textContent).toContain("Бүгдийг үзэх");
     expect(viewAll.textContent).toContain("12");

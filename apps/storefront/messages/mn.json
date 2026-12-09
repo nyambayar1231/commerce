@@ -7,7 +7,7 @@
     "home": "Нүүр хуудас",
     "allProducts": "Бүх бүтээгдэхүүн",
     "viewAll": "Бүгдийг үзэх",
-    "viewAllLabel": "{label}: бүгдийг үзэх",
+    "viewAllScope": "{label}:",
     "cartButton": "Сагс, {count} бараа",
     "tabs": {
       "home": "Нүүр",

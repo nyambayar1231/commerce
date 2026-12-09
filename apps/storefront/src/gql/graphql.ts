@@ -742,7 +742,7 @@ export type CategoryBySlugQueryVariables = Exact<{
 }>;
 
 
-export type CategoryBySlugQuery = { category: { id: string, name: string, slug: string, children: { edges: Array<{ node: { name: string, slug: string } }> } | null } | null };
+export type CategoryBySlugQuery = { category: { id: string, name: string, slug: string, ancestors: { edges: Array<{ node: { name: string, slug: string } }> } | null, children: { edges: Array<{ node: { name: string, slug: string, products: { totalCount: number | null } | null } }> } | null } | null };
 
 export type CategoryTreeNodeFragment = { name: string, slug: string, products: { totalCount: number | null } | null };
 
@@ -872,11 +872,6 @@ export type FeaturedCollectionQueryVariables = Exact<{
 
 
 export type FeaturedCollectionQuery = { collection: { name: string, products: { edges: Array<{ node: { id: string, name: string, slug: string, category: { name: string } | null, small: { url: string, alt: string | null } | null, large: { url: string } | null, minimalVariantPrice: { amount: number, currency: string } | null, variants: Array<{ id: string, quantityAvailable: number | null, price: { amount: number } }> } }> } | null } | null };
-
-export type HomeCategoriesQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type HomeCategoriesQuery = { categories: { edges: Array<{ node: { name: string, slug: string } }> } | null };
 
 export type ProductSearchQueryVariables = Exact<{
   q: string;
@@ -1989,7 +1984,7 @@ export const CategoryBySlugDocument = new TypedDocumentString(`
     id
     name
     slug
-    children(first: 50) {
+    ancestors(first: 10) {
       edges {
         node {
           name
@@ -1997,9 +1992,22 @@ export const CategoryBySlugDocument = new TypedDocumentString(`
         }
       }
     }
+    children(first: 100) {
+      edges {
+        node {
+          ...CategoryTreeNode
+        }
+      }
+    }
   }
 }
-    `) as unknown as TypedDocumentString<CategoryBySlugQuery, CategoryBySlugQueryVariables>;
+    fragment CategoryTreeNode on Category {
+  name
+  slug
+  products(first: 1) {
+    totalCount
+  }
+}`) as unknown as TypedDocumentString<CategoryBySlugQuery, CategoryBySlugQueryVariables>;
 export const CategoryTreeDocument = new TypedDocumentString(`
     query CategoryTree {
   categories(level: 0, first: 100) {
@@ -2548,18 +2556,6 @@ export const FeaturedCollectionDocument = new TypedDocumentString(`
     quantityAvailable
   }
 }`) as unknown as TypedDocumentString<FeaturedCollectionQuery, FeaturedCollectionQueryVariables>;
-export const HomeCategoriesDocument = new TypedDocumentString(`
-    query HomeCategories {
-  categories(level: 0, first: 12) {
-    edges {
-      node {
-        name
-        slug
-      }
-    }
-  }
-}
-    `) as unknown as TypedDocumentString<HomeCategoriesQuery, HomeCategoriesQueryVariables>;
 export const ProductSearchDocument = new TypedDocumentString(`
     query ProductSearch($q: String!, $first: Int, $after: String, $last: Int, $before: String) {
   products(search: $q, first: $first, after: $after, last: $last, before: $before) {

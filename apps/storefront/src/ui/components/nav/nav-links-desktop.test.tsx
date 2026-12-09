@@ -19,7 +19,7 @@ vi.mock("next-intl", () => ({
   useTranslations: (ns: string) => (key: string, values?: Record<string, string>) => {
     if (key === "allProducts") return "Бүх бүтээгдэхүүн";
     if (key === "viewAll") return "Бүгдийг үзэх";
-    if (key === "viewAllLabel") return `${values?.label}: бүгдийг үзэх`;
+    if (key === "viewAllScope") return `${values?.label}:`;
     return `${ns}.${key}`;
   },
 }));
@@ -137,7 +137,13 @@ describe("NavLinksDesktop", () => {
 
     const viewAll = firstLink(panel());
     expect(viewAll.getAttribute("href")).toBe("/categories/ger-ahuy");
-    expect(viewAll.getAttribute("aria-label")).toBe("Гэр ахуйн цахилгаан хэрэгсэл: бүгдийг үзэх");
+    // The name holds the visible text and count (WCAG 2.5.3): a hidden prefix, no aria-label.
+    expect(viewAll.getAttribute("aria-label")).toBeNull();
+    expect(
+      within(panel()).getByRole("link", {
+        name: /^Гэр ахуйн цахилгаан хэрэгсэл: Бүгдийг үзэх \d+$/,
+      }),
+    ).toBe(viewAll);
     expect(viewAll.textContent).toContain("Бүгдийг үзэх");
 
     expect(
@@ -219,7 +225,7 @@ describe("NavLinksDesktop", () => {
     expect(within(cell).getByRole("link", { name: "Бараа 9 9" })).toBeTruthy();
     expect(within(cell).queryByRole("link", { name: "Бараа 10 10" })).toBeNull();
     const viewAll = within(cell).getByRole("link", {
-      name: "Гал тогооны хэрэгсэл: бүгдийг үзэх",
+      name: "Гал тогооны хэрэгсэл: Бүгдийг үзэх",
     });
     expect(viewAll.getAttribute("href")).toBe("/categories/gal-togoo");
   });

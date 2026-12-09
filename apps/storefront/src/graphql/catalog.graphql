@@ -66,11 +66,18 @@ query CategoryBySlug($slug: String!) {
     id
     name
     slug
-    children(first: 50) {
+    ancestors(first: 10) {
       edges {
         node {
           name
           slug
+        }
+      }
+    }
+    children(first: 100) {
+      edges {
+        node {
+          ...CategoryTreeNode
         }
       }
     }

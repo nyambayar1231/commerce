@@ -35,5 +35,5 @@ export type FeaturedCollectionView = {
   items: ProductCardView[];
 };
 
-/** One home category tile: a top-level category's name and slug. */
-export type CategoryTileView = { name: string; slug: string };
+/** One home category tile: a top-level category's name, link and product count. */
+export type CategoryTileView = { name: string; href: string; productCount: number };

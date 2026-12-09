@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type {
+  CategoryBySlugQuery,
   CategoryTreeQuery,
   FilterOptionsQuery,
   ProductCardFragment,
   ProductListingQuery,
 } from "@/gql/graphql";
-import { toCategoryTree, toFilterOptions, toListing, toProductCard } from "./mappers";
+import { toCategory, toCategoryTree, toFilterOptions, toListing, toProductCard } from "./mappers";
 
 // The card mapper (ARCHITECTURE §10.3): generated GraphQL in, view models out, money formatted
 // on the server. Tracked and untracked variants, price ranges, images and their fallbacks.
@@ -299,5 +300,68 @@ describe("toCategoryTree", () => {
         children: [],
       },
     ]);
+  });
+});
+
+// A category page's ancestors and children: the trail root first, the children under the tree's
+// navigation rule.
+
+function categoryNode(overrides: Record<string, unknown> = {}) {
+  return {
+    id: "cat-1",
+    name: "Гал тогоо",
+    slug: "gal-togoo",
+    ancestors: null,
+    children: null,
+    ...overrides,
+  } as unknown as NonNullable<CategoryBySlugQuery["category"]>;
+}
+
+describe("toCategory", () => {
+  it("maps ancestors to links in API order", () => {
+    const view = toCategory(
+      categoryNode({
+        ancestors: {
+          edges: [
+            { node: { name: "Гэр ахуй", slug: "ger-akhui" } },
+            { node: { name: "Гал тогооны хэрэгсэл", slug: "gal-togoo-tsakhilgaan" } },
+          ],
+        },
+      }),
+    );
+    expect(view.ancestors).toEqual([
+      { name: "Гэр ахуй", href: "/categories/ger-akhui" },
+      { name: "Гал тогооны хэрэгсэл", href: "/categories/gal-togoo-tsakhilgaan" },
+    ]);
+  });
+
+  it("drops and sorts the children like the tree", () => {
+    const view = toCategory(
+      categoryNode({
+        ancestors: { edges: [{ node: { name: "Гэр ахуй", slug: "ger-akhui" } }] },
+        children: {
+          edges: [
+            { node: treeNode("Аялал", "ayalal", 2) },
+            { node: treeNode("Хоосон", "khooson", 0) },
+            { node: treeNode("Гал тогоо", "gal-togoo", 8) },
+            { node: treeNode("Цэвэрлэгээ", "tseverlegee", 2) },
+          ],
+        },
+      }),
+    );
+    expect(view.children.map((node) => node.slug)).toEqual(["gal-togoo", "ayalal", "tseverlegee"]);
+    expect(view.children[0]).toEqual({
+      name: "Гал тогоо",
+      slug: "gal-togoo",
+      href: "/categories/gal-togoo",
+      productCount: 8,
+      children: [],
+    });
+  });
+
+  it("gives empty lists for a category without ancestors or children", () => {
+    const view = toCategory(categoryNode());
+    expect(view.ancestors).toEqual([]);
+    expect(view.children).toEqual([]);
   });
 });

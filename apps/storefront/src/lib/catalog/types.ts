@@ -71,14 +71,17 @@ export type ListingView = {
   pageInfo: PageInfoView;
 };
 
-/** A category's child categories, shown as links on a category page. */
-export type CategoryChildView = { name: string; slug: string };
+/** A category in a breadcrumb trail: its name and `/categories/<slug>` link. */
+export type CategoryLinkView = { name: string; href: string };
 
 export type CategoryView = {
   id: string;
   name: string;
   slug: string;
-  children: CategoryChildView[];
+  /** The category's ancestors, root first, without the category itself. */
+  ancestors: CategoryLinkView[];
+  /** The direct child categories, as the navigation tree lists them. */
+  children: CategoryNavNode[];
 };
 
 /** A category in the navigation: published, with at least one published product in its subtree. */

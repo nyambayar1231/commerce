@@ -28,8 +28,10 @@ so nobody brings it back.
   repeats the title. On a phone the first screen ends before any product name or price.
 - **Instead:** a one-line title, the filter and sort row, and the first row of products, with
   prices, on the first phone screen (system.md §3: no decorative band taller than about 120 px).
-- **Still in:** `src/ui/components/plp/category-hero.tsx` and `wave-pattern.tsx`. Rebuilt in M17.3
-  (category pages) and M17.5 (product list).
+- **Fixed on category pages in M17.3** (`src/ui/components/plp/category-page-header.tsx`: a back
+  link or breadcrumbs, the title and subcategory tiles, then the filter row).
+- **Still in:** `/products` and `/collections/[slug]` (`src/ui/components/plp/category-hero.tsx`
+  and `wave-pattern.tsx`). Rebuilt in M17.5 (product list).
 
 ### 3 A product card where the price isn't the point
 
@@ -56,7 +58,8 @@ so nobody brings it back.
   looks like a broken image and fakes depth the shop doesn't have.
 - **Instead:** a real photo shot to [photography.md](photography.md), or a plain text tile on
   `secondary` with the name in `foreground` (system.md §6).
-- **Still in:** `src/ui/sections/category-tile-grid/`. Rebuilt in M17.3 and M17.4.
+- **Fixed in:** M17.3 (`src/ui/sections/category-tile-grid/`: text tiles on `secondary` with the
+  name and product count; the API has no category photos yet). The home layout around it is M17.4.
 
 ### 5 An empty image well that fills the screen
 

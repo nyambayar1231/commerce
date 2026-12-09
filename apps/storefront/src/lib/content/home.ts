@@ -1,14 +1,19 @@
 import "server-only";
 
 import { connection } from "next/server";
-import { FeaturedCollectionDocument, HomeCategoriesDocument } from "@/gql/graphql";
+import { FeaturedCollectionDocument } from "@/gql/graphql";
 import { cachedQuery, tags } from "@/lib/api";
+import { getCategoryTree } from "@/lib/catalog/categories";
 import { toProductCard } from "@/lib/catalog/mappers";
 import type { CategoryTileView, FeaturedCollectionView } from "./types";
 
-// The home page's two data islands (ARCHITECTURE §10.4, §10.7), same loader pattern as
-// `catalog/listing.ts`: `connection()` first, then `"use cache"` inners with normalized
-// arguments. Both sections hide themselves when there is nothing to show.
+// The home page's data islands (ARCHITECTURE §10.4, §10.7). The featured collection follows the
+// `catalog/listing.ts` loader pattern: `connection()` first, then a `"use cache"` inner with
+// normalized arguments. The category tiles reuse the cached navigation tree. Both sections hide
+// themselves when there is nothing to show.
+
+/** The most top-level category tiles the home grid shows. */
+const HOME_CATEGORY_LIMIT = 12;
 
 /** The featured collection's slug (M4.4); the section is hidden while it doesn't exist. */
 export const FEATURED_COLLECTION_SLUG = "featured-products";
@@ -33,14 +38,10 @@ async function getFeaturedCollectionCached(): Promise<FeaturedCollectionView | n
 
 /** The top-level categories shown as the home tile grid; empty when there are none. */
 export async function getHomeCategories(): Promise<CategoryTileView[]> {
-  await connection();
-  return getHomeCategoriesCached();
-}
-
-async function getHomeCategoriesCached(): Promise<CategoryTileView[]> {
-  "use cache";
-  // There is no categories-list tag in `tags` yet; the products tag covers the same staff
-  // catalog edits (the same choice `getFilterOptionsCached` makes).
-  const data = await cachedQuery(HomeCategoriesDocument, { tags: [tags.products] });
-  return data.categories?.edges.map((edge) => ({ ...edge.node })) ?? [];
+  const tree = await getCategoryTree();
+  return tree.slice(0, HOME_CATEGORY_LIMIT).map((node) => ({
+    name: node.name,
+    href: node.href,
+    productCount: node.productCount,
+  }));
 }

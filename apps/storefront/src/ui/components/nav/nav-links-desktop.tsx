@@ -118,9 +118,9 @@ function CategoryCell({
               <Link
                 href={node.href}
                 onClick={onClose}
-                aria-label={t("viewAllLabel", { label: node.name })}
                 className="block text-sm text-primary hover:underline"
               >
+                <span className="sr-only">{t("viewAllScope", { label: node.name })}</span>{" "}
                 {t("viewAll")}
               </Link>
             </li>
@@ -150,14 +150,15 @@ function CategoryPanel({
       className="absolute inset-x-0 top-full z-50 border-b border-border bg-background shadow-elevated"
     >
       <div className="container-nav py-6">
+        {/* The category's name is a hidden prefix, not an aria-label, so the accessible name
+            still holds the visible text and count (WCAG 2.5.3, axe label-content-name). */}
         <Link
           href={node.href}
           onClick={onClose}
-          aria-label={t("viewAllLabel", { label: node.name })}
           className="inline-flex items-center text-sm font-semibold text-primary hover:underline"
         >
-          {t("viewAll")}
-          <span className="ml-1.5 font-normal text-muted-foreground tabular-nums">
+          <span className="sr-only">{t("viewAllScope", { label: node.name })}</span> {t("viewAll")}{" "}
+          <span className="ml-1 font-normal text-muted-foreground tabular-nums">
             {node.productCount}
           </span>
           <ArrowRight className="ml-1.5 size-4" aria-hidden="true" />

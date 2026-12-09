@@ -68,7 +68,12 @@ export function toCategory(category: NonNullable<CategoryBySlugQuery["category"]
     id: category.id,
     name: category.name,
     slug: category.slug,
-    children: category.children?.edges.map((edge) => edge.node) ?? [],
+    // The API lists ancestors root first, without the category itself.
+    ancestors: (category.ancestors?.edges ?? []).map((edge) => ({
+      name: edge.node.name,
+      href: `/categories/${edge.node.slug}`,
+    })),
+    children: toNavList(category.children?.edges.map((edge) => edge.node) ?? []),
   };
 }
 
@@ -101,12 +106,19 @@ function toNavNode(node: TreeSource): CategoryNavNode | null {
 }
 
 /**
+ * The navigation rule, shared by the tree and a category page's children: empty categories
+ * dropped, the list sorted by product count desc then name.
+ */
+function toNavList(nodes: TreeSource[]): CategoryNavNode[] {
+  return sortNav(nodes.map(toNavNode).filter((node): node is CategoryNavNode => node !== null));
+}
+
+/**
  * The published category tree as navigation (ARCHITECTURE §10.3, §10.7): empty categories dropped,
  * every level sorted by product count desc then name, each node with its link and product count.
  */
 export function toCategoryTree(data: CategoryTreeQuery): CategoryNavNode[] {
-  const nodes = data.categories?.edges.map((edge) => toNavNode(edge.node)) ?? [];
-  return sortNav(nodes.filter((node): node is CategoryNavNode => node !== null));
+  return toNavList(data.categories?.edges.map((edge) => edge.node) ?? []);
 }
 
 export function toCollection(
