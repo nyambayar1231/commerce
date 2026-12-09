@@ -21,9 +21,10 @@ export function AccountSkeleton() {
             <div className="h-11 w-full animate-pulse rounded-button bg-muted/50" />
           </div>
         </aside>
-        <div className="flex gap-2 overflow-hidden md:hidden">
+        {/* The phone tab bar: four equal tabs, 72 px each inside the pill (M17.8c1). */}
+        <div className="grid grid-cols-4 gap-1 rounded-card bg-secondary p-1 md:hidden">
           {[1, 2, 3, 4].map((item) => (
-            <div key={item} className="h-11 w-24 shrink-0 animate-pulse rounded-button bg-muted" />
+            <div key={item} className="h-18 animate-pulse rounded-button bg-muted" />
           ))}
         </div>
         <div className="min-w-0 flex-1 space-y-8">

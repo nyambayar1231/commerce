@@ -86,7 +86,12 @@ export function AccountNav({
                 strokeWidth={active ? 2 : 1.75}
                 aria-hidden="true"
               />
-              <span className="max-w-full truncate">{t(item.key)}</span>
+              {/* A phone tab is ~77 px wide: "Нийтлэг мэдээлэл" takes two balanced lines, never an
+                  ellipsis (system.md §3; M17.8c). `min-h-8` reserves both lines on phones so every
+                  tab's icon sits on the same line; from `md` the label is one line as before. */}
+              <span className="max-w-full min-h-8 text-balance break-words leading-tight md:min-h-0 md:leading-5">
+                {t(item.key)}
+              </span>
             </Link>
           );
         })}

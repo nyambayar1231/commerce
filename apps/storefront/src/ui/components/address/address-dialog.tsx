@@ -44,15 +44,15 @@ function DeleteAddress({
         <form action={formAction} className="flex flex-wrap items-center gap-3">
           <input type="hidden" name="id" value={addressId} />
           <p className="text-sm font-medium">{t("deleteConfirm")}</p>
-          <Button type="submit" variant="destructive" size="sm" disabled={pending}>
+          <Button type="submit" variant="destructive" disabled={pending}>
             {pending ? t("deleting") : t("deleteYes")}
           </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={() => setConfirming(false)}>
+          <Button type="button" variant="ghost" onClick={() => setConfirming(false)}>
             {t("cancel")}
           </Button>
         </form>
       ) : (
-        <Button type="button" variant="ghost" size="sm" onClick={() => setConfirming(true)}>
+        <Button type="button" variant="ghost" onClick={() => setConfirming(true)}>
           {t("delete")}
         </Button>
       )}
@@ -103,7 +103,7 @@ export function AddressDialog({
         <Button
           type="button"
           variant="ghost"
-          size="sm"
+          className="min-w-11"
           onClick={show}
           aria-label={t("editAria", { name })}
         >
@@ -111,7 +111,7 @@ export function AddressDialog({
           <span className="sr-only sm:not-sr-only">{t("edit")}</span>
         </Button>
       ) : (
-        <Button type="button" variant="outline" size="sm" onClick={show}>
+        <Button type="button" variant="outline" onClick={show}>
           <Plus aria-hidden="true" />
           {t("add")}
         </Button>
