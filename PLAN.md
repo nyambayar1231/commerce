@@ -608,7 +608,7 @@ the owner has approved a complete set, so production never shows half a redesign
 |---|---|---|
 | M17.0 | Content and brand [owner]: the name "Homely" in the shop settings, consistent product photos (guide from M17.1), the category tree, category images, the `featured-products` collection, `navbar` and `footer` menus, stock | In progress |
 | M17.1 | Research and direction [researcher, lead]: product photo research and a shooting guide for the owner; category navigation research; 2–3 design directions as private mockup pages (home, category navigation, product page); the owner picks one. Research done (`docs/design/research/`, 2026-11-27 and 2026-12-08); three directions drafted 2026-12-09 on a private design canvas; the owner chose **A, price first** (2026-12-09; `docs/design/brand.md`) | Done |
-| M17.2 | Design system in code: `brand.css` tokens (colour, type with Mongolian Cyrillic, radius, spacing), fonts, buttons, inputs, cards, badges, header and footer; `docs/design/system.md` and `anti-patterns.md` | In progress |
+| M17.2 | Design system in code: `brand.css` tokens (colour, type with Mongolian Cyrillic, radius, spacing), fonts, buttons, inputs, cards, badges, header and footer; `docs/design/system.md` and `anti-patterns.md`. Done 2026-12-09 on `redesign`: Tailwind 4.3, shadcn/ui (`radix-nova`, `src/components/ui/`), direction A tokens and Onest, button and input sized for A, header with search, phone bottom bar, light footer, the two docs | Done |
 | M17.3 | Category navigation: desktop menu, mobile, category landing pages | Draft |
 | M17.4 | Home | Draft |
 | M17.5 | Product list and product card, with the no-photo and sold-out states | Draft |
@@ -617,18 +617,6 @@ the owner has approved a complete set, so production never shows half a redesign
 | M17.8 | Design QA and merge: tester journeys with the design checklist, axe, Lighthouse, the M4.10 follow-ups (footer contrast, card heading order and link labels, PDP mobile LCP), the owner's review, merge to `main` | Draft |
 
 Each step from M17.2 on needs the owner's approval, given once the direction is chosen.
-
-**M17.2 steps** (owner, 2026-12-09: direction A; shadcn/ui on Tailwind 4, rebuilt area by area, no
-rewrite in one go; ADR-0008 amendment 2026-12-09):
-
-| Step | What | Status |
-|---|---|---|
-| M17.2a | Tailwind 3.4 → 4.3 [lead]: Tailwind's upgrade tool, plugins as `@plugin`, four spacing fixes for v4's `space-y`; 12 before/after shots identical, e2e green | Done |
-| M17.2b | shadcn/ui set-up [lead]: `components.json` (style `radix-nova`), `radix-ui` 1.8.3 (1.8.4 is younger than pnpm's release-age rule), `shadcn` CLI and `tw-animate-css` pinned; `brand.css` colours are full `oklch()` read through `@theme inline`; `dark:` tied to a `.dark` class we never set; `input` and `badge` added; Biome forbids the `cn` package the CLI writes (use `@/lib/utils`); 12 shots unchanged, e2e green | Done |
-| M17.2c1 | Direction A tokens [lead]: Onest (next/font, Mongolian Ө Ү and ₮), white ground, #15171a text, #5b616b secondary, #0b6b4f primary and focus ring, field borders at 3.2:1, corners 10/12, a shop-sized type scale; Geist removed | Done |
-| M17.2c2 | Button [lead: the primitive; DeepSeek: 23 call sites]: shadcn's button sized for A (44/36/48 px, corners 10, solid focus ring, sold-out grey; disabled links through `aria-disabled`), links as `<Button asChild>`; Paper's button deleted | Done |
-| M17.2c3 | Header with search, phone bottom bar (Нүүр, Ангилал, Сагс, Миний), footer [DeepSeek; lead: bar height token and two fixes]: phones get a scrolling header (name, cart, full-width search) and a fixed bar whose Ангилал tab opens the menu dialog; from `md` a sticky one-row header with wide search, nav links in a second row from `lg`; light footer; the product page's sticky bar sits on the bottom bar | Done |
-| M17.2d | `docs/design/system.md` and `anti-patterns.md` [lead] | Draft |
 
 ## M21 — Storefront direction C: facts first (later)
 

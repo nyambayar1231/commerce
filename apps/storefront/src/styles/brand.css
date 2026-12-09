@@ -52,7 +52,8 @@
 
   /* --- Interactive --- */
   --border: oklch(0.921 0.005 258.3); /* #e3e5e8: dividers and card edges (decorative) */
-  --input: oklch(0.66 0.012 258); /* ~#8a9099: field borders, 3.2:1 on white (WCAG 1.4.11) */
+  /* #8e939a: field borders, 3.1:1 on white (WCAG 1.4.11); 2.8:1 on secondary */
+  --input: oklch(0.66 0.012 258);
   --ring: oklch(0.47 0.094 166.5); /* focus ring: the green */
 
   /* --- Inverse surfaces (dark bands: bg-foreground text-background) --- */

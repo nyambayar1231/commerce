@@ -12,6 +12,6 @@ what the tokens are for and how to use them.
 | [brand.md](brand.md) | Who Homely is, what it sells, customers, voice | M17.0–M17.1 |
 | [photography.md](photography.md) | Image spec for product and category photos | M17.1 |
 | [research/](research/) | Sourced research reports the design decisions cite | M17.1 on |
-| `system.md` | Rules on top of the tokens: type, colour roles, spacing, imagery, components | M17.2 |
-| `anti-patterns.md` | What we never do, shown with screenshots | M17.2 |
+| [system.md](system.md) | Rules on top of the tokens: colour roles, type, spacing, shape, motion, imagery, components, states | M17.2 |
+| [anti-patterns.md](anti-patterns.md) | What we never do, with screenshots of our own pages (`anti-patterns/`) | M17.2 |
 | `screens/` | Approved screenshots: the examples implementers copy | from M17.3 |
