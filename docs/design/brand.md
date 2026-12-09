@@ -69,8 +69,9 @@ home store" and C "facts first" were the others). A shop for busy people who com
   bottom bar (Нүүр, Ангилал, Сагс, Миний); categories as a side rail with the subcategories beside it.
 - No delivery day is promised ("маргааш" was dropped, owner 2026-12-09: orders can arrive the same
   day); a real time comes back only with a rule, such as an order cut-off hour.
-- Taken from C later: a "Гол үзүүлэлт" (key specs) block on the product page, once the storefront
-  API exposes product attributes and specs are entered.
+- Later, direction C ("facts first"): once many products have photos, the shop moves to C (PLAN
+  M21; all three directions in `directions.md`). C needs product specs, which the API doesn't
+  have yet.
 - Risk to manage: looking like a discount marketplace. Kept calm by one accent, one grey family and
   photos shot to `photography.md`.
 

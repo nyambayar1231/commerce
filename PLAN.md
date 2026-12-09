@@ -624,9 +624,32 @@ rewrite in one go; ADR-0008 amendment 2026-12-09):
 | Step | What | Status |
 |---|---|---|
 | M17.2a | Tailwind 3.4 → 4.3 [lead]: Tailwind's upgrade tool, plugins as `@plugin`, four spacing fixes for v4's `space-y`; 12 before/after shots identical, e2e green | Done |
-| M17.2b | shadcn/ui set-up [lead]: `components.json`, `tw-animate-css`, the token mapping to `brand.css`, only the primitives M17.2c uses | Draft |
-| M17.2c | Direction A in code [implementer]: tokens (Onest, the green, greys, radii, type scale), button, input, badge, header with search, phone bottom bar, footer | Draft |
+| M17.2b | shadcn/ui set-up [lead]: `components.json` (style `radix-nova`), `radix-ui` 1.8.3 (1.8.4 is younger than pnpm's release-age rule), `shadcn` CLI and `tw-animate-css` pinned; `brand.css` colours are full `oklch()` read through `@theme inline`; `dark:` tied to a `.dark` class we never set; `input` and `badge` added; Biome forbids the `cn` package the CLI writes (use `@/lib/utils`); 12 shots unchanged, e2e green | Done |
+| M17.2c | Direction A in code [implementer]: tokens (Onest, the green, greys, radii, type scale), button (shadcn's replaces Paper's, 23 importers), input, badge, header with search, phone bottom bar, footer | Draft |
 | M17.2d | `docs/design/system.md` and `anti-patterns.md` [lead] | Draft |
+
+## M21 — Storefront direction C: facts first (later)
+
+**Owner, 2026-12-09:** ship direction A now (M17); move to direction C ("facts first", Coolblue
+and AO style) once the catalog has many products with photos. Not started: the owner gives the
+go-ahead and approves each step. The three directions: `docs/design/directions.md`.
+
+Because M17 builds the shop on tokens and shadcn/ui primitives, the switch is a token swap plus new
+card and product-page parts, not another rebuild. What C needs that A doesn't:
+
+- **Product specs as data.** The API has no product attributes today. Saleor's product types and
+  attributes are the reference (`../saleor-core/saleor/attribute/`); an ADR comes first.
+- **Specs and a one-line reason entered** for each product (owner), best sellers first.
+- **Photos** for most products (owner's trigger; photo guide `docs/design/photography.md`).
+
+| Step | What | Status |
+|---|---|---|
+| M21.1 | Product attributes [lead + implementer]: ADR, DB, API (dashboard and storefront), dashboard pages matching Saleor; the 2–3 key facts per category chosen with the owner | Draft |
+| M21.2 | Direction C tokens: Inter with Roboto Condensed for figures, navy header, one orange for actions, corners 8 | Draft |
+| M21.3 | Product card with fact chips; product page with "Гол үзүүлэлт" and "Яагаад энийг?"; no empty chips when a product has no specs | Draft |
+| M21.4 | Compare similar products | Draft |
+| M21.5 | Grouped one-screen category menu | Draft |
+| M21.6 | Design QA and merge, as M17.8 | Draft |
 
 ## M20 — Owner assistant: OpenClaw on OpenCode Go
 

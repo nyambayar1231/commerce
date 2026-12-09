@@ -635,8 +635,8 @@ apps/storefront/
 Rules (Biome `noRestrictedImports` where it can express them, review otherwise):
 
 - `src/lib/api/**` starts with `import "server-only"`; only `src/lib/**` and `src/checkout/**`
-  server modules import it. `src/ui/**` never imports `@/lib/api`, `@/gql` or a Server Action
-  module directly; pages pass view data and actions in as props.
+  server modules import it. `src/ui/**` and `src/components/**` never import `@/lib/api`, `@/gql`
+  or a Server Action module directly; pages pass view data and actions in as props.
 - UI components receive **view models** (`ProductCardView`, `ProductView`, `CartView`,
   `OrderView`…) defined in `src/lib/*/types.ts`, never generated GraphQL types. Mappers in
   `src/lib/**` are the one place API `Money { amount: Float }` becomes a `@commerce/contracts`
@@ -844,8 +844,10 @@ Mutations end with `refresh()`.
 ### 10.12 UI system
 
 - Paper's tokens (`src/styles/brand.css`, Tailwind config, `globals.css`) and primitives
-  (`src/ui/components/ui/*` on Radix), adapted file by file with the FSL header. Components use
-  tokens (`bg-background`, `text-foreground`), never hard-coded colors (Paper's rule).
+  (`src/ui/components/ui/*`), adapted file by file with the FSL header. Since M17.2 (2026-12-09)
+  new primitives are shadcn/ui on Radix in shadcn's standard `src/components/ui/`, and they
+  replace Paper's one by one (ADR-0008). Components use tokens (`bg-background`,
+  `text-foreground`), never hard-coded colors (Paper's rule).
 - **Fonts**: Paper's Geist Sans (`geist` package, self-hosted through `next/font`, no runtime
   Google requests). Checked 2026-11-24: Geist 1.7.2 has the Mongolian Cyrillic letters Ө ө Ү ү
   (U+04E8, U+04E9, U+04AE, U+04AF) but not ₮ (U+20AE), which the fallback stack draws.

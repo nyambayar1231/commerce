@@ -3,45 +3,52 @@
 /* Tokens (src/styles/brand.css) are imported by the root layout, before this file. */
 
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 @plugin "@tailwindcss/typography";
 @plugin "@tailwindcss/forms";
 
-@theme {
-  --color-background: oklch(var(--background));
-  --color-foreground: oklch(var(--foreground));
+/* The shop is light only. shadcn/ui components carry `dark:` classes; tied to a `.dark` class
+ * that is never set, they never apply (Tailwind's default would follow the phone's setting). */
+@custom-variant dark (&:is(.dark *));
 
-  --color-card: oklch(var(--card));
-  --color-card-foreground: oklch(var(--card-foreground));
+/* Inline: utilities use the token itself (`bg-primary` → `var(--primary)`), as shadcn/ui expects. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
 
-  --color-popover: oklch(var(--popover));
-  --color-popover-foreground: oklch(var(--popover-foreground));
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
 
-  --color-primary: oklch(var(--primary));
-  --color-primary-foreground: oklch(var(--primary-foreground));
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
 
-  --color-secondary: oklch(var(--secondary));
-  --color-secondary-foreground: oklch(var(--secondary-foreground));
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
 
-  --color-muted: oklch(var(--muted));
-  --color-muted-foreground: oklch(var(--muted-foreground));
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
 
-  --color-accent: oklch(var(--accent));
-  --color-accent-foreground: oklch(var(--accent-foreground));
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
 
-  --color-destructive: oklch(var(--destructive));
-  --color-destructive-foreground: oklch(var(--destructive-foreground));
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
 
-  --color-success: oklch(var(--success));
-  --color-success-foreground: oklch(var(--success-foreground));
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
 
-  --color-bestseller: oklch(var(--bestseller));
-  --color-border: oklch(var(--border));
-  --color-input: oklch(var(--input));
-  --color-ring: oklch(var(--ring));
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
 
-  --color-inverse: oklch(var(--inverse));
-  --color-inverse-subtle: oklch(var(--inverse-subtle));
-  --color-inverse-muted: oklch(var(--inverse-muted));
+  --color-bestseller: var(--bestseller);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-inverse: var(--inverse);
+  --color-inverse-subtle: var(--inverse-subtle);
+  --color-inverse-muted: var(--inverse-muted);
 
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
@@ -94,9 +101,9 @@
   --text-eyebrow--line-height: 1.4;
   --text-eyebrow--letter-spacing: 0.1em;
   --text-eyebrow--font-weight: 600;
-  --border-color-inverse: oklch(var(--border-inverse));
+  --border-color-inverse: var(--border-inverse);
 
-  --default-ring-color: oklch(var(--ring));
+  --default-ring-color: var(--ring);
 
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
@@ -155,7 +162,7 @@
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: oklch(var(--border));
+    border-color: var(--border);
   }
 }
 
@@ -196,10 +203,9 @@
 }
 
 @utility badge-bestseller {
-  /* Merchandising badge — explicit class so color survives global border reset + JIT cache.
-	 * Tokens are bare channels, so wrap in oklch() (see brand.css). */
-  color: oklch(var(--bestseller));
-  border-color: oklch(var(--bestseller));
+  /* Merchandising badge — explicit class so color survives the global border reset. */
+  color: var(--bestseller);
+  border-color: var(--bestseller);
 }
 
 /* Semantic heading tokens use --font-display (Geist). */
@@ -224,12 +230,11 @@
   *,
   *::before,
   *::after {
-    /* Tokens are bare channels — wrap in oklch() to use as a color (see brand.css). */
-    border-color: oklch(var(--border));
+    border-color: var(--border);
   }
   body {
-    background-color: oklch(var(--background));
-    color: oklch(var(--foreground));
+    background-color: var(--background);
+    color: var(--foreground);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }

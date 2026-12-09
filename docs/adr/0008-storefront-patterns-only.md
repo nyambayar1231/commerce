@@ -75,10 +75,11 @@ storefront's components with shadcn/ui and Tailwind. Decided:
 - **Tailwind 4.** Configuration lives in CSS (the `@theme` block in `src/app/globals.css`); the
   tokens stay in `src/styles/brand.css`.
 - **shadcn/ui is the source of UI primitives** (button, input, sheet, dialog and the like, on
-  Radix). Its CLI copies the code into `src/ui/components/ui/`; the code is then ours to edit. It is
-  MIT-licensed and listed in `THIRD_PARTY_LICENSES.md`.
+  Radix), in shadcn's standard folder `src/components/ui/` (alias `@/components/ui`). Its CLI
+  copies the code there; the code is then ours to edit. No licence notice is kept for it (owner,
+  2026-12-09).
 - **Rebuilt area by area, not in one go** (PLAN M17.3–M17.7: navigation, home, product list and
   card, product page, cart, checkout and account looks). Data, cart, checkout and auth logic stay as
   they are; the e2e golden paths stay green after every step.
-- **Headers:** unchanged from 2026-11-27. A component written new on shadcn/ui has no FSL header; a
-  Paper-derived file that is only restyled keeps it.
+- **Headers:** unchanged from 2026-11-27. shadcn/ui components and files written new have no
+  header; a Paper-derived file that is only restyled keeps its FSL header.
