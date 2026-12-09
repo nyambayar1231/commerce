@@ -16,8 +16,8 @@ export function CartMessage({ kind }: { kind: "empty" | "unavailable" }) {
 
   return (
     <div className="flex h-full flex-col items-center justify-center px-6 py-12 text-center">
-      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-secondary">
-        <ShoppingBag className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
+      <div className="mb-4 flex size-16 items-center justify-center rounded-card bg-secondary">
+        <ShoppingBag className="size-8 text-muted-foreground" aria-hidden="true" />
       </div>
       <p className="mb-2 text-lg font-medium">
         {kind === "empty" ? t("emptyTitle") : t("unavailableTitle")}

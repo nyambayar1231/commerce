@@ -47,13 +47,13 @@ export function QuantityControl({
   };
 
   const buttonClass =
-    "flex h-9 w-9 items-center justify-center transition-colors hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40";
+    "flex size-11 items-center justify-center transition-colors hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40";
 
   return (
     <div>
       <fieldset
         aria-describedby={messageId}
-        className="m-0 inline-flex min-w-0 items-center rounded-lg border border-border p-0"
+        className="m-0 inline-flex min-w-0 items-center overflow-hidden rounded-button border border-input p-0"
       >
         <legend className="sr-only">{t("quantity", { name })}</legend>
         <button
@@ -62,7 +62,7 @@ export function QuantityControl({
           disabled={pending || shown <= 1}
           className={buttonClass}
         >
-          <Minus className="h-3 w-3" aria-hidden="true" />
+          <Minus className="size-5" aria-hidden="true" />
           <span className="sr-only">{t("decrease", { name })}</span>
         </button>
         <span className="w-9 text-center text-sm font-medium tabular-nums" aria-live="off">
@@ -74,11 +74,11 @@ export function QuantityControl({
           disabled={pending || (maxQuantity !== null && shown >= maxQuantity)}
           className={buttonClass}
         >
-          <Plus className="h-3 w-3" aria-hidden="true" />
+          <Plus className="size-5" aria-hidden="true" />
           <span className="sr-only">{t("increase", { name })}</span>
         </button>
       </fieldset>
-      <p id={messageId} role="status" aria-live="polite" className="mt-1 text-xs text-destructive">
+      <p id={messageId} role="status" aria-live="polite" className="mt-1 text-sm text-destructive">
         {error === null ? null : t(`errors.${error}`)}
       </p>
     </div>

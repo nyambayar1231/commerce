@@ -13,15 +13,19 @@ export function CartPageSkeleton() {
         <div className="divide-y divide-border border-y border-border">
           {[1, 2].map((row) => (
             <div key={row} className="flex gap-4 py-4">
-              <div className="h-32 w-24 rounded-lg bg-muted sm:h-40 sm:w-32" />
+              <div className="size-24 rounded-card bg-muted sm:size-32" />
               <div className="flex-1 py-2">
                 <div className="h-5 w-48 rounded bg-muted" />
                 <div className="mt-2 h-4 w-32 rounded bg-muted" />
+                <div className="mt-3 flex items-center justify-between gap-2">
+                  <div className="h-11 w-32 rounded-button bg-muted" />
+                  <div className="h-5 w-16 rounded bg-muted" />
+                </div>
               </div>
             </div>
           ))}
         </div>
-        <div className="mt-12 h-20 rounded-md bg-muted" />
+        <div className="mt-12 h-20 rounded-card bg-muted" />
       </div>
     </>
   );

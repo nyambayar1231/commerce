@@ -50,7 +50,7 @@ export function CartDrawerContents({ cart, updateLine, removeLine }: CartDrawerC
       <div className="border-t border-border bg-background">
         <div className="flex items-center justify-between px-6 py-4 text-base font-semibold">
           <span>{t("subtotal")}</span>
-          <span className="tabular-nums">{cart.subtotal}</span>
+          <span className="font-bold tabular-nums text-foreground">{cart.subtotal}</span>
         </div>
         <div className="space-y-3 px-6 pb-6">
           <Button asChild size="lg" className="group w-full">

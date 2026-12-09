@@ -47,7 +47,7 @@ export function CartDrawer({ itemCount, children }: { itemCount: number; childre
       ref={dialog}
       aria-labelledby="cart-drawer-title"
       className={cn(
-        "m-0 ml-auto h-dvh max-h-dvh w-full max-w-md border-none bg-background p-0",
+        "m-0 ml-auto h-dvh max-h-dvh w-full max-w-md overflow-hidden rounded-l-card border-none bg-background p-0",
         "backdrop:bg-foreground/50",
       )}
     >
@@ -68,7 +68,7 @@ export function CartDrawer({ itemCount, children }: { itemCount: number; childre
             type="button"
             onClick={close}
             aria-label={t("close")}
-            className="flex h-10 w-10 items-center justify-center rounded-md transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex size-11 items-center justify-center rounded-button transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
