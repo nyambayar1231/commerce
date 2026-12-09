@@ -4,6 +4,11 @@
 import { useTranslations } from "next-intl";
 import { type ReactNode, Suspense } from "react";
 import {
+  BottomBarAccountSlot,
+  BottomBarCartSlot,
+  BottomBarCategoriesSlot,
+  BottomBarHomeSlot,
+  BottomBarTabSkeleton,
   CartButtonSlot,
   CartDrawerSlot,
   CopyrightSlot,
@@ -22,13 +27,14 @@ import { CartButtonSkeleton } from "@/ui/components/cart/cart-button";
 import { CartUIProvider } from "@/ui/components/cart/cart-context";
 import { Footer } from "@/ui/components/footer";
 import { HeaderFrame } from "@/ui/components/header-frame";
+import { BottomBar } from "@/ui/components/nav/bottom-bar";
 import { SearchBar } from "@/ui/components/nav/search-bar";
 
 /**
- * Skip link, header, `<main>` and footer. Shared by the browse layout and the top-level 404, which
- * renders outside every route group. The nav, mobile menu and footer menu are cached data
- * islands; the search form reads no data, so it renders directly. The cart drawer and the header's
- * cart button share the open state through `CartUIProvider`.
+ * Skip link, header, `<main>`, footer and the phone bottom bar. Shared by the browse layout and
+ * the top-level 404, which renders outside every route group. The nav, mobile menu and footer
+ * menu are cached data islands; the search form reads no data, so it renders directly. The cart
+ * drawer and the header's cart button share the open state through `CartUIProvider`.
  */
 export function BrowseChrome({ children }: { children: ReactNode }) {
   const t = useTranslations("common");
@@ -73,7 +79,29 @@ export function BrowseChrome({ children }: { children: ReactNode }) {
       <Suspense fallback={null}>
         <CartDrawerSlot />
       </Suspense>
-      <div className="flex min-h-[calc(100dvh-var(--header-height))] flex-col">
+      <BottomBar
+        home={
+          <Suspense fallback={<BottomBarTabSkeleton />}>
+            <BottomBarHomeSlot />
+          </Suspense>
+        }
+        categories={
+          <Suspense fallback={<BottomBarTabSkeleton />}>
+            <BottomBarCategoriesSlot />
+          </Suspense>
+        }
+        cart={
+          <Suspense fallback={<BottomBarTabSkeleton />}>
+            <BottomBarCartSlot />
+          </Suspense>
+        }
+        account={
+          <Suspense fallback={<BottomBarTabSkeleton />}>
+            <BottomBarAccountSlot />
+          </Suspense>
+        }
+      />
+      <div className="flex min-h-[calc(100dvh-var(--header-height))] flex-col pb-[var(--bottom-bar-height)] md:pb-0">
         <main id="main-content" className="flex-1">
           {children}
         </main>

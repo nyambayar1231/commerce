@@ -15,6 +15,7 @@ import { CartButton } from "@/ui/components/cart/cart-button";
 import { CartDrawer } from "@/ui/components/cart/cart-drawer";
 import { CartDrawerContents } from "@/ui/components/cart/cart-drawer-contents";
 import { FooterMenuColumns } from "@/ui/components/footer";
+import { BottomBarLink } from "@/ui/components/nav/bottom-bar";
 import { MobileMenu } from "@/ui/components/nav/mobile-menu";
 import { NavLinksDesktop } from "@/ui/components/nav/nav-links-desktop";
 import { UserMenu } from "@/ui/components/nav/user-menu/user-menu";
@@ -88,6 +89,42 @@ export function MobileMenuSlotSkeleton() {
   );
 }
 
+/** The bottom bar's Нүүр tab: a link to the home page. */
+export function BottomBarHomeSlot() {
+  return <BottomBarLink tab="home" />;
+}
+
+/** The bottom bar's Ангилал tab: the mobile menu's dialog with a tab-style trigger (cached). */
+export async function BottomBarCategoriesSlot() {
+  return <MobileMenu items={await navbarItems()} trigger="tab" searchId="bottom-bar-search" />;
+}
+
+/** The bottom bar's Сагс tab with the item count, from the checkout cookie. */
+export async function BottomBarCartSlot() {
+  const cart = await getCart();
+  const count = cart === null || isCartUnavailable(cart) ? 0 : cart.quantity;
+  return <BottomBarLink tab="cart" count={count} />;
+}
+
+/** The bottom bar's Миний tab: the account when signed in, else sign-in (as `UserMenuSlot`). */
+export async function BottomBarAccountSlot() {
+  const current = await getCurrentUser();
+  return <BottomBarLink tab="account" signedIn={current.status === "authenticated"} />;
+}
+
+/** Skeleton for a bottom-bar slot that waits: the icon and label placeholders at the tab's size. */
+export function BottomBarTabSkeleton() {
+  return (
+    <div
+      aria-hidden="true"
+      className="flex h-full w-full flex-col items-center justify-center gap-1"
+    >
+      <span className="size-6 animate-pulse rounded bg-muted" />
+      <span className="h-3 w-8 animate-pulse rounded bg-muted" />
+    </div>
+  );
+}
+
 /** The footer menu's columns (cached); no columns when the `footer` menu is empty. */
 export async function FooterMenuSlot() {
   const items = await getMenu("footer");
@@ -100,9 +137,9 @@ export function FooterMenuSkeleton() {
     <>
       {[0, 1, 2].map((column) => (
         <div key={column} aria-hidden="true">
-          <div className="mb-4 h-4 w-20 animate-pulse rounded bg-inverse-muted/40" />
-          <div className="h-4 w-24 animate-pulse rounded bg-inverse-muted/40" />
-          <div className="mt-3 h-4 w-16 animate-pulse rounded bg-inverse-muted/40" />
+          <div className="mb-4 h-4 w-20 animate-pulse rounded bg-muted" />
+          <div className="h-4 w-24 animate-pulse rounded bg-muted" />
+          <div className="mt-3 h-4 w-16 animate-pulse rounded bg-muted" />
         </div>
       ))}
     </>

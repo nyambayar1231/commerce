@@ -627,7 +627,7 @@ rewrite in one go; ADR-0008 amendment 2026-12-09):
 | M17.2b | shadcn/ui set-up [lead]: `components.json` (style `radix-nova`), `radix-ui` 1.8.3 (1.8.4 is younger than pnpm's release-age rule), `shadcn` CLI and `tw-animate-css` pinned; `brand.css` colours are full `oklch()` read through `@theme inline`; `dark:` tied to a `.dark` class we never set; `input` and `badge` added; Biome forbids the `cn` package the CLI writes (use `@/lib/utils`); 12 shots unchanged, e2e green | Done |
 | M17.2c1 | Direction A tokens [lead]: Onest (next/font, Mongolian Ө Ү and ₮), white ground, #15171a text, #5b616b secondary, #0b6b4f primary and focus ring, field borders at 3.2:1, corners 10/12, a shop-sized type scale; Geist removed | Done |
 | M17.2c2 | Button [lead: the primitive; DeepSeek: 23 call sites]: shadcn's button sized for A (44/36/48 px, corners 10, solid focus ring, sold-out grey; disabled links through `aria-disabled`), links as `<Button asChild>`; Paper's button deleted | Done |
-| M17.2c3 | Header with search, phone bottom bar (Нүүр, Ангилал, Сагс, Миний), footer [implementer]; input and badge in use | Draft |
+| M17.2c3 | Header with search, phone bottom bar (Нүүр, Ангилал, Сагс, Миний), footer [DeepSeek; lead: bar height token and two fixes]: phones get a scrolling header (name, cart, full-width search) and a fixed bar whose Ангилал tab opens the menu dialog; from `md` a sticky one-row header with wide search, nav links in a second row from `lg`; light footer; the product page's sticky bar sits on the bottom bar | Done |
 | M17.2d | `docs/design/system.md` and `anti-patterns.md` [lead] | Draft |
 
 ## M21 — Storefront direction C: facts first (later)

@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { MenuItemView } from "@/lib/content/types";
 
-const FOOTER_LINK_CLASS = "text-sm text-inverse-subtle transition-colors hover:text-inverse";
+const FOOTER_LINK_CLASS = "text-sm text-muted-foreground transition-colors hover:text-foreground";
 
 /** One footer link: `<Link>` for the shop, a new tab for an external URL. */
 function FooterMenuLink({ item }: { item: MenuItemView }) {
@@ -33,7 +33,7 @@ export function FooterMenuColumns({ items }: { items: MenuItemView[] }) {
     <>
       {items.map((item) => (
         <div key={item.id}>
-          <h4 className="mb-4 text-sm font-medium text-inverse">{item.name}</h4>
+          <h4 className="mb-4 text-sm font-medium text-foreground">{item.name}</h4>
           <ul className="space-y-3">
             {item.children.map((child) => (
               <li key={child.id}>
@@ -48,9 +48,9 @@ export function FooterMenuColumns({ items }: { items: MenuItemView[] }) {
 }
 
 /**
- * Footer frame: shop name and copyright, plus fixed-size slots filled by the app layer (they
- * read data). `menu` holds the footer menu's columns; the brand column and the menu columns
- * share Paper's grid.
+ * Footer frame: a light grey panel with the shop name, the footer menu's columns and the
+ * copyright. `menu` and `copyright` are fixed-size slots filled by the app layer (they read
+ * data); the brand column and the menu columns share Paper's grid.
  */
 export function Footer({
   shopName,
@@ -62,7 +62,7 @@ export function Footer({
   copyright: ReactNode;
 }) {
   return (
-    <footer className="bg-foreground text-background">
+    <footer className="bg-secondary text-foreground">
       <div className="container-content pb-24 pt-12 sm:pb-12 lg:py-16">
         <div className="grid grid-cols-2 gap-8 md:grid-cols-4 lg:gap-12">
           <div className="col-span-2 md:col-span-1">
@@ -73,8 +73,8 @@ export function Footer({
           {menu}
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-inverse pt-8 sm:flex-row">
-          <p className="text-xs text-inverse-muted">{copyright}</p>
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border pt-8 sm:flex-row">
+          <p className="text-xs text-muted-foreground">{copyright}</p>
         </div>
       </div>
     </footer>

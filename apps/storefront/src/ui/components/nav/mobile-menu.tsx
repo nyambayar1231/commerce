@@ -3,7 +3,7 @@
 // Adapted from saleor-storefront: src/ui/components/nav/components/{mobile-menu,mobile-nav-links}.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
 // See THIRD_PARTY_LICENSES.md
 
-import { Menu as MenuIcon, X } from "lucide-react";
+import { LayoutGrid, Menu as MenuIcon, X } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
@@ -114,19 +114,29 @@ function MobileNavList({ items, onClose }: { items: MenuItemView[]; onClose: () 
 }
 
 /**
- * The mobile menu: a hamburger button (below `lg`) opening a native `<dialog>` with the same
- * nav tree plus the search form. The dialog element keeps no React state — `showModal()` and
- * `close()` drive it, so nothing can desync.
+ * The mobile menu: a trigger opening a native `<dialog>` with the same nav tree plus the search
+ * form. The dialog element keeps no React state — `showModal()` and `close()` drive it, so
+ * nothing can desync. `trigger` is `"icon"` (today's hamburger, the default) or `"tab"` (the
+ * bottom bar's labelled Ангилал tab); the trigger takes focus back when the dialog closes.
+ * `searchId` keeps the dialog's search input unique when more than one menu is mounted.
  */
-export function MobileMenu({ items }: { items: MenuItemView[] }) {
+export function MobileMenu({
+  items,
+  trigger = "icon",
+  searchId = "mobile-search",
+}: {
+  items: MenuItemView[];
+  trigger?: "icon" | "tab";
+  searchId?: string;
+}) {
   const t = useTranslations("nav");
   const dialog = useRef<HTMLDialogElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const element = dialog.current;
     if (!element) return;
-    const returnFocus = () => trigger.current?.focus();
+    const returnFocus = () => triggerRef.current?.focus();
     element.addEventListener("close", returnFocus);
     return () => element.removeEventListener("close", returnFocus);
   }, []);
@@ -136,13 +146,24 @@ export function MobileMenu({ items }: { items: MenuItemView[] }) {
   return (
     <>
       <button
-        ref={trigger}
+        ref={triggerRef}
         type="button"
-        className="flex h-10 w-10 items-center justify-center rounded-md transition-colors hover:bg-accent lg:hidden"
-        aria-label={t("mobileOpen")}
+        className={cn(
+          trigger === "tab"
+            ? "flex h-full w-full flex-col items-center justify-center gap-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            : "flex h-10 w-10 items-center justify-center rounded-md transition-colors hover:bg-accent lg:hidden",
+        )}
+        aria-label={trigger === "tab" ? t("tabs.categories") : t("mobileOpen")}
         onClick={() => dialog.current?.showModal()}
       >
-        <MenuIcon className="h-5 w-5" aria-hidden="true" />
+        {trigger === "tab" ? (
+          <>
+            <LayoutGrid className="size-6" aria-hidden="true" />
+            <span className="text-xs font-medium">{t("tabs.categories")}</span>
+          </>
+        ) : (
+          <MenuIcon className="h-5 w-5" aria-hidden="true" />
+        )}
       </button>
       <dialog
         ref={dialog}
@@ -167,7 +188,7 @@ export function MobileMenu({ items }: { items: MenuItemView[] }) {
           {/* The submit event bubbles, so closing here keeps the dialog from staying open over
               the client-side navigation a GET form becomes when JavaScript is available. */}
           <div className="border-b border-border p-4" onSubmit={close}>
-            <SearchBar id="mobile-search" />
+            <SearchBar id={searchId} />
           </div>
           <nav className="flex-1 overflow-y-auto" aria-label={t("mobileTitle")}>
             <MobileNavList items={items} onClose={close} />

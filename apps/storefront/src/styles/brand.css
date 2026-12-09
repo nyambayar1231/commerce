@@ -114,6 +114,9 @@
 	 * MAX chrome (bar present), so a dismissed/absent bar only leaves harmless extra
 	 * space — it can never clip content. See `gallery-layout.ts`, `main-chrome.tsx`. */
   --header-height: 4rem; /* matches header h-16 */
+  /* Phones (below md): the labelled bottom bar (Нүүр, Ангилал, Сагс, Миний), 64px plus the
+	 * iPhone home-indicator inset. Content and fixed bars below md sit above it. */
+  --bottom-bar-height: calc(4rem + env(safe-area-inset-bottom));
   --announcement-bar-height: 2.5rem; /* single-line announcement bar */
   --chrome-offset: calc(var(--header-height) + var(--announcement-bar-height));
   /* PDP-local vertical budget above/below the immersive image (breadcrumb, page

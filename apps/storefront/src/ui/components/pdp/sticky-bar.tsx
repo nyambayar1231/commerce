@@ -59,8 +59,8 @@ export function StickyBar({
   return (
     <div
       className={cn(
-        "fixed bottom-0 left-0 right-0 z-50 border-t bg-background transition-transform duration-300 md:hidden",
-        isVisible ? "translate-y-0" : "translate-y-full",
+        "fixed bottom-[var(--bottom-bar-height)] left-0 right-0 z-50 border-t bg-background transition-transform duration-300 md:hidden",
+        isVisible ? "translate-y-0" : "translate-y-[calc(100%_+_var(--bottom-bar-height))]",
       )}
     >
       <div className="container-content flex items-center justify-between gap-4 py-3">

@@ -6,10 +6,13 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 /**
- * Header frame: shop name, fixed-size slots for nav, search and cart (filled by the app layer,
- * so later islands don't shift the layout), the user menu and the cart button. `nav` is the
- * desktop links (hidden below `lg`, where the mobile menu button takes over); `search` is the search form
- * (hidden below `md`); `mobileMenu` is the menu button that opens the mobile dialog.
+ * Header frame (direction A): shop name, fixed-size slots for nav, search, user menu and cart
+ * (filled by the app layer, so later islands don't shift the layout), plus the mobile menu
+ * button. Below `md` it is not sticky: row one holds the name and the cart, row two the
+ * full-width search (the bottom bar is the phone navigation). From `md` it sticks to the top as
+ * one row (name, wide search, user menu, cart, and the menu button below `lg`); from `lg` the
+ * desktop links sit in a second row. `nav` is hidden below `lg`, where the mobile menu button
+ * takes over.
  */
 export function HeaderFrame({
   shopName,
@@ -31,31 +34,31 @@ export function HeaderFrame({
   return (
     <header
       id="storefront-header"
-      className="relative sticky top-0 z-40 border-b border-border bg-background"
+      className="relative z-40 border-b border-border bg-background md:sticky md:top-0"
     >
       <div className="container-nav">
-        <div className="flex h-16 items-center justify-between gap-4">
-          <Link href="/" className="shrink-0 text-xl font-semibold text-foreground">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-3 md:h-16 md:flex-nowrap md:gap-4 md:pb-0">
+          <Link
+            href="/"
+            className="flex h-14 shrink-0 items-center text-2xl font-bold tracking-tight text-foreground md:h-auto md:text-xl md:font-semibold md:tracking-normal"
+          >
             {shopName}
           </Link>
 
-          <nav
-            aria-label={t("nav.main")}
-            className="hidden flex-1 justify-center lg:ml-10 lg:flex xl:ml-14"
-          >
-            {nav}
-          </nav>
+          <div className="order-3 w-full md:order-2 md:w-auto md:max-w-2xl md:flex-1">{search}</div>
 
-          <div className="hidden md:flex md:max-w-md md:flex-1 md:justify-end lg:flex-none">
-            {search}
-          </div>
-
-          <div className="flex items-center gap-1">
-            {userMenu}
+          <div className="order-2 ml-auto flex items-center gap-1 md:order-3 md:shrink-0">
+            <div className="hidden md:block">{userMenu}</div>
             {cart}
-            {mobileMenu}
+            <div className="hidden md:block lg:hidden">{mobileMenu}</div>
           </div>
         </div>
+      </div>
+
+      <div className="hidden border-t border-border lg:block">
+        <nav aria-label={t("nav.main")} className="container-nav flex h-11 items-center">
+          {nav}
+        </nav>
       </div>
     </header>
   );

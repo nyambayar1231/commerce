@@ -126,4 +126,14 @@ describe("MobileMenu", () => {
     expect(external.getAttribute("target")).toBe("_blank");
     expect(external.getAttribute("rel")).toBe("noopener noreferrer");
   });
+
+  it("renders the bottom bar's tab trigger and returns focus to it when the dialog closes", () => {
+    render(<MobileMenu items={items} trigger="tab" />);
+    const trigger = screen.getByRole("button", { name: "nav.tabs.categories" });
+    fireEvent.click(trigger);
+    expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "nav.mobileClose" }));
+    expect(HTMLDialogElement.prototype.close).toHaveBeenCalled();
+    expect(document.activeElement).toBe(trigger);
+  });
 });

@@ -10,7 +10,13 @@
     "mobileOpen": "Цэс нээх",
     "mobileClose": "Цэс хаах",
     "mobileTitle": "Навигацийн цэс",
-    "cartButton": "Сагс, {count} бараа"
+    "cartButton": "Сагс, {count} бараа",
+    "tabs": {
+      "home": "Нүүр",
+      "categories": "Ангилал",
+      "cart": "Сагс",
+      "account": "Миний"
+    }
   },
   "footer": {
     "copyright": "© {year} {shopName}. Бүх эрх хуулиар хамгаалагдсан."
