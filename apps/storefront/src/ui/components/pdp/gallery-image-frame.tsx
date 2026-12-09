@@ -43,10 +43,12 @@ export function galleryImageFrameClass(...mix: ClassValue[]) {
   return cn(PDP_GALLERY_IMAGE_FRAME_CLASS, ...mix);
 }
 
-/** Empty-state hero tile (the gallery's no-image block). */
-export const PDP_GALLERY_EMPTY_IMAGE_FRAME_CLASS = galleryImageFrameClass(
-  "flex aspect-4/5 w-full items-center justify-center",
-);
+/**
+ * Empty-state band (the gallery's no-image block): capped for phones and tablets so the price
+ * and the main button stay on the first phone screen (system.md §6, anti-patterns.md #5).
+ */
+export const PDP_GALLERY_EMPTY_IMAGE_FRAME_CLASS =
+  "flex h-40 w-full flex-col items-center justify-center gap-2 rounded-card bg-secondary md:h-64";
 
 interface GalleryImageFrameProps extends React.ComponentProps<"div"> {
   className?: string;

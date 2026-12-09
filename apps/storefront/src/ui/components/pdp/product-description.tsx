@@ -29,7 +29,7 @@ export function ProductDescription({
       <Accordion defaultValue={["description"]}>
         <AccordionItem value="description" className="border-t">
           <AccordionTrigger className="text-h3">{title}</AccordionTrigger>
-          <AccordionContent className="text-base">
+          <AccordionContent className="text-base text-foreground">
             <RichText blocks={blocks} />
           </AccordionContent>
         </AccordionItem>

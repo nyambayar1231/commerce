@@ -31,7 +31,7 @@ export function NonMatrixBuyBox({
 
   return (
     <div className="space-y-3">
-      <span className="block text-sm leading-6 font-medium">{t("variantsLabel")}</span>
+      <span className="block text-sm font-semibold">{t("variantsLabel")}</span>
       <div role="radiogroup" aria-label={t("variantsLabel")} className="flex flex-wrap gap-3">
         {variants.map((variant) => {
           const selected = variant.id === selectedVariantId;
@@ -57,12 +57,12 @@ export function NonMatrixBuyBox({
               aria-current={selected ? "true" : undefined}
               aria-label={accessibleName}
               className={cn(
-                "inline-flex h-12 min-w-18 items-center justify-center rounded-lg border px-4 text-sm font-medium transition-all",
+                "inline-flex min-h-11 min-w-18 items-center justify-center rounded-button border px-4 text-sm font-medium transition-all",
                 "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                 selected
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-border bg-background text-foreground hover:border-foreground",
-                soldOut && "text-muted-foreground line-through opacity-60",
+                  ? "border-primary bg-primary/8 text-primary ring-1 ring-primary"
+                  : "border-input bg-background text-foreground hover:border-primary",
+                soldOut && "text-muted-foreground line-through",
               )}
             >
               <span className="flex items-center gap-2">

@@ -290,6 +290,8 @@
     "variantsLabel": "Хувилбар",
     "selectVariant": "Хувилбар сонгоно уу",
     "priceFrom": "{price}-өөс",
+    "deliveryFee": "Хүргэлтийн төлбөр {price}",
+    "deliveryFree": "Хүргэлт үнэгүй",
     "inStock": "Бэлэн байна",
     "lowStock": "Цөөн үлдсэн: {count}",
     "outOfStock": "Дууссан",

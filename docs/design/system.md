@@ -50,7 +50,7 @@ One family: **Onest** (`next/font`, weights 400 to 700, Latin, Cyrillic and thei
 | Class | Size (phone → desktop) | Weight | For |
 |---|---|---|---|
 | `text-display` | 32 → 48 px | 700 | the home hero only, at most once per page |
-| `text-h1` | 24 → 32 px | 700 | the page title, once per page |
+| `text-h1` | 24 → 32 px | 700 | the page title, once per page (the product page is the exception: its price is the largest text, `text-3xl`/`4xl` bold, and the name `h1` is `text-xl`/`2xl` medium, direction A, M17.6a) |
 | `text-h2` | 20 → 24 px | 600 | section headings |
 | `text-h3` | 17 → 20 px | 600 | subsections, card groups |
 | `text-lead` | 16 → 18 px | 400 | one intro paragraph |

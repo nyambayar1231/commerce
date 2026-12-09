@@ -1,6 +1,7 @@
 // Adapted from saleor-storefront: src/ui/components/pdp/product-gallery-fallback.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
 // See THIRD_PARTY_LICENSES.md
 
+import { Image } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ProductViewImage } from "@/lib/catalog/types";
 import { ProductImage } from "@/ui/atoms/product-image";
@@ -31,16 +32,18 @@ export function ProductGalleryFallback({ image, imageCount }: ProductGalleryFall
     <ProductGalleryShell imageCount={imageCount}>
       {image === null ? (
         <div className={PDP_GALLERY_EMPTY_IMAGE_FRAME_CLASS}>
-          <span className="text-muted-foreground">{t("noImage")}</span>
+          <Image className="size-8 text-muted-foreground" aria-hidden="true" />
+          <span className="text-sm text-muted-foreground">{t("noImage")}</span>
         </div>
       ) : (
-        <GalleryImageFrame className="aspect-4/5 w-full">
+        <GalleryImageFrame className="aspect-square w-full">
           <ProductImage
             image={{ src: image.src, srcSet: image.srcSet, alt: image.alt }}
             sizes={PDP_MAIN_IMAGE_SIZES}
             width={PDP_MAIN_IMAGE_WIDTH}
             height={PDP_MAIN_IMAGE_HEIGHT}
             priority
+            className="object-contain"
           />
         </GalleryImageFrame>
       )}

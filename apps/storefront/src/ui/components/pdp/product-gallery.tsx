@@ -3,7 +3,7 @@
 
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Image } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
@@ -56,7 +56,8 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
   if (images.length === 0) {
     return (
       <div className={PDP_GALLERY_EMPTY_IMAGE_FRAME_CLASS}>
-        <span className="text-muted-foreground">{t("noImage")}</span>
+        <Image className="size-8 text-muted-foreground" aria-hidden="true" />
+        <span className="text-sm text-muted-foreground">{t("noImage")}</span>
       </div>
     );
   }
@@ -111,7 +112,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
         ) : null}
 
         <div className="min-w-0 flex-1">
-          <div className={galleryImageFrameClass("group aspect-4/5 w-full")}>
+          <div className={galleryImageFrameClass("group aspect-square w-full")}>
             <button
               type="button"
               onClick={() => openViewer(index)}
@@ -125,6 +126,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
                   width={PDP_MAIN_IMAGE_WIDTH}
                   height={PDP_MAIN_IMAGE_HEIGHT}
                   priority={index === 0}
+                  className="object-contain"
                 />
               </span>
               <span className={PDP_GALLERY_IMAGE_FOCUS_OVERLAY_CLASS} aria-hidden="true" />
