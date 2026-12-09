@@ -1,35 +1,37 @@
 // Adapted from saleor-storefront: src/ui/components/plp/{product-card,product-card-base}.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
 // See THIRD_PARTY_LICENSES.md
 
+import { Image } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
 import type { AddToCartAction } from "@/lib/cart/types";
 import type { ProductCardView } from "@/lib/catalog/types";
-import { cn } from "@/lib/utils";
 import { ProductImage } from "@/ui/atoms/product-image";
 import { ProductCardLink } from "./product-card-link";
 import { QuickAddButton } from "./quick-add-button";
 
-/** The card grid's `sizes`: 4 columns ≥1024px, 3 ≥640px, 2 below. */
-export const PLP_IMAGE_SIZES = "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw";
+/** The card grid's `sizes`: 5 columns ≥1280px, 4 ≥1024px, 3 ≥640px, 2 below. */
+export const PLP_IMAGE_SIZES =
+  "(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw";
 
-/** The image box is a fixed 3:4 (the declared intrinsic dimensions match it). */
+/** The square image well's declared intrinsic size (system.md §6: every product framed the same). */
 const CARD_IMAGE_WIDTH = 256;
-const CARD_IMAGE_HEIGHT = Math.round((256 * 4) / 3);
+const CARD_IMAGE_HEIGHT = 256;
 
 interface ProductCardProps {
   product: ProductCardView;
   /** Eager, high-priority image: the first four cards of a page (the LCP rung). */
   priority?: boolean;
   imageSizes?: string;
-  /** The `addToCart` Server Action; with it, a card whose product has a quick-add variant shows the button. */
-  addAction?: AddToCartAction;
+  /** The `addToCart` Server Action: the card's one button (quick add or variant choice). */
+  addAction: AddToCartAction;
 }
 
 /**
- * One grid cell, adapted from Paper's card: the image is a link (hidden from assistive tech and
- * the tab order, the text link below is the one that counts), then a text link whose accessible
- * name is the product name, price and availability as text — never colour alone. Sold-out
- * products are shown. The quick-add button sits over the image, outside both links.
+ * One grid cell, direction A "price first": a square grey well holding the image link (hidden from
+ * assistive tech and the tab order), then one link whose accessible name is "price, name", then
+ * one full-width button — quick add, "choose a variant", or a disabled "sold out". With no photo
+ * (the normal case on production) the well says "Зураг байхгүй" instead of inventing an image.
  */
 export function ProductCard({
   product,
@@ -38,63 +40,74 @@ export function ProductCard({
   addAction,
 }: ProductCardProps) {
   const t = useTranslations("plp");
+  const tPdp = useTranslations("pdp");
 
   return (
-    <article className="group">
-      <div className="relative mb-4 aspect-3/4 overflow-hidden rounded-card bg-secondary">
+    <article className="flex flex-col">
+      <div className="relative aspect-square overflow-hidden rounded-card bg-secondary">
         <ProductCardLink
           href={product.href}
           tabIndex={-1}
           aria-hidden="true"
           className="absolute inset-0 z-0 block"
         >
-          <ProductImage
-            image={product.image}
-            sizes={imageSizes}
-            width={CARD_IMAGE_WIDTH}
-            height={CARD_IMAGE_HEIGHT}
-            priority={priority}
-            className="transition-all duration-500 ease-out md:group-hover:scale-105"
-          />
+          {product.image === null ? (
+            // `absolute inset-0`: the link wraps its children in a span with no height (its
+            // pending state), so `h-full` would have nothing to fill and the text sits at the top.
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
+              <Image className="size-7 text-muted-foreground" aria-hidden="true" />
+              <span className="text-xs text-muted-foreground">{tPdp("noImage")}</span>
+            </div>
+          ) : (
+            <ProductImage
+              image={product.image}
+              sizes={imageSizes}
+              width={CARD_IMAGE_WIDTH}
+              height={CARD_IMAGE_HEIGHT}
+              priority={priority}
+              className="object-contain"
+            />
+          )}
         </ProductCardLink>
-        {addAction !== undefined && product.quickAddVariantId !== null && (
-          <QuickAddButton
-            variantId={product.quickAddVariantId}
-            productName={product.name}
-            addAction={addAction}
-          />
-        )}
       </div>
 
-      <ProductCardLink href={product.href} className="block no-underline hover:no-underline">
-        <div className="space-y-1.5">
-          {product.categoryName !== null && (
-            <p className="text-eyebrow uppercase text-muted-foreground">{product.categoryName}</p>
-          )}
-          <h3
-            className="truncate font-medium leading-snug text-foreground/80 no-underline transition-colors duration-200 md:group-hover:text-foreground"
-            title={product.name}
-          >
-            {product.name}
-          </h3>
-
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 pt-0.5">
-            {product.price !== null && (
-              <span
-                className={cn(
-                  "font-semibold tabular-nums",
-                  product.soldOut && "text-muted-foreground",
-                )}
-              >
-                {product.priceFrom ? t("priceFrom", { price: product.price }) : product.price}
-              </span>
-            )}
-            {product.soldOut && (
-              <span className="text-sm text-muted-foreground">{t("soldOut")}</span>
-            )}
-          </div>
-        </div>
+      <ProductCardLink
+        href={product.href}
+        className="group mt-2 block no-underline hover:no-underline"
+      >
+        {product.price !== null && (
+          <p className="text-xl font-bold tabular-nums text-foreground">
+            {product.priceFrom ? t("priceFrom", { price: product.price }) : product.price}
+          </p>
+        )}
+        <h3 className="mt-0.5 line-clamp-2 min-h-10 text-sm leading-5 text-foreground break-words transition-colors duration-fast group-hover:text-primary">
+          {product.name}
+        </h3>
       </ProductCardLink>
+
+      {product.soldOut ? (
+        // Full-strength grey text, not the disabled 50 % fade: sold out must be easy to read
+        // (anti-patterns.md #3), and the grey button without green still says it can't be used.
+        <Button
+          variant="secondary"
+          disabled
+          className="mt-3 w-full text-muted-foreground disabled:opacity-100"
+        >
+          {t("soldOut")}
+        </Button>
+      ) : product.quickAddVariantId !== null ? (
+        <QuickAddButton
+          variantId={product.quickAddVariantId}
+          productName={product.name}
+          addAction={addAction}
+        />
+      ) : (
+        <Button asChild variant="outline" className="mt-3 w-full">
+          <ProductCardLink href={product.href}>
+            <span className="sr-only">{product.name}:</span> {t("chooseVariant")}
+          </ProductCardLink>
+        </Button>
+      )}
     </article>
   );
 }

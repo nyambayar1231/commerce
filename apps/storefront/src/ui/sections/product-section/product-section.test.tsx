@@ -3,6 +3,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { AddToCartAction } from "@/lib/cart/types";
 import type { ProductCardView } from "@/lib/catalog/types";
 
 vi.mock("next/link", async () => {
@@ -43,7 +44,6 @@ function card(id: string, name: string): ProductCardView {
     id,
     name,
     href: `/products/${id}`,
-    categoryName: null,
     image: null,
     price: "10,000₮",
     priceFrom: false,
@@ -53,6 +53,7 @@ function card(id: string, name: string): ProductCardView {
 }
 
 const items = [card("p1", "Шарф"), card("p2", "Малгай")];
+const addAction = (async () => ({ status: "success" })) as unknown as AddToCartAction;
 
 afterEach(() => {
   cleanup();
@@ -66,6 +67,7 @@ describe("ProductSection", () => {
         heading="Өдөр тутмын хэрэгцээ"
         items={items}
         viewAllHref="/collections/featured-products"
+        addAction={addAction}
       />,
     );
 
@@ -81,6 +83,7 @@ describe("ProductSection", () => {
         heading="Өдөр тутмын хэрэгцээ"
         items={items}
         viewAllHref="/collections/featured-products"
+        addAction={addAction}
       />,
     );
 
@@ -97,6 +100,7 @@ describe("ProductSection", () => {
         heading="Шинэ бараа"
         items={items}
         viewAllHref="/products"
+        addAction={addAction}
       />,
     );
 
@@ -109,11 +113,11 @@ describe("ProductSection", () => {
 });
 
 describe("ProductSectionSkeleton", () => {
-  it("is hidden from assistive tech and reserves the eight card cells", () => {
+  it("is hidden from assistive tech and reserves the ten card cells", () => {
     render(<ProductSectionSkeleton />);
 
     expect(document.querySelector("section[aria-hidden='true']")).not.toBeNull();
     expect(document.querySelectorAll(".animate-pulse").length).toBeGreaterThan(0);
-    expect(screen.getByTestId("ProductListSkeleton").children).toHaveLength(8);
+    expect(screen.getByTestId("ProductListSkeleton").children).toHaveLength(10);
   });
 });

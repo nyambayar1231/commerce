@@ -30,7 +30,6 @@ export function toProductCard(node: ProductCardFragment): ProductCardView {
     id: node.id,
     name: node.name,
     href: `/products/${node.slug}`,
-    categoryName: node.category?.name ?? null,
     image:
       node.small === null
         ? null

@@ -75,7 +75,8 @@
     "childCategories": "Дэд ангилалууд",
     "quickAdd": "Сагсанд хийх",
     "quickAddLabel": "{name}-г сагсанд хийх",
-    "quickAdding": "Нэмж байна…"
+    "quickAdding": "Нэмж байна…",
+    "chooseVariant": "Хувилбар сонгох"
   },
   "pagination": {
     "label": "Хуудаслах",

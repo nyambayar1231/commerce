@@ -43,7 +43,6 @@ export type ProductCardView = {
   id: string;
   name: string;
   href: string;
-  categoryName: string | null;
   image: ProductCardImage | null;
   price: string | null;
   /** True when the variants' prices differ, so the price is a starting price. */

@@ -21,7 +21,7 @@ const { getFeaturedCollection, getNewestProducts, getHomeCategories, FEATURED_CO
   await import("./home");
 
 // The home islands' hiding rules: the featured section is null while the `featured-products`
-// collection is missing or empty; the newest section is the listing's first eight products,
+// collection is missing or empty; the newest section is the listing's first ten products,
 // newest first; the tiles are the top level of the published category tree.
 
 function cardNode(id: string, name: string) {
@@ -72,12 +72,12 @@ describe("getFeaturedCollection", () => {
 });
 
 describe("getNewestProducts", () => {
-  it("asks the listing for the first eight products, newest first, tagged as products", async () => {
+  it("asks the listing for the first ten products, newest first, tagged as products", async () => {
     cachedQuery.mockResolvedValue({ products: { edges: [] } });
 
     expect(await getNewestProducts()).toEqual([]);
     expect(cachedQuery).toHaveBeenCalledWith(ProductListingDocument, {
-      variables: { first: 8, sortBy: { field: "CREATED_AT", direction: "DESC" } },
+      variables: { first: 10, sortBy: { field: "CREATED_AT", direction: "DESC" } },
       tags: ["products"],
     });
   });

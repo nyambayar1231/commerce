@@ -16,7 +16,6 @@ function cardNode(overrides: Partial<ProductCardFragment> = {}): ProductCardFrag
     id: "UHJvZHVjdDox",
     name: "Ноолуур шарф",
     slug: "nooluur-sharf",
-    category: null,
     small: null,
     large: null,
     minimalVariantPrice: null,
@@ -26,10 +25,9 @@ function cardNode(overrides: Partial<ProductCardFragment> = {}): ProductCardFrag
 }
 
 describe("toProductCard", () => {
-  it("maps the names, link and category", () => {
+  it("maps the names and link", () => {
     const card = toProductCard(
       cardNode({
-        category: { name: "Гоо сайхан" },
         minimalVariantPrice: { amount: 25000, currency: "MNT" },
       }),
     );
@@ -37,7 +35,6 @@ describe("toProductCard", () => {
       id: "UHJvZHVjdDox",
       name: "Ноолуур шарф",
       href: "/products/nooluur-sharf",
-      categoryName: "Гоо сайхан",
       price: "25,000₮",
     });
   });

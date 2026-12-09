@@ -613,7 +613,7 @@ the owner has approved a complete set, so production never shows half a redesign
 | M17.4 | Home, from mockup A. Done 2026-12-09 on `redesign`: the API's public `Shop.availableShippingMethods` (M17.4a); the welcome hero deleted, the shop's name a visually hidden `h1`, product sections: the `featured-products` collection when it exists, then the 8 newest products (b); a delivery strip, "Улаанбаатар хотод хүргэлттэй" with the cheapest price from the API (owner, 2026-12-09), and chips for the 10 biggest leaf categories (c). Product cards are still Paper's until M17.5 | Done |
 | M17.5 | Product list and product card, with the no-photo and sold-out states. Owner, 2026-12-09: prices as in mockup A ("5,000₮"), starting prices "30,000₮-өөс", an outline "Хувилбар сонгох" button on cards of products with several variants | In progress |
 | M17.5a | Price format "5,000₮" (`formatMoney`) and the "-өөс" wording for starting prices and the price filter | Done |
-| M17.5b | Product card, price first (mockup A): square well with the no-photo state, the price as the largest text, a two-line name, its own button (Сагсанд хийх, Хувилбар сонгох or a disabled Дууссан), no uppercase category; denser grid | Draft |
+| M17.5b | Product card, price first (mockup A): square well with the no-photo state, the price as the largest text, a two-line name, its own button (Сагсанд хийх, Хувилбар сонгох or a disabled Дууссан), no uppercase category; denser grid | Done |
 | M17.5c | List pages: `/products`, collections and search lose the decorative band (anti-pattern #2); filter bar and sheet on the design system | Draft |
 | M17.6 | Product page | Draft |
 | M17.7 | Cart, checkout, account and sign-in: looks only, logic untouched | Draft |

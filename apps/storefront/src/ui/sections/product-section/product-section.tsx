@@ -23,7 +23,7 @@ interface ProductSectionProps {
   /** The "view all" link's target: the section's full listing page. */
   viewAllHref: string;
   /** The `addToCart` Server Action for the cards' quick-add buttons. */
-  addAction?: AddToCartAction;
+  addAction: AddToCartAction;
   className?: string;
 }
 
@@ -64,14 +64,14 @@ export function ProductSection({
 }
 
 /**
- * The section island's placeholder: the same box, a pulsing heading bar and eight card-shaped
- * cells, faded in after the skeleton delay (system.md §5). The heading row keeps the real row's
- * 44 px (the link's touch target). The heading keeps its own container and the grid skeleton
- * brings its own, so the side padding is applied once to each and the grid's own vertical padding
- * is removed.
+ * The section island's placeholder: the same box, a pulsing heading bar and ten card-shaped
+ * cells (the home sections' two rows of five), faded in after the skeleton delay (system.md §5).
+ * The heading row keeps the real row's 44 px (the link's touch target). The heading keeps its own
+ * container and the grid skeleton brings its own, so the side padding is applied once to each and
+ * the grid's own vertical padding is removed.
  */
 export function ProductSectionSkeleton({
-  itemCount = 8,
+  itemCount = 10,
   className,
 }: {
   itemCount?: number;

@@ -17,8 +17,8 @@ import type { CategoryTileView, FeaturedCollectionView } from "./types";
 /** The most top-level category tiles the home grid shows. */
 const HOME_CATEGORY_LIMIT = 12;
 
-/** How many products the home page's newest section shows. */
-const HOME_NEWEST_LIMIT = 8;
+/** How many products the home page's newest section shows (two rows of five at `xl`). */
+const HOME_NEWEST_LIMIT = 10;
 
 /** The featured collection's slug (M4.4); the section is hidden while it doesn't exist. */
 export const FEATURED_COLLECTION_SLUG = "featured-products";

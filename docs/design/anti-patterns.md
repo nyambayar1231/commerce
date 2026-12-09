@@ -47,8 +47,10 @@ so nobody brings it back.
   "Сагсанд хийх" button (`sm`), or a disabled "Дууссан". The category label, if kept, is in
   sentence case. "Эхлэх үнэ" appears only when variants really differ in price. The no-photo well
   follows system.md §6.
-- **Still in:** `src/ui/components/plp/product-card.tsx` (messages `plp.priceFrom`,
-  `plp.soldOut`). Rebuilt in M17.5.
+- **Fixed in:** M17.5 (`src/ui/components/plp/product-card.tsx`: a square well with "Зураг
+  байхгүй" when there is no photo, the price first in bold, a two-line name, and one full-width
+  button per card: "Сагсанд хийх", "Хувилбар сонгох" or a disabled "Дууссан"; prices "5,000₮",
+  starting prices "30,000₮-өөс").
 
 ### 4 A gradient standing in for a photo
 

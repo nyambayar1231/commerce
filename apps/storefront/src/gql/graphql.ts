@@ -723,7 +723,7 @@ export type CheckoutLinesDeleteMutationVariables = Exact<{
 
 export type CheckoutLinesDeleteMutation = { checkoutLinesDelete: { checkout: { id: string, token: string, quantity: number, isShippingRequired: boolean, lines: Array<{ id: string, quantity: number, variant: { id: string, name: string, quantityAvailable: number | null, product: { name: string, slug: string, thumbnail: { url: string, alt: string | null } | null } }, unitPrice: { gross: { amount: number, currency: string } }, totalPrice: { gross: { amount: number, currency: string } } }>, subtotalPrice: { gross: { amount: number, currency: string } } } | null, errors: Array<{ field: string | null, code: CheckoutErrorCode, message: string }> } | null };
 
-export type ProductCardFragment = { id: string, name: string, slug: string, category: { name: string } | null, small: { url: string, alt: string | null } | null, large: { url: string } | null, minimalVariantPrice: { amount: number, currency: string } | null, variants: Array<{ id: string, quantityAvailable: number | null, price: { amount: number } }> };
+export type ProductCardFragment = { id: string, name: string, slug: string, small: { url: string, alt: string | null } | null, large: { url: string } | null, minimalVariantPrice: { amount: number, currency: string } | null, variants: Array<{ id: string, quantityAvailable: number | null, price: { amount: number } }> };
 
 export type ProductListingQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -735,7 +735,7 @@ export type ProductListingQueryVariables = Exact<{
 }>;
 
 
-export type ProductListingQuery = { products: { totalCount: number | null, edges: Array<{ cursor: string, node: { id: string, name: string, slug: string, category: { name: string } | null, small: { url: string, alt: string | null } | null, large: { url: string } | null, minimalVariantPrice: { amount: number, currency: string } | null, variants: Array<{ id: string, quantityAvailable: number | null, price: { amount: number } }> } }>, pageInfo: { hasNextPage: boolean, hasPreviousPage: boolean, startCursor: string | null, endCursor: string | null } } | null };
+export type ProductListingQuery = { products: { totalCount: number | null, edges: Array<{ cursor: string, node: { id: string, name: string, slug: string, small: { url: string, alt: string | null } | null, large: { url: string } | null, minimalVariantPrice: { amount: number, currency: string } | null, variants: Array<{ id: string, quantityAvailable: number | null, price: { amount: number } }> } }>, pageInfo: { hasNextPage: boolean, hasPreviousPage: boolean, startCursor: string | null, endCursor: string | null } } | null };
 
 export type CategoryBySlugQueryVariables = Exact<{
   slug: string;
@@ -871,7 +871,7 @@ export type FeaturedCollectionQueryVariables = Exact<{
 }>;
 
 
-export type FeaturedCollectionQuery = { collection: { name: string, products: { edges: Array<{ node: { id: string, name: string, slug: string, category: { name: string } | null, small: { url: string, alt: string | null } | null, large: { url: string } | null, minimalVariantPrice: { amount: number, currency: string } | null, variants: Array<{ id: string, quantityAvailable: number | null, price: { amount: number } }> } }> } | null } | null };
+export type FeaturedCollectionQuery = { collection: { name: string, products: { edges: Array<{ node: { id: string, name: string, slug: string, small: { url: string, alt: string | null } | null, large: { url: string } | null, minimalVariantPrice: { amount: number, currency: string } | null, variants: Array<{ id: string, quantityAvailable: number | null, price: { amount: number } }> } }> } | null } | null };
 
 export type ProductSearchQueryVariables = Exact<{
   q: string;
@@ -882,7 +882,7 @@ export type ProductSearchQueryVariables = Exact<{
 }>;
 
 
-export type ProductSearchQuery = { products: { totalCount: number | null, edges: Array<{ cursor: string, node: { id: string, name: string, slug: string, category: { name: string } | null, small: { url: string, alt: string | null } | null, large: { url: string } | null, minimalVariantPrice: { amount: number, currency: string } | null, variants: Array<{ id: string, quantityAvailable: number | null, price: { amount: number } }> } }>, pageInfo: { hasNextPage: boolean, hasPreviousPage: boolean, startCursor: string | null, endCursor: string | null } } | null };
+export type ProductSearchQuery = { products: { totalCount: number | null, edges: Array<{ cursor: string, node: { id: string, name: string, slug: string, small: { url: string, alt: string | null } | null, large: { url: string } | null, minimalVariantPrice: { amount: number, currency: string } | null, variants: Array<{ id: string, quantityAvailable: number | null, price: { amount: number } }> } }>, pageInfo: { hasNextPage: boolean, hasPreviousPage: boolean, startCursor: string | null, endCursor: string | null } } | null };
 
 export type ProductDetailsQueryVariables = Exact<{
   slug: string;
@@ -1098,9 +1098,6 @@ export const ProductCardFragmentDoc = new TypedDocumentString(`
   id
   name
   slug
-  category {
-    name
-  }
   small: thumbnail(size: 256, format: WEBP) {
     url
     alt
@@ -1961,9 +1958,6 @@ export const ProductListingDocument = new TypedDocumentString(`
   id
   name
   slug
-  category {
-    name
-  }
   small: thumbnail(size: 256, format: WEBP) {
     url
     alt
@@ -2526,7 +2520,7 @@ export const FeaturedCollectionDocument = new TypedDocumentString(`
     query FeaturedCollection($slug: String!) {
   collection(slug: $slug) {
     name
-    products(first: 8) {
+    products(first: 10) {
       edges {
         node {
           ...ProductCard
@@ -2539,9 +2533,6 @@ export const FeaturedCollectionDocument = new TypedDocumentString(`
   id
   name
   slug
-  category {
-    name
-  }
   small: thumbnail(size: 256, format: WEBP) {
     url
     alt
@@ -2583,9 +2574,6 @@ export const ProductSearchDocument = new TypedDocumentString(`
   id
   name
   slug
-  category {
-    name
-  }
   small: thumbnail(size: 256, format: WEBP) {
     url
     alt
