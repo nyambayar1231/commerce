@@ -104,9 +104,14 @@ writes=1
 [[ "$role" == implementer ]] || writes=0
 config_content="$("$JQ" -cn --arg a "$role" --arg m "$model" '{default_agent: $a, model: $m}')"
 
+# agent-browser (owner, 2026-12-09): a headless browser per worker, named after it, so parallel
+# researchers never share pages; page output is capped (about 7,500 tokens a command) and wrapped
+# in boundary markers; the browser closes after 15 idle minutes (and in stop.sh).
 launch="$("$HC" run --bg --json --name "$name" --cwd "$cwd" \
   --label "commerce.ai=1" --label "commerce.ai.role=$role" --label "commerce.ai.writes=$writes" \
-  -- env "$(opencode_env)" "OPENCODE_CONFIG_CONTENT=$config_content" "$OC" --standalone)"
+  -- env "$(opencode_env)" "OPENCODE_CONFIG_CONTENT=$config_content" \
+  "AGENT_BROWSER_SESSION=$name" AGENT_BROWSER_MAX_OUTPUT=30000 AGENT_BROWSER_CONTENT_BOUNDARIES=1 \
+  AGENT_BROWSER_IDLE_TIMEOUT_MS=900000 "$OC" --standalone)"
 addr="$(echo "$launch" | "$JQ" -r '.address')"
 echo "started $role as $addr ($name) in $cwd with $model"
 

@@ -37,6 +37,16 @@ else
   warn "not inside a Herdr terminal: start the orchestrator with scripts/ai/start.sh so workers can report back"
 fi
 
+# --- agent-browser: the researchers' browser (owner, 2026-12-09; docs/ai-workflow/README.md)
+AB_VERSION=0.45.0
+if ab="$(command -v agent-browser 2>/dev/null)"; then
+  v="$("$ab" --version 2>/dev/null | awk '{print $2}')"
+  if [[ "$v" == "$AB_VERSION" ]]; then pass "agent-browser $v"; else warn "agent-browser $v (expected $AB_VERSION: npm install -g agent-browser@$AB_VERSION)"; fi
+  if ls "$HOME/.agent-browser/browsers" 2>/dev/null | grep -q '^chrome-'; then pass "agent-browser Chrome installed"; else fail "agent-browser has no Chrome: run agent-browser install"; fi
+else
+  warn "agent-browser missing (researchers fall back to browse): npm install -g agent-browser@$AB_VERSION and agent-browser install"
+fi
+
 # --- OpenCode authentication (prints provider names only, never keys)
 if "$OC" auth list 2>/dev/null | grep -q '^OpenCode Go'; then
   pass "OpenCode Go credentials stored"
