@@ -18,27 +18,37 @@ export const PLP_IMAGE_SIZES =
 const CARD_IMAGE_WIDTH = 256;
 const CARD_IMAGE_HEIGHT = 256;
 
-interface ProductCardProps {
+interface ProductCardBaseProps {
   product: ProductCardView;
   /** Eager, high-priority image: the first four cards of a page (the LCP rung). */
   priority?: boolean;
   imageSizes?: string;
-  /** The `addToCart` Server Action: the card's one button (quick add or variant choice). */
-  addAction: AddToCartAction;
 }
+
+/**
+ * The card's one action. Most grids have it — a quick-add button or a "choose a variant" link and
+ * therefore an `addToCart` action; the similar-products row has none (the page keeps one green
+ * button), and then the action prop is not accepted at all.
+ */
+export type ProductCardProps = ProductCardBaseProps &
+  (
+    | {
+        showAction?: true;
+        /** The `addToCart` Server Action: the card's one button (quick add or variant choice). */
+        addAction: AddToCartAction;
+      }
+    | { showAction: false; addAction?: never }
+  );
 
 /**
  * One grid cell, direction A "price first": a square grey well holding the image link (hidden from
  * assistive tech and the tab order), then one link whose accessible name is "price, name", then
  * one full-width button — quick add, "choose a variant", or a disabled "sold out". With no photo
  * (the normal case on production) the well says "Зураг байхгүй" instead of inventing an image.
+ * `showAction={false}` drops the button entirely and says "Дууссан" as text under the name.
  */
-export function ProductCard({
-  product,
-  priority = false,
-  imageSizes = PLP_IMAGE_SIZES,
-  addAction,
-}: ProductCardProps) {
+export function ProductCard(props: ProductCardProps) {
+  const { product, priority = false, imageSizes = PLP_IMAGE_SIZES } = props;
   const t = useTranslations("plp");
   const tPdp = useTranslations("pdp");
 
@@ -85,29 +95,35 @@ export function ProductCard({
         </h3>
       </ProductCardLink>
 
-      {product.soldOut ? (
-        // Full-strength grey text, not the disabled 50 % fade: sold out must be easy to read
-        // (anti-patterns.md #3), and the grey button without green still says it can't be used.
-        <Button
-          variant="secondary"
-          disabled
-          className="mt-3 w-full text-muted-foreground disabled:opacity-100"
-        >
-          {t("soldOut")}
-        </Button>
-      ) : product.quickAddVariantId !== null ? (
-        <QuickAddButton
-          variantId={product.quickAddVariantId}
-          productName={product.name}
-          addAction={addAction}
-        />
-      ) : (
-        <Button asChild variant="outline" className="mt-3 w-full">
-          <ProductCardLink href={product.href}>
-            <span className="sr-only">{product.name}:</span> {t("chooseVariant")}
-          </ProductCardLink>
-        </Button>
-      )}
+      {props.showAction !== false ? (
+        product.soldOut ? (
+          // Full-strength grey text, not the disabled 50 % fade: sold out must be easy to read
+          // (anti-patterns.md #3), and the grey button without green still says it can't be used.
+          <Button
+            variant="secondary"
+            disabled
+            className="mt-3 w-full text-muted-foreground disabled:opacity-100"
+          >
+            {t("soldOut")}
+          </Button>
+        ) : product.quickAddVariantId !== null ? (
+          <QuickAddButton
+            variantId={product.quickAddVariantId}
+            productName={product.name}
+            addAction={props.addAction}
+          />
+        ) : (
+          <Button asChild variant="outline" className="mt-3 w-full">
+            <ProductCardLink href={product.href}>
+              <span className="sr-only">{product.name}:</span> {t("chooseVariant")}
+            </ProductCardLink>
+          </Button>
+        )
+      ) : product.soldOut ? (
+        // No button here (the page keeps one green button, anti-patterns.md #9), but the sold-out
+        // state must still be said (anti-patterns.md #18).
+        <p className="mt-1 text-sm text-muted-foreground">{t("soldOut")}</p>
+      ) : null}
     </article>
   );
 }

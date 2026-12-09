@@ -135,6 +135,28 @@ describe("ProductCard", () => {
     expect(screen.queryByRole("link", { name: /Хувилбар сонгох/ })).toBeNull();
   });
 
+  it("renders no button and no choose link when showAction is false", () => {
+    render(<ProductCard product={product()} showAction={false} />);
+
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.queryByRole("link", { name: /Хувилбар сонгох/ })).toBeNull();
+    expect(screen.getByRole("link", { name: /5,000₮/ }).getAttribute("href")).toBe(
+      "/products/nooluur-sharf",
+    );
+  });
+
+  it("says 'Дууссан' as text under the name when sold out and showAction is false", () => {
+    render(
+      <ProductCard
+        product={product({ soldOut: true, quickAddVariantId: null })}
+        showAction={false}
+      />,
+    );
+
+    expect(screen.getByText("Дууссан")).toBeTruthy();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
   it("never uppercases a label (Cyrillic stays in sentence case)", () => {
     const { container } = render(
       <ProductCard

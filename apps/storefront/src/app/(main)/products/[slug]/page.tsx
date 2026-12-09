@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { addToCart } from "@/lib/cart/actions";
 import { buildBreadcrumbJsonLd, buildProductJsonLd, serializeJsonLd } from "@/lib/catalog/json-ld";
 import { getProduct } from "@/lib/catalog/product";
+import { getSimilarProducts } from "@/lib/catalog/similar";
 import type { ProductView, VariantView } from "@/lib/catalog/types";
 import { getDeliveryPrice } from "@/lib/content/delivery";
 import { getShop } from "@/lib/content/shop";
@@ -29,6 +30,10 @@ import { ProductGallery } from "@/ui/components/pdp/product-gallery";
 import { ProductGalleryFallback } from "@/ui/components/pdp/product-gallery-fallback";
 import { ProductRouteSkeleton } from "@/ui/components/pdp/product-route-skeleton";
 import { BuyBar } from "@/ui/components/pdp/sticky-bar";
+import {
+  SimilarProducts,
+  SimilarProductsSkeleton,
+} from "@/ui/sections/similar-products/similar-products";
 
 // The product page (M4.3, ARCHITECTURE §10.4): a synchronous shell with a `ProductDetails`
 // island (gallery, name, category, breadcrumbs, description) that holds three nested islands
@@ -97,6 +102,8 @@ async function ProductDetails({ params, searchParams }: PageProps) {
       : tPdp("priceFrom", { price: product.priceRange.min });
   // Direction A: a plain link to the product's category under the name (§2 of the brief).
   const category = product.breadcrumbs.at(-1);
+  // "Төстэй бараа": the category crumb's href is `/categories/<slug>`; no category, no row.
+  const similarCategorySlug = category?.href.split("/").filter(Boolean).at(-1);
 
   return (
     <>
@@ -168,8 +175,32 @@ async function ProductDetails({ params, searchParams }: PageProps) {
           className={PDP_LAYOUT.attributesGalleryBlock}
         />
       </div>
+
+      {similarCategorySlug !== undefined && (
+        <Suspense fallback={<SimilarProductsSkeleton />}>
+          <SimilarProductsIsland
+            categorySlug={similarCategorySlug}
+            productId={product.id}
+            heading={tPdp("similarTitle")}
+          />
+        </Suspense>
+      )}
     </>
   );
+}
+
+/** The similar-products island: the category's other products, at most ten, newest first. */
+async function SimilarProductsIsland({
+  categorySlug,
+  productId,
+  heading,
+}: {
+  categorySlug: string;
+  productId: string;
+  heading: string;
+}) {
+  const items = await getSimilarProducts(categorySlug, productId);
+  return <SimilarProducts heading={heading} items={items} />;
 }
 
 /** The gallery island: `?variant=` decides whether the selected variant's media comes first. */

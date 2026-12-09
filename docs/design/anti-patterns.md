@@ -71,8 +71,8 @@ so nobody brings it back.
   price and button only just fit above the bottom bar, and on a shorter phone they don't.
 - **Instead:** cap the empty well (system.md §6) so the name, price, stock and "Сагсанд хийх" sit
   comfortably on the first phone screen; use the space for facts once products have them (M21).
-- **Still in:** `src/ui/components/pdp/product-gallery.tsx` and `product-gallery-fallback.tsx`
-  (message `pdp.noImage`). Rebuilt in M17.6.
+- **Fixed in:** M17.6a (`src/ui/components/pdp/gallery-image-frame.tsx`: a 160 px band, 256 px
+  from `md`; the price, name, delivery, stock and button now fit on the first 390 px screen).
 
 ### 6 Heavy dark bands (before)
 

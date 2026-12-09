@@ -287,6 +287,7 @@
   "pdp": {
     "loading": "Бүтээгдэхүүн ачааллаж байна",
     "description": "Тайлбар",
+    "similarTitle": "Төстэй бараа",
     "variantsLabel": "Хувилбар",
     "selectVariant": "Хувилбар сонгоно уу",
     "priceFrom": "{price}-өөс",
