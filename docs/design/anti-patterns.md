@@ -17,8 +17,8 @@ so nobody brings it back.
   "Тавтай морил" headlines.
 - **Instead:** the first phone screen shows search, then categories or products with prices. If
   the home page has a headline, it states the offer in plain words.
-- **Still in:** the home hero (`src/ui/sections/hero-banner/`, message `home.title`). Rebuilt in
-  M17.4.
+- **Fixed in:** M17.4 (the hero and its messages are gone; the home opens with the delivery strip,
+  category chips and products, and the shop's name is a visually hidden `h1`).
 
 ### 2 A decorative band before the products
 

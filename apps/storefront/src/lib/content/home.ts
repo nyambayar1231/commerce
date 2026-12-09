@@ -1,19 +1,24 @@
 import "server-only";
 
 import { connection } from "next/server";
-import { FeaturedCollectionDocument } from "@/gql/graphql";
+import { FeaturedCollectionDocument, ProductListingDocument } from "@/gql/graphql";
 import { cachedQuery, tags } from "@/lib/api";
 import { getCategoryTree } from "@/lib/catalog/categories";
+import { sortInput } from "@/lib/catalog/listing";
 import { toProductCard } from "@/lib/catalog/mappers";
+import type { ProductCardView } from "@/lib/catalog/types";
 import type { CategoryTileView, FeaturedCollectionView } from "./types";
 
-// The home page's data islands (ARCHITECTURE §10.4, §10.7). The featured collection follows the
+// The home page's data islands (ARCHITECTURE §10.4, §10.7). The product sections follow the
 // `catalog/listing.ts` loader pattern: `connection()` first, then a `"use cache"` inner with
-// normalized arguments. The category tiles reuse the cached navigation tree. Both sections hide
-// themselves when there is nothing to show.
+// normalized arguments. The category tiles reuse the cached navigation tree. Every section hides
+// itself when there is nothing to show.
 
 /** The most top-level category tiles the home grid shows. */
 const HOME_CATEGORY_LIMIT = 12;
+
+/** How many products the home page's newest section shows. */
+const HOME_NEWEST_LIMIT = 8;
 
 /** The featured collection's slug (M4.4); the section is hidden while it doesn't exist. */
 export const FEATURED_COLLECTION_SLUG = "featured-products";
@@ -44,4 +49,20 @@ export async function getHomeCategories(): Promise<CategoryTileView[]> {
     href: node.href,
     productCount: node.productCount,
   }));
+}
+
+/** The newest products shown on the home page; empty when the shop has none. */
+export async function getNewestProducts(): Promise<ProductCardView[]> {
+  await connection();
+  return getNewestProductsCached();
+}
+
+async function getNewestProductsCached(): Promise<ProductCardView[]> {
+  "use cache";
+  const data = await cachedQuery(ProductListingDocument, {
+    variables: { first: HOME_NEWEST_LIMIT, sortBy: sortInput("newest") },
+    tags: [tags.products],
+  });
+  if (data.products === null) throw new Error("ProductListing returned no connection");
+  return data.products.edges.map((edge) => toProductCard(edge.node));
 }

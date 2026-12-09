@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ProductListingDocument } from "@/gql/graphql";
 import type { CategoryNavNode } from "@/lib/catalog/types";
 
 vi.mock("next/server", () => ({ connection: async () => undefined }));
@@ -13,14 +14,15 @@ vi.mock("@/lib/api", () => ({
 const getCategoryTree = vi.fn();
 vi.mock("@/lib/catalog/categories", () => ({
   getCategoryTree: () => getCategoryTree(),
+  getCategoryCached: vi.fn(),
 }));
 
-const { getFeaturedCollection, getHomeCategories, FEATURED_COLLECTION_SLUG } = await import(
-  "./home"
-);
+const { getFeaturedCollection, getNewestProducts, getHomeCategories, FEATURED_COLLECTION_SLUG } =
+  await import("./home");
 
 // The home islands' hiding rules: the featured section is null while the `featured-products`
-// collection is missing or empty; the tiles are the top level of the published category tree.
+// collection is missing or empty; the newest section is the listing's first eight products,
+// newest first; the tiles are the top level of the published category tree.
 
 function cardNode(id: string, name: string) {
   return {
@@ -66,6 +68,28 @@ describe("getFeaturedCollection", () => {
       name: "Онцлох",
       items: [expect.objectContaining({ id: "p1", name: "Шарф", href: "/products/slug-p1" })],
     });
+  });
+});
+
+describe("getNewestProducts", () => {
+  it("asks the listing for the first eight products, newest first, tagged as products", async () => {
+    cachedQuery.mockResolvedValue({ products: { edges: [] } });
+
+    expect(await getNewestProducts()).toEqual([]);
+    expect(cachedQuery).toHaveBeenCalledWith(ProductListingDocument, {
+      variables: { first: 8, sortBy: { field: "CREATED_AT", direction: "DESC" } },
+      tags: ["products"],
+    });
+  });
+
+  it("maps the listing's edges to cards", async () => {
+    cachedQuery.mockResolvedValue({
+      products: { edges: [{ node: cardNode("p2", "Шарф") }, { node: cardNode("p3", "Малгай") }] },
+    });
+    expect(await getNewestProducts()).toEqual([
+      expect.objectContaining({ id: "p2", name: "Шарф", href: "/products/slug-p2" }),
+      expect.objectContaining({ id: "p3", name: "Малгай", href: "/products/slug-p3" }),
+    ]);
   });
 });
 

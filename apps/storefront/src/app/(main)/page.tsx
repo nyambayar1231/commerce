@@ -7,6 +7,7 @@ import {
   FEATURED_COLLECTION_SLUG,
   getFeaturedCollection,
   getHomeCategories,
+  getNewestProducts,
 } from "@/lib/content/home";
 import { getShop } from "@/lib/content/shop";
 import { getEnv } from "@/lib/env";
@@ -15,14 +16,14 @@ import {
   CategoryTileGrid,
   CategoryTileGridSkeleton,
 } from "@/ui/sections/category-tile-grid/category-tile-grid";
-import { FeaturedCollectionSection } from "@/ui/sections/featured-collection-section/featured-collection-section";
-import { FeaturedCollectionSkeleton } from "@/ui/sections/featured-collection-section/featured-collection-skeleton";
-import { HeroBanner, HeroBannerSkeleton } from "@/ui/sections/hero-banner/hero-banner";
+import {
+  ProductSection,
+  ProductSectionSkeleton,
+} from "@/ui/sections/product-section/product-section";
 
 // The home page (ARCHITECTURE §10.4): a synchronous shell, each section its own island in
-// `<Suspense>` with a sized skeleton. The hero's copy and the metadata come from `messages`
-// (only the shop's name is data); the featured section and the tiles hide themselves when
-// there is nothing to show.
+// `<Suspense>` with a sized skeleton. There is no hero (M17.4b): the shop's name is the page's
+// only `h1`, visually hidden. Then come the product sections and the category tiles.
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("home");
@@ -38,11 +39,11 @@ export default function HomePage() {
       <Suspense fallback={null}>
         <OrganizationJsonLd />
       </Suspense>
-      <Suspense fallback={<HeroBannerSkeleton />}>
-        <HomeHero />
+      <Suspense fallback={null}>
+        <HomeHeading />
       </Suspense>
-      <Suspense fallback={<FeaturedCollectionSkeleton />}>
-        <HomeFeatured />
+      <Suspense fallback={<ProductSectionSkeleton />}>
+        <HomeProducts />
       </Suspense>
       <Suspense fallback={<CategoryTileGridSkeleton />}>
         <HomeCategories />
@@ -65,29 +66,44 @@ async function OrganizationJsonLd() {
   );
 }
 
-/** The hero: copy from `messages`, with the shop's name in the heading. */
-async function HomeHero() {
-  const [t, shop] = await Promise.all([getTranslations("home"), getShop()]);
-  return (
-    <HeroBanner
-      heading={t("title", { shopName: shop.name })}
-      subheading={t("subtitle")}
-      primaryCta={{ label: t("browse"), href: "/products" }}
-    />
-  );
+/** The page's only `h1`, visually hidden: the shop's name. */
+async function HomeHeading() {
+  const shop = await getShop();
+  return <h1 className="sr-only">{shop.name}</h1>;
 }
 
-/** The featured collection; hidden while the `featured-products` collection is missing or empty. */
-async function HomeFeatured() {
-  const featured = await getFeaturedCollection();
-  if (featured === null) return null;
+/**
+ * The product sections, one island with one skeleton: the featured collection (hidden while it is
+ * missing or empty, as on production today, so it never flashes a placeholder that then
+ * vanishes), then the newest products (hidden when the shop has none).
+ */
+async function HomeProducts() {
+  const [t, featured, newest] = await Promise.all([
+    getTranslations("home"),
+    getFeaturedCollection(),
+    getNewestProducts(),
+  ]);
   return (
-    <FeaturedCollectionSection
-      name={featured.name}
-      items={featured.items}
-      viewAllHref={`/collections/${FEATURED_COLLECTION_SLUG}`}
-      addAction={addToCart}
-    />
+    <>
+      {featured !== null ? (
+        <ProductSection
+          headingId="home-featured-heading"
+          heading={featured.name}
+          items={featured.items}
+          viewAllHref={`/collections/${FEATURED_COLLECTION_SLUG}`}
+          addAction={addToCart}
+        />
+      ) : null}
+      {newest.length > 0 ? (
+        <ProductSection
+          headingId="home-newest-heading"
+          heading={t("newestTitle")}
+          items={newest}
+          viewAllHref="/products"
+          addAction={addToCart}
+        />
+      ) : null}
+    </>
   );
 }
 
