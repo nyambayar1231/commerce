@@ -30,7 +30,7 @@ export function SetDefaultButton({
       <button
         type="submit"
         disabled={pending}
-        className="text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 transition-colors hover:underline disabled:cursor-not-allowed disabled:opacity-50"
       >
         {pending
           ? t("settingDefault")
@@ -38,7 +38,7 @@ export function SetDefaultButton({
             ? t("makeDefaultShipping")
             : t("makeDefaultBilling")}
       </button>
-      <span aria-live="polite" className="ml-2 text-xs text-destructive">
+      <span aria-live="polite" className="ml-2 text-sm text-destructive">
         {state.status === "error" && state.message ? te(state.message) : null}
       </span>
     </form>

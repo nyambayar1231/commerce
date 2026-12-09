@@ -9,7 +9,7 @@ import type { AccountErrorKey } from "@/lib/account/types";
 import { cn } from "@/lib/utils";
 
 export const inputClassName = cn(
-  "flex h-12 w-full rounded-md border border-input bg-background px-3 py-2 text-base",
+  "flex h-12 w-full rounded-card border border-input bg-background px-3 py-2 text-base",
   "ring-offset-background placeholder:text-muted-foreground md:text-sm",
   "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
   "disabled:cursor-not-allowed disabled:opacity-50",
@@ -21,7 +21,7 @@ export function FormMessage({ message }: { message?: AccountErrorKey }) {
   return (
     <div aria-live="polite">
       {message ? (
-        <div role="alert" className="bg-destructive/10 rounded-md p-3 text-sm text-destructive">
+        <div role="alert" className="bg-destructive/10 rounded-card p-3 text-sm text-destructive">
           {t(message)}
         </div>
       ) : null}
@@ -34,7 +34,7 @@ export function FormNotice({ children }: { children?: ReactNode }) {
   return (
     <div aria-live="polite">
       {children ? (
-        <p role="status" className="rounded-md bg-secondary p-3 text-sm text-success">
+        <p role="status" className="rounded-card border border-border p-3 text-sm text-success">
           {children}
         </p>
       ) : null}
@@ -82,7 +82,7 @@ export function FormField({
           {t(error)}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+        <p id={`${id}-hint`} className="text-sm text-muted-foreground">
           {hint}
         </p>
       ) : null}

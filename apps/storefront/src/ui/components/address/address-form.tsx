@@ -33,6 +33,7 @@ export function AddressForm({
   onCancel,
   submitLabel,
   pendingLabel,
+  submitVariant,
 }: {
   action: AddressAction;
   countries: CountryOption[];
@@ -42,6 +43,7 @@ export function AddressForm({
   onCancel?: () => void;
   submitLabel?: string;
   pendingLabel?: string;
+  submitVariant?: "default" | "outline";
 }) {
   const t = useTranslations("address");
   const [state, formAction] = useActionState(action, idle);
@@ -76,6 +78,7 @@ export function AddressForm({
         <SubmitButton
           label={submitLabel ?? t("book.save")}
           pendingLabel={pendingLabel ?? t("book.saving")}
+          variant={submitVariant}
         />
         {onCancel ? (
           <button

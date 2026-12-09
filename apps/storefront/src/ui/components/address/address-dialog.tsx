@@ -131,7 +131,7 @@ export function AddressDialog({
                 type="button"
                 onClick={close}
                 aria-label={t("close")}
-                className="flex h-10 w-10 items-center justify-center rounded-md transition-colors hover:bg-accent"
+                className="flex size-11 items-center justify-center rounded-button transition-colors hover:bg-accent"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>

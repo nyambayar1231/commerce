@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { AuthCard, linkClassName } from "./auth-form-parts";
+import { AuthCard, standaloneLinkClassName } from "./auth-form-parts";
 
 /** Shown by /set-password and /confirm-account when the link has no email or token. */
 export function LinkInvalid({
@@ -19,7 +19,7 @@ export function LinkInvalid({
         {t("linkInvalid")}
       </p>
       <p className="mt-6 text-center text-sm">
-        <Link href={href} className={linkClassName}>
+        <Link href={href} className={standaloneLinkClassName}>
           {linkLabel}
         </Link>
       </p>

@@ -11,7 +11,7 @@ export function OrderTimeline({ entries }: { entries: TimelineEntryView[] }) {
   if (entries.length === 0) return null;
 
   return (
-    <div className="rounded-xl border">
+    <div className="rounded-card border">
       <div className="border-b px-5 py-4">
         <h2 className="text-sm font-semibold">{t("timeline")}</h2>
       </div>
@@ -23,7 +23,7 @@ export function OrderTimeline({ entries }: { entries: TimelineEntryView[] }) {
                 aria-hidden="true"
                 className={cn(
                   "absolute -left-[calc(1.5rem+5px)] top-1 h-2.5 w-2.5 rounded-full border-2 border-background",
-                  index === 0 ? "bg-foreground" : "bg-muted-foreground/40",
+                  index === 0 ? "bg-primary" : "bg-muted-foreground/40",
                 )}
               />
               <p
@@ -34,17 +34,17 @@ export function OrderTimeline({ entries }: { entries: TimelineEntryView[] }) {
               >
                 {t(`timelineEntry.${entry.kind}`)}
               </p>
-              <p className="mt-0.5 text-[13px] text-muted-foreground">
+              <p className="mt-0.5 text-sm text-muted-foreground">
                 {entry.kind === "fulfilled"
                   ? t("timelineEntry.fulfilledDescription", { count: entry.itemCount })
                   : t(`timelineEntry.${entry.kind}Description`)}
               </p>
               {entry.kind === "fulfilled" && entry.trackingNumber ? (
-                <p className="mt-0.5 text-[13px] text-muted-foreground">
+                <p className="mt-0.5 text-sm text-muted-foreground">
                   {t("timelineEntry.tracking", { number: entry.trackingNumber })}
                 </p>
               ) : null}
-              <p className="mt-0.5 text-[13px] text-muted-foreground">
+              <p className="mt-0.5 text-sm text-muted-foreground">
                 <time dateTime={entry.iso}>{entry.label}</time>
               </p>
             </li>

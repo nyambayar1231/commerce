@@ -616,7 +616,7 @@ the owner has approved a complete set, so production never shows half a redesign
 | M17.7 | Cart, checkout, account and sign-in: looks only, logic untouched. No mockups: the design system applied with one checklist (`.ai/briefs/m17-7-checklist.md`): green links, no 12-13 px text outside badges, the corner lock, 44 px targets, green selection, bold amounts, icon thumbnails without a photo | In progress |
 | M17.7a | Cart page, drawer and the header cart button | Done |
 | M17.7b | Checkout steps, summary, confirmation and pending pages | Done |
-| M17.7c | Sign-in pages and the account area (orders, addresses, settings) | Draft |
+| M17.7c | Sign-in pages and the account area (orders, addresses, settings) | Done |
 | M17.8 | Design QA and merge: tester journeys with the design checklist, axe, Lighthouse, the M4.10 follow-ups (footer contrast, card heading order and link labels, PDP mobile LCP), the owner's review, merge to `main` | Draft |
 
 Each step from M17.2 on needs the owner's approval, given once the direction is chosen.

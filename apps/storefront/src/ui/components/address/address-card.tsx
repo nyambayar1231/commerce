@@ -42,12 +42,12 @@ export function AddressCard({
               {address.firstName} {address.lastName}
             </span>
             {address.isDefaultShipping ? (
-              <span className="rounded bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
+              <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-muted-foreground">
                 {t("defaultShipping")}
               </span>
             ) : null}
             {address.isDefaultBilling ? (
-              <span className="rounded bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
+              <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-muted-foreground">
                 {t("defaultBilling")}
               </span>
             ) : null}

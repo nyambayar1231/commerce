@@ -148,6 +148,7 @@ export function ShippingStep({
           onDone={noop}
           submitLabel={t("save")}
           pendingLabel={t("saving")}
+          submitVariant={address !== null ? "outline" : "default"}
         />
       </div>
 

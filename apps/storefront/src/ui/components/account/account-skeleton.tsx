@@ -15,25 +15,25 @@ export function AccountSkeleton() {
           <div className="mb-1 h-5 w-28 animate-pulse rounded bg-muted" />
           <div className="mb-8 h-4 w-36 animate-pulse rounded bg-muted" />
           <div className="space-y-1">
-            <div className="h-10 w-full animate-pulse rounded-lg bg-muted" />
-            <div className="h-10 w-full animate-pulse rounded-lg bg-muted/50" />
-            <div className="h-10 w-full animate-pulse rounded-lg bg-muted/50" />
-            <div className="h-10 w-full animate-pulse rounded-lg bg-muted/50" />
+            <div className="h-11 w-full animate-pulse rounded-button bg-muted" />
+            <div className="h-11 w-full animate-pulse rounded-button bg-muted/50" />
+            <div className="h-11 w-full animate-pulse rounded-button bg-muted/50" />
+            <div className="h-11 w-full animate-pulse rounded-button bg-muted/50" />
           </div>
         </aside>
         <div className="flex gap-2 overflow-hidden md:hidden">
           {[1, 2, 3, 4].map((item) => (
-            <div key={item} className="h-10 w-24 shrink-0 animate-pulse rounded-lg bg-muted" />
+            <div key={item} className="h-11 w-24 shrink-0 animate-pulse rounded-button bg-muted" />
           ))}
         </div>
         <div className="min-w-0 flex-1 space-y-8">
           <div>
-            <div className="h-8 w-56 animate-pulse rounded bg-muted" />
+            <div className="h-6 w-56 animate-pulse rounded bg-muted md:h-8" />
             <div className="mt-2 h-4 w-72 animate-pulse rounded bg-muted" />
           </div>
           <div className="space-y-2">
             {[1, 2, 3].map((item) => (
-              <div key={item} className="h-[74px] animate-pulse rounded-lg border bg-muted/30" />
+              <div key={item} className="h-[74px] animate-pulse rounded-card border bg-muted/30" />
             ))}
           </div>
         </div>
@@ -47,12 +47,12 @@ export function AccountSectionSkeleton() {
   return (
     <div className="animate-skeleton-delayed space-y-6 opacity-0" aria-hidden="true">
       <div>
-        <div className="h-8 w-56 animate-pulse rounded bg-muted" />
+        <div className="h-6 w-56 animate-pulse rounded bg-muted md:h-8" />
         <div className="mt-2 h-4 w-72 animate-pulse rounded bg-muted" />
       </div>
       <div className="space-y-2">
         {[1, 2, 3].map((item) => (
-          <div key={item} className="h-[74px] animate-pulse rounded-lg border bg-muted/30" />
+          <div key={item} className="h-[74px] animate-pulse rounded-card border bg-muted/30" />
         ))}
       </div>
     </div>

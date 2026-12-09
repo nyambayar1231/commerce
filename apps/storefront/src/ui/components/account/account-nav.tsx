@@ -37,7 +37,7 @@ export function AccountNav({
     <div className="flex flex-col">
       <Link
         href="/"
-        className="mb-8 inline-flex items-center gap-1.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
+        className="mb-8 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
       >
         <span className="text-base leading-none" aria-hidden="true">
           &lsaquo;
@@ -47,7 +47,7 @@ export function AccountNav({
 
       <div className="mb-8 hidden md:block">
         <div
-          className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-foreground text-sm font-bold uppercase text-background"
+          className="mb-3 flex size-11 items-center justify-center rounded-full bg-secondary text-sm font-bold uppercase text-foreground"
           aria-hidden="true"
         >
           {initials}
@@ -59,7 +59,7 @@ export function AccountNav({
       <nav
         aria-label={t("ariaLabel")}
         className={cn(
-          "grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-secondary/60 p-1",
+          "grid auto-cols-fr grid-flow-col gap-1 rounded-card bg-secondary p-1",
           "md:flex md:flex-col md:gap-0.5 md:rounded-none md:bg-transparent md:p-0",
         )}
       >
@@ -73,11 +73,12 @@ export function AccountNav({
               prefetch={false}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-center text-xs font-medium transition-colors",
+                "flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-button px-1 py-2 text-center text-xs font-medium transition-colors",
+                // Phone tab labels sit under their icons like the bottom bar's (text-xs, system.md §2).
                 "md:flex-row md:justify-start md:gap-3 md:px-3.5 md:py-2.5 md:text-sm",
                 active
-                  ? "bg-foreground text-background shadow-xs md:shadow-none"
-                  : "text-muted-foreground md:hover:bg-secondary md:hover:text-foreground",
+                  ? "bg-primary/8 text-primary ring-1 ring-primary"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               <Icon
@@ -94,7 +95,7 @@ export function AccountNav({
       <form action={logoutAction} className="mt-4 md:mt-auto md:pt-10">
         <button
           type="submit"
-          className="flex items-center gap-3 px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+          className="flex min-h-11 items-center gap-3 px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
           {t("signOut")}

@@ -14,11 +14,11 @@ export function OrderRow({ order }: { order: OrderSummaryView }) {
     <Link
       href={`/account/orders/${encodeURIComponent(order.id)}`}
       prefetch={false}
-      className="flex items-center gap-4 rounded-lg border px-5 py-4 transition-colors hover:bg-secondary/30"
+      className="flex items-center gap-4 rounded-card border px-5 py-4 transition-colors hover:bg-secondary/30"
     >
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold">{t("number", { number: order.number })}</p>
-        <p className="text-[13px] text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           <time dateTime={order.createdIso}>{order.createdLabel}</time>
           {" · "}
           {t("items", { count: order.itemCount })}
@@ -26,7 +26,7 @@ export function OrderRow({ order }: { order: OrderSummaryView }) {
       </div>
       <div className="flex items-center gap-4">
         <OrderStatusBadge status={order.status} />
-        <span className="text-sm font-semibold tabular-nums">{order.total}</span>
+        <span className="text-sm font-bold tabular-nums text-foreground">{order.total}</span>
         <ArrowRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
       </div>
     </Link>

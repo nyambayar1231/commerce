@@ -24,7 +24,7 @@ export function OrderDetail({ order }: { order: OrderDetailView }) {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-6">
-          <div className="rounded-xl border">
+          <div className="rounded-card border">
             <div className="border-b px-5 py-4">
               <h2 className="text-sm font-semibold">
                 {t("itemsHeading", { count: order.itemCount })}
@@ -36,14 +36,16 @@ export function OrderDetail({ order }: { order: OrderDetailView }) {
                   <div className="min-w-0">
                     <p className="text-sm font-medium">{line.productName}</p>
                     {line.variantName ? (
-                      <p className="text-[13px] text-muted-foreground">{line.variantName}</p>
+                      <p className="text-sm text-muted-foreground">{line.variantName}</p>
                     ) : null}
-                    <p className="text-[13px] text-muted-foreground">
+                    <p className="text-sm text-muted-foreground">
                       {t("quantity", { count: line.quantity })} ·{" "}
-                      {t("unitPrice", { price: line.unitPrice })}
+                      <span className="tabular-nums text-foreground">
+                        {t("unitPrice", { price: line.unitPrice })}
+                      </span>
                     </p>
                   </div>
-                  <span className="shrink-0 text-sm font-medium tabular-nums">
+                  <span className="shrink-0 text-sm font-bold tabular-nums text-foreground">
                     {line.totalPrice}
                   </span>
                 </li>
@@ -52,15 +54,15 @@ export function OrderDetail({ order }: { order: OrderDetailView }) {
             <dl className="space-y-2 border-t px-5 py-4 text-sm">
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">{t("subtotal")}</dt>
-                <dd className="tabular-nums">{order.subtotal}</dd>
+                <dd className="tabular-nums text-foreground">{order.subtotal}</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">{t("shipping")}</dt>
-                <dd className="tabular-nums">{order.shipping}</dd>
+                <dd className="tabular-nums text-foreground">{order.shipping}</dd>
               </div>
-              <div className="flex justify-between border-t pt-2 font-semibold">
+              <div className="flex justify-between border-t pt-2 text-base font-bold">
                 <dt>{t("total")}</dt>
-                <dd className="tabular-nums">{order.total}</dd>
+                <dd className="tabular-nums text-foreground">{order.total}</dd>
               </div>
             </dl>
           </div>
@@ -68,12 +70,12 @@ export function OrderDetail({ order }: { order: OrderDetailView }) {
         </div>
 
         <div className="space-y-4">
-          <div className="rounded-xl border px-5 py-4">
+          <div className="rounded-card border px-5 py-4">
             <h3 className="mb-2 text-sm font-semibold">{t("payment")}</h3>
             <p className="text-sm">{t(`paymentState.${order.paymentState}`)}</p>
           </div>
           {order.shippingMethod ? (
-            <div className="rounded-xl border px-5 py-4">
+            <div className="rounded-card border px-5 py-4">
               <h3 className="mb-2 text-sm font-semibold">{t("shippingMethod")}</h3>
               <p className="text-sm">{order.shippingMethod}</p>
             </div>

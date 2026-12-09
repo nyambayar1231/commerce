@@ -94,7 +94,11 @@ export function ChangePasswordForm({ action }: { action: PasswordAction }) {
         error={errors?.confirm}
       />
       <div className="max-w-xs">
-        <SubmitButton label={t("passwordSubmit")} pendingLabel={t("passwordSaving")} />
+        <SubmitButton
+          label={t("passwordSubmit")}
+          pendingLabel={t("passwordSaving")}
+          variant="outline"
+        />
       </div>
     </form>
   );
