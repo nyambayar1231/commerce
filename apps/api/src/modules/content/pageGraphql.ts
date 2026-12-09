@@ -3,7 +3,7 @@ import { builder } from "../../graphql/builder.ts";
 import type { Context } from "../../graphql/context.ts";
 import { fromGlobalId, nodesNotFound, toGlobalId } from "../../graphql/globalId.ts";
 import { isEdgesRequested, validatePagination } from "../../graphql/pagination.ts";
-import { requirePermission } from "../../graphql/permissions.ts";
+import { hasPermission, requirePermission } from "../../graphql/permissions.ts";
 import { DateTime, JSONString } from "../../graphql/scalars.ts";
 import { OrderDirection } from "../catalog/graphql.ts";
 import { InvalidCursorError } from "../catalog/index.ts";
@@ -35,7 +35,7 @@ const UNPUBLISHED_NOTE =
 
 /** Staff with MANAGE_PAGES see unpublished and future-dated pages too. */
 async function seesUnpublished(ctx: Context): Promise<boolean> {
-  return Boolean(ctx.user?.isStaff) && (await ctx.permissions()).includes("MANAGE_PAGES");
+  return hasPermission(ctx, "MANAGE_PAGES");
 }
 
 export const PageType = builder.objectRef<PageRow>("Page");

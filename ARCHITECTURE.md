@@ -285,6 +285,7 @@ Saleor stays obvious:
 | `tokenCreate` throttling takes the client IP from the socket, or (with `TRUST_PROXY=true`) the last `X-Forwarded-For` entry; `LOGIN_ATTEMPT_DELAYED`'s time is ISO 8601 | the first valid `X-Forwarded-For` entry, always; Python's datetime text | A client sets the first entry, so trusting it lets anyone pick a fresh IP per guess (PLAN M9.3). |
 | `ProductCreateInput.price` creates the default variant and publishes the product when it has a category | variants are created separately | The owner's simpler product creation (PLAN M14). |
 | `requestPasswordReset(email, redirectUrl)` without `channel`; `setPassword` returns `user` and `errors` (session cookie, no `token`/`refreshToken`/`csrfToken`), ends **all** the user's sessions, and refuses an inactive user with the same `INVALID` token error | `channel` argument; `SetPassword` extends `CreateToken`; existing JWTs stay valid; an inactive user's password is set, then the login fails `INACTIVE` | One channel (ADR-0005), cookie sessions (ADR-0006). A reset usually means someone else may know the password, so every old session ends (PLAN M15.1). |
+| App tokens (`Authorization: Bearer`) may run only queries; a mutation is refused with `PermissionDenied` | apps may run mutations their permissions allow | A leaked read token can't change data; no app needs to write yet (ADR-0017, PLAN M20). |
 
 **The database** handles:
 - Invariants that must hold under concurrency: unique, foreign-key and `CHECK` constraints.
@@ -446,6 +447,11 @@ PostgreSQL (M5.4).
   (per IP every 10 failures, per IP + account every failure, at most 1 h), a correct password clears
   it; counters live in the `rate_limit` table (`rateLimit` module).
 - Password reset and the set-password invite are not built yet (PLAN M8 decision 1).
+- **Apps** (ADR-0017, PLAN M20): Saleor's local apps for programs such as the owner assistant. An
+  `app` holds permissions; its `app_token`s are stored as SHA-256 hashes with `token_last_4`, sent
+  as `Authorization: Bearer`, and shown once at creation. A Bearer token is looked up as a session
+  first, then as an app token; an active app becomes `ctx.app` (`ctx.user` stays `null`) and
+  `permissions()` returns the app's permissions. App requests may run only queries.
 
 ## 8. Staff permissions
 
@@ -453,12 +459,15 @@ A closed enum adapted from Saleor's `saleor/permission/enums.py`, limited to wha
 
 `MANAGE_PRODUCTS`, `MANAGE_ORDERS`, `MANAGE_CHECKOUTS`, `MANAGE_USERS` (customers),
 `MANAGE_STAFF`, `MANAGE_SETTINGS`, `MANAGE_SHIPPING`, `HANDLE_PAYMENTS` (transaction actions such
-as refunds, added in M6.4).
+as refunds, added in M6.4), `MANAGE_APPS` (apps and app tokens, M20; staff only, never granted to an app).
 
 (Saleor also has `MANAGE_PRODUCT_TYPES_AND_ATTRIBUTES`, `MANAGE_CHANNELS`, `MANAGE_DISCOUNTS`,
 `MANAGE_GIFT_CARD`, `MANAGE_APPS`, and others. Each one is added together with its feature.)
 
 - Effective permissions = the union over the user's groups. Superusers have all of them.
+- An app's permissions are its own list (ADR-0017). `requirePermission` and `hasPermission(ctx,
+  code)` accept a staff user or an app; nothing else reads `ctx.user?.isStaff` to decide access.
+  Creating an app or a token needs `MANAGE_APPS` and only grants permissions the staff user holds.
 - Every mutation and staff-only field declares its required permission next to its resolver, using
   a plain `requirePermission(ctx, 'MANAGE_PRODUCTS')` call. This is deliberately not a Pothos auth
   plugin, so the check stays visible in each resolver.
@@ -635,7 +644,7 @@ apps/storefront/
 Rules (Biome `noRestrictedImports` where it can express them, review otherwise):
 
 - `src/lib/api/**` starts with `import "server-only"`; only `src/lib/**` and `src/checkout/**`
-  server modules import it. `src/ui/**` never imports `@/lib/api`, `@/gql` or a Server Action
+  server modules import it. `src/ui/**` and `src/components/**` never import `@/lib/api`, `@/gql` or a Server Action
   module directly; pages pass view data and actions in as props.
 - UI components receive **view models** (`ProductCardView`, `ProductView`, `CartView`,
   `OrderView`…) defined in `src/lib/*/types.ts`, never generated GraphQL types. Mappers in
@@ -844,8 +853,10 @@ Mutations end with `refresh()`.
 ### 10.12 UI system
 
 - Paper's tokens (`src/styles/brand.css`, Tailwind config, `globals.css`) and primitives
-  (`src/ui/components/ui/*` on Radix), adapted file by file with the FSL header. Components use
-  tokens (`bg-background`, `text-foreground`), never hard-coded colors (Paper's rule).
+  (`src/ui/components/ui/*`), adapted file by file with the FSL header. Since M17.2 (2026-12-09)
+  new primitives are shadcn/ui on Radix in shadcn's standard `src/components/ui/`, and they
+  replace Paper's one by one (ADR-0008). Components use tokens (`bg-background`,
+  `text-foreground`), never hard-coded colors (Paper's rule).
 - **Fonts**: Paper's Geist Sans (`geist` package, self-hosted through `next/font`, no runtime
   Google requests). Checked 2026-11-24: Geist 1.7.2 has the Mongolian Cyrillic letters Ө ө Ү ү
   (U+04E8, U+04E9, U+04AE, U+04AF) but not ₮ (U+20AE), which the fallback stack draws.
@@ -998,3 +1009,26 @@ Each one is designed so it can be added without rewriting what exists:
   catch cases where the price changed upward.
 - A single GraphQL endpoint for staff and customers means every staff-only field needs an explicit
   permission check. The trade-off is fewer endpoints, and it matches Saleor.
+
+---
+
+## 14. Owner assistant (M20, ADR-0017)
+
+A private assistant for the owner in Telegram. It is not part of the shop's request path: it is a
+client of the public GraphQL API like the dashboard, with its own query-only app token.
+
+```
+owner (Telegram) ⇄ OpenClaw gateway (owner's Mac; later the EC2 instance, M20.7)
+                        │ model calls: OpenCode Go, deepseek-v4.1-flash, only when the owner writes
+                        └─ stdio ─ apps/assistant-mcp ─ HTTPS GraphQL, app token ─ API
+```
+
+- **apps/assistant-mcp:** six read-only tools (ADR-0017 §5) over fixed query documents typed from
+  `schema.graphql`; caps of 500 orders or variants per call with a "partial" flag; dates in
+  `Asia/Ulaanbaatar`; sums with `@commerce/contracts`; no addresses beyond the city, no phones, no
+  payment references in tool results.
+- **OpenClaw:** one agent; only the `assistant-mcp` tools, named one by one; no shell, files, web,
+  browser, sessions, memory writes, skills or scheduled runs; Telegram allowlist with the owner's
+  user id only; gateway on loopback; version pinned. Config and operation: `docs/assistant.md`.
+- **Secrets:** the OpenCode key, the Telegram bot token and the app token live only on the
+  assistant's host. Revoking the app token in the dashboard cuts the assistant off at once.

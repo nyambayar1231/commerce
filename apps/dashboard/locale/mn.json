@@ -31,6 +31,16 @@
     "context": "section header",
     "string": "Харилцагчийн мэдээлэл"
   },
+  "+b3KCV": {
+    "context": "button",
+    "string": "Идэвхжүүлэх"
+  },
+  "+djx5u": {
+    "string": "Та өөрт байхгүй эрхийг энэ өргөтгөлд өгөх боломжгүй."
+  },
+  "+pGERa": {
+    "string": "Мэдээллийг гараар бөглөх"
+  },
   "+wpvnk": {
     "context": "dialog title",
     "string": "Коллекц устгах"
@@ -82,6 +92,13 @@
     "context": "dialog header",
     "string": "Модель устгах"
   },
+  "0DRBjg": {
+    "string": "Токен тэмдэглэл"
+  },
+  "0Mg8o5": {
+    "context": "header",
+    "string": "Токенууд"
+  },
   "0OfZJA": {
     "context": "button",
     "string": "Буцах"
@@ -97,6 +114,10 @@
   "0dCGBW": {
     "context": "button",
     "string": "Бүтэц үүсгэх"
+  },
+  "0iZ6Ds": {
+    "context": "snackbar text",
+    "string": "Өргөтгөл идэвхжлээ"
   },
   "0ix6PR": {
     "string": "Захиалга цуцлагдлаа"
@@ -128,6 +149,9 @@
   "1X6HtI": {
     "string": "Бүх ангилал"
   },
+  "1Znp5B": {
+    "string": "Татвар, төлбөрийн өргөтгөлүүдэд онцгой анхаарч, тохиргоо тань өөр өргөтгөл сонгосон эсэхийг шалгаарай"
+  },
   "21cJ+Z": {
     "context": "structures section name",
     "string": "Бүтэц"
@@ -135,6 +159,10 @@
   "2HfSiT": {
     "context": "pagination",
     "string": "Мөрийн тоо"
+  },
+  "2VSP8C": {
+    "context": "delete token",
+    "string": "{token} токенийг устгахдаа итгэлтэй байна уу?"
   },
   "2gLFEQ": {
     "context": "Save composition segment for category name, slug, description, SEO",
@@ -272,6 +300,9 @@
     "context": "Filter and element text",
     "string": "ба"
   },
+  "5ZxAiY": {
+    "string": "Токен"
+  },
   "5nQ6yG": {
     "context": "empty state in variant media selection dialog",
     "string": "Бүтээгдэхүүний медиа байхгүй байна. Эхлээд бүтээгдэхүүний хуудаснаас зураг оруулна уу."
@@ -298,6 +329,9 @@
   "6AMFki": {
     "context": "product name",
     "string": "Нэр"
+  },
+  "6C1RWA": {
+    "string": "Одоогоор өргөтгөл суулгаагүй байна"
   },
   "6GTAm2": {
     "context": "order history message",
@@ -347,9 +381,17 @@
     "context": "Authorized (amount locked on card, not transfered to store owner) transaction amount, data display header",
     "string": "Зөвшөөрөгдсөн"
   },
+  "7jxSx8": {
+    "context": "Installed extensions column name",
+    "string": "Өргөтгөлийн нэр"
+  },
   "7sJ04i": {
     "context": "customer recent orders table column: fulfillment status",
     "string": "Захиалгын төлөв"
+  },
+  "8/PQ07": {
+    "context": "delete custom app",
+    "string": "Энэ өргөтгөлийг устгаснаар түүнтэй холбоотой бүх өгөгдөл болон вэбхүүкийг устгана."
   },
   "8Cjxdt": {
     "string": "Илүү төлөгдсөн"
@@ -538,6 +580,9 @@
     "context": "Info box title when product is not published",
     "string": "Нийтийн API-д харагдахгүй."
   },
+  "CiWUaq": {
+    "string": "Токеноо хадгалахаа мартуузай, та үүнийг дахин харах боломжгүй."
+  },
   "ClUKur": {
     "string": "Бүх мөрийн нийлбэр"
   },
@@ -627,6 +672,10 @@
   "FiO/W/": {
     "string": "Ангиллуудыг устгах"
   },
+  "FmeBxD": {
+    "context": "custom app tokens list - missing token name",
+    "string": "(тодорхойгүй)"
+  },
   "Fn3bE0": {
     "string": "Захиалгын мөр шинэчлэгдлээ"
   },
@@ -672,6 +721,9 @@
     "context": "fallback product name in remove product confirmation dialog",
     "string": "энэ бүтээгдэхүүн"
   },
+  "GyXEWS": {
+    "string": "Өргөтгөл үүслээ"
+  },
   "GzbSQk": {
     "context": "Status label when object is scheduled to publish in a channel",
     "string": "Нийтлэхээр товлосон"
@@ -689,6 +741,10 @@
   "HRy5qF": {
     "context": "customer overview stat label",
     "string": "Нийт захиалга"
+  },
+  "HVFq//": {
+    "context": "button",
+    "string": "Токен хуулах"
   },
   "HlCkMT": {
     "string": "Захиалгын мөр нэмэгдлээ"
@@ -769,6 +825,13 @@
     "context": "button",
     "string": "Засах"
   },
+  "JbUg2b": {
+    "context": "activate app",
+    "string": "{name}-г идэвхжүүлэхдээ итгэлтэй байна уу? Идэвхжүүлснээр үйл явдлуудыг цуглуулж эхэлнэ."
+  },
+  "JiUAB0": {
+    "string": "Хүсэлтэд шаардлагатай талбар дутуу байна."
+  },
   "JjeZEG": {
     "context": "section header",
     "string": "Бүтээгдэхүүнийг ангилах"
@@ -826,6 +889,10 @@
   "LshEVn": {
     "context": "button",
     "string": "Захиалга үүсгэх"
+  },
+  "MAsLIT": {
+    "context": "custom app token key",
+    "string": "Түлхүүр"
   },
   "MHY5da": {
     "string": "Хүргэлтийн төлбөр"
@@ -921,6 +988,10 @@
   "PFnobO": {
     "string": "их"
   },
+  "PHT8z1": {
+    "context": "extension form permissions section header",
+    "string": "Эрх"
+  },
   "PWKArE": {
     "context": "search structures placeholder",
     "string": "Бүтэц хайх"
@@ -972,9 +1043,17 @@
     "context": "button",
     "string": "Харилцагч үүсгэх"
   },
+  "QdanQw": {
+    "context": "dialog header",
+    "string": "Өргөтгөл устгах"
+  },
   "QlSHOW": {
     "context": "customer detail sidebar, name email and note",
     "string": "Холбоо барих"
+  },
+  "RMB6fU": {
+    "context": "button",
+    "string": "Токен үүсгэх"
   },
   "RaycYK": {
     "context": "button",
@@ -982,6 +1061,10 @@
   },
   "RlfqSV": {
     "string": "Захиалга олдсонгүй"
+  },
+  "RmEeMP": {
+    "context": "dialog header",
+    "string": "Өргөтгөлийг идэвхгүй болгох"
   },
   "RrCui3": {
     "string": "Хураангуй"
@@ -996,6 +1079,10 @@
   },
   "S2xLxV": {
     "string": "Бүтээгдэхүүний нэрээр хайх..."
+  },
+  "S8ew6Q": {
+    "context": "delete app",
+    "string": "Энэ өргөтгөлийг устгахдаа итгэлтэй байна уу?"
   },
   "SDgGcU": {
     "context": "Button to manually mark order as paid without actual payment",
@@ -1023,6 +1110,10 @@
   },
   "T1f2Yl": {
     "string": "Хувилбарын нэр"
+  },
+  "T5nU7u": {
+    "context": "header",
+    "string": "Токен үүсгэх"
   },
   "T83iU7": {
     "string": "Ангилал хайх..."
@@ -1076,6 +1167,10 @@
     "context": "order header date, yesterday",
     "string": "Өчигдөр {time}-д захиалсан"
   },
+  "UpgLo/": {
+    "context": "snackbar text",
+    "string": "Өргөтгөл идэвхгүй боллоо"
+  },
   "UxdBmI": {
     "context": "collection availability",
     "string": "Боломжтой эсэх"
@@ -1102,6 +1197,10 @@
     "context": "TopNav destination link tooltip to parent order",
     "string": "Захиалга"
   },
+  "VQvNZx": {
+    "context": "page title",
+    "string": "Бүгд суулгасан"
+  },
   "VYK2nN": {
     "string": "Бүтээгдэхүүний дэлгэрэнгүй"
   },
@@ -1118,6 +1217,10 @@
   "W2glWk": {
     "context": "fulfilled fulfillment, warehouse info",
     "string": "{warehouseName} агуулахаас"
+  },
+  "WD+kjr": {
+    "context": "extensions section name",
+    "string": "Өргөтгөлүүд"
   },
   "WDrC7e": {
     "context": "label",
@@ -1208,6 +1311,10 @@
   "Yo2kC+": {
     "string": "Зургийг боловсруулж чадсангүй"
   },
+  "YtCaCm": {
+    "context": "header",
+    "string": "Өргөтгөлийн мэдээлэл"
+  },
   "Yw+9F7": {
     "string": "Коллекц олдсонгүй"
   },
@@ -1246,6 +1353,10 @@
   },
   "a5msuh": {
     "string": "Тийм"
+  },
+  "aC7AjR": {
+    "context": "deactivate named app",
+    "string": "{name}-г идэвхгүй болгохдоо итгэлтэй байна уу? Өргөтгөлийг дахин идэвхжүүлэх хүртэл өгөгдөл тань хадгалагдана."
   },
   "aHIrs/": {
     "string": "Шүүлтүүрийн өгөгдлийг ачаалж чадсангүй. Хуудсыг дахин ачаалж оролдоно уу."
@@ -1311,6 +1422,9 @@
     "context": "header",
     "string": "Тоо хэмжээ"
   },
+  "bsP4f3": {
+    "string": "Токен олдсонгүй"
+  },
   "bzcuDv": {
     "context": "accessible label for toast dismiss button",
     "string": "Мэдэгдлийг хаах"
@@ -1330,6 +1444,10 @@
     "context": "create category dialog description for child create",
     "string": "Энэ ангилалд дэд ангилал нэмнэ. Үүсгэсний дараа SEO, медиа, мета өгөгдлийг засаж болно."
   },
+  "cEO6Yx": {
+    "context": "dialog header",
+    "string": "Өргөтгөлийг идэвхжүүлэх"
+  },
   "cLcy6F": {
     "string": "Бүтээгдэхүүний тоо"
   },
@@ -1342,6 +1460,9 @@
   },
   "ccXLVi": {
     "string": "Ангилал"
+  },
+  "ce5Hp1": {
+    "string": "Самбарт хуулж чадсангүй"
   },
   "cn2ZOU": {
     "context": "refund amount input label",
@@ -1384,8 +1505,16 @@
     "context": "print order button",
     "string": "Хэвлэх"
   },
+  "eOrLzG": {
+    "context": "button",
+    "string": "Дууссан"
+  },
   "eRqx44": {
     "string": "Коллекц хайх..."
+  },
+  "ecM5eL": {
+    "context": "page title - creating custom app",
+    "string": "Өргөтгөлийг гараар нэмэх"
   },
   "ey0lZj": {
     "context": "dialog header",
@@ -1455,6 +1584,9 @@
     "context": "Info box description for unpublished pages",
     "string": "Харилцагчид энэ хуудсыг хайж олох, харах боломжгүй."
   },
+  "gOiREw": {
+    "string": "Өргөтгөлийн тохиргоо шинэчлэгдлээ"
+  },
   "ganla2": {
     "context": "Save composition segment for the page's publish status",
     "string": "боломжтой эсэх"
@@ -1469,6 +1601,10 @@
   "gr+oXW": {
     "context": "page title",
     "string": "Гарчиг"
+  },
+  "gygOA1": {
+    "context": "button",
+    "string": "Идэвхгүй болгох"
   },
   "hJZwTS": {
     "string": "И-мэйл хаяг"
@@ -1517,6 +1653,13 @@
     "context": "Save composition segment for collection name, slug, description, SEO",
     "string": "ерөнхий"
   },
+  "isM94c": {
+    "context": "create service token, button",
+    "string": "Үүсгэх"
+  },
+  "ixjvkM": {
+    "string": "Бид таны анхны токеныг үүсгэлээ. Шинэ нэвтрэх токеноо одоо хуулж авна уу. Та үүнийг дахин харах боломжгүй."
+  },
   "j6dFO1": {
     "context": "product detail cogs menu, opens the delete-confirmation dialog",
     "string": "Бүтээгдэхүүн устгах"
@@ -1539,6 +1682,9 @@
   "jyaAlB": {
     "context": "button",
     "string": "Коллекц үүсгэх"
+  },
+  "k0rGBI": {
+    "string": "Нэвтрэх токеныг үйлчилгээний бүртгэлийг баталгаажуулахад ашиглана"
   },
   "k4brJy": {
     "string": "SKU"
@@ -1570,6 +1716,9 @@
   "knO/IN": {
     "context": "delete model",
     "string": "Та {title} устгахдаа итгэлтэй байна уу?"
+  },
+  "kr1PlW": {
+    "string": "Өргөтгөлийн Saleor системийн тодорхой хэсэгт хандах эрхийг өргөтгөх эсвэл хязгаарлах."
   },
   "l+GuSi": {
     "context": "assign product dialog, button",
@@ -1740,6 +1889,10 @@
     "context": "button",
     "string": "Модель үүсгэх"
   },
+  "q3IT3J": {
+    "context": "extensions list has been removed",
+    "string": "Өргөтгөл устгагдлаа"
+  },
   "q7bXR4": {
     "string": "Төлбөрийн хураангуй"
   },
@@ -1749,6 +1902,9 @@
   },
   "qDwvZ4": {
     "string": "Үл мэдэгдэх алдаа"
+  },
+  "qGwKT/": {
+    "string": "Өргөтгөл идэвхгүй байна. Тохиргооноос өргөтгөлийг идэвхжүүлнэ үү."
   },
   "qKiqXs": {
     "context": "Date suffix for toggle controls",
@@ -1788,6 +1944,10 @@
   "qu/hXD": {
     "string": "Сонгосон {number} зүйл"
   },
+  "quV5zH": {
+    "context": "dialog title",
+    "string": "Токен устгах"
+  },
   "r+8q4B": {
     "context": "error message",
     "string": "Зөвхөн ноорог захиалгыг засах боломжтой"
@@ -1820,6 +1980,10 @@
   },
   "rwOx2s": {
     "string": "Доорх талбарт гүйлгээний лавлагааг оруулна уу:"
+  },
+  "s3xi3B": {
+    "context": "extension form app name field label",
+    "string": "Өргөтгөлийн нэр"
   },
   "s6oAC+": {
     "string": "Бүтээгдэхүүн хайх"
@@ -1861,6 +2025,9 @@
   "tGpTam": {
     "context": "filter field label",
     "string": "Захиалгын төлөв"
+  },
+  "tI7/Ib": {
+    "string": "Өргөтгөл Saleor-т байхгүй эрхийг хүссэн."
   },
   "tQA//+": {
     "context": "customer overview, recent net sales tooltip",
@@ -1931,6 +2098,9 @@
     "context": "collection detail cogs menu, opens the delete-confirmation dialog",
     "string": "Коллекц устгах"
   },
+  "uwO3oC": {
+    "string": "Өргөтгөлийг хадгалах үед санаандгүй алдаа гарлаа."
+  },
   "uwk5e9": {
     "context": "bulk delete button",
     "string": "Бүтээгдэхүүнүүдийг устгах"
@@ -1955,6 +2125,10 @@
   "vW3tb6": {
     "context": "name",
     "string": "Бүтээгдэхүүний нэр"
+  },
+  "vYMZxh": {
+    "context": "delete custom app",
+    "string": "{name}-г устгаснаар түүнтэй холбоотой бүх өгөгдөл болон вэбхүүкийг устгана."
   },
   "vaFjs6": {
     "string": "Нэмэх боломжтой агуулах алга"

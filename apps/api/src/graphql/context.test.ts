@@ -1,6 +1,7 @@
 import { closeDb, getDb, schema } from "@commerce/db";
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../app.ts";
+import { createApp as createAppRow } from "../modules/app/index.ts";
 import { createSession } from "../modules/identity/index.ts";
 import { createContext, sessionTokenOf } from "./context.ts";
 
@@ -12,7 +13,7 @@ let token: string;
 let userId: string;
 
 beforeEach(async () => {
-  await db.$client.unsafe('TRUNCATE "user" CASCADE');
+  await db.$client.unsafe('TRUNCATE "user", app CASCADE');
   const [u] = await db
     .insert(schema.user)
     .values({ email: "staff@example.com", isStaff: true })
@@ -67,6 +68,28 @@ describe("createContext", () => {
     const ctx = await createContext(db, request({ authorization: `Bearer ${"A".repeat(43)}` }));
     expect(ctx.user).toBeNull();
     expect(ctx.sessionToken).toBeNull();
+  });
+
+  it("authenticates an app from an app token in the header only", async () => {
+    const created = await createAppRow(
+      db,
+      { name: "Bot", permissions: ["MANAGE_ORDERS"] },
+      {
+        permissions: ["MANAGE_ORDERS"],
+      },
+    );
+    if (!created.ok) throw new Error("no app");
+    const ctx = await createContext(db, request({ authorization: `Bearer ${created.authToken}` }));
+    expect(ctx.user).toBeNull();
+    expect(ctx.sessionToken).toBeNull();
+    expect(ctx.app).toEqual({ id: created.app.id, name: "Bot" });
+    expect(await ctx.permissions()).toEqual(["MANAGE_ORDERS"]);
+
+    const viaCookie = await createContext(db, request({ cookie: `session=${created.authToken}` }));
+    expect(viaCookie.app).toBeNull();
+    expect(await viaCookie.permissions()).toEqual([]);
+    // A session still wins and has no app.
+    expect((await createContext(db, request({ authorization: `Bearer ${token}` }))).app).toBeNull();
   });
 
   it("creates the catalog, inventory, checkout, payment and order loaders per request", async () => {

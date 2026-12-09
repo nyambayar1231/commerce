@@ -1,0 +1,128 @@
+# The assistant's only operations (ADR-0017 §5): queries, no mutations. Addresses are read for the
+# city only, and no phone, payment reference or note is ever selected.
+
+fragment AssistantMoney on Money {
+  amount
+  currency
+}
+
+fragment AssistantOrderSummary on Order {
+  number
+  created
+  status
+  chargeStatus
+  userEmail
+  total {
+    gross {
+      ...AssistantMoney
+    }
+  }
+  totalCharged {
+    ...AssistantMoney
+  }
+}
+
+query AssistantOrders($first: Int!, $after: String, $where: OrderWhereInput, $search: String) {
+  orders(
+    first: $first
+    after: $after
+    where: $where
+    search: $search
+    sortBy: { field: CREATED_AT, direction: DESC }
+  ) {
+    totalCount
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    edges {
+      node {
+        ...AssistantOrderSummary
+      }
+    }
+  }
+}
+
+query AssistantOrderDetail($first: Int!, $search: String!) {
+  orders(first: $first, search: $search) {
+    edges {
+      node {
+        ...AssistantOrderSummary
+        shippingMethodName
+        shippingAddress {
+          city
+        }
+        shippingPrice {
+          gross {
+            ...AssistantMoney
+          }
+        }
+        totalBalance {
+          ...AssistantMoney
+        }
+        lines {
+          productName
+          variantName
+          productSku
+          quantity
+          quantityFulfilled
+          totalPrice {
+            gross {
+              ...AssistantMoney
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+query AssistantProducts($first: Int!, $after: String, $search: String) {
+  products(first: $first, after: $after, search: $search) {
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    edges {
+      node {
+        name
+        isPublished
+        variants {
+          name
+          sku
+          trackInventory
+          price {
+            ...AssistantMoney
+          }
+          stocks {
+            quantity
+            quantityAllocated
+            warehouse {
+              name
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+query AssistantCustomerOrders($search: String!, $first: Int!) {
+  customers(first: 5, search: $search) {
+    edges {
+      node {
+        email
+        firstName
+        lastName
+        orders(first: $first) {
+          totalCount
+          edges {
+            node {
+              ...AssistantOrderSummary
+            }
+          }
+        }
+      }
+    }
+  }
+}

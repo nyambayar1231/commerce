@@ -116,6 +116,11 @@ export const sectionNames = defineMessages({
     defaultMessage: "Drafts",
     description: "draft orders section name",
   },
+  extensions: {
+    id: "WD+kjr",
+    defaultMessage: "Extensions",
+    description: "extensions section name",
+  },
   fulfillment: {
     id: "9XYfOt",
     defaultMessage: "Fulfillment",

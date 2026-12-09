@@ -6,7 +6,7 @@ import type { Context } from "../../graphql/context.ts";
 import { fromGlobalId, nodesNotFound, toGlobalId } from "../../graphql/globalId.ts";
 import { MoneyType, TaxedMoneyType } from "../../graphql/money.ts";
 import { isEdgesRequested, validatePagination } from "../../graphql/pagination.ts";
-import { permissionDenied } from "../../graphql/permissions.ts";
+import { hasPermission, permissionDenied } from "../../graphql/permissions.ts";
 import { DateTime, UUID } from "../../graphql/scalars.ts";
 import { toMoney } from "../catalog/index.ts";
 import { ProductVariantType } from "../catalog/productGraphql.ts";
@@ -552,8 +552,7 @@ builder.objectField(UserType, "checkouts", (t) =>
         "MANAGE_CHECKOUTS, OWNER.",
       resolve: async (user, args, ctx, info) => {
         if (ctx.user?.id !== user.id) {
-          const granted = ctx.user?.isStaff ? await ctx.permissions() : [];
-          if (!granted.includes("MANAGE_CHECKOUTS")) {
+          if (!(await hasPermission(ctx, "MANAGE_CHECKOUTS"))) {
             throw permissionDenied(["OWNER", "MANAGE_CHECKOUTS"]);
           }
         }

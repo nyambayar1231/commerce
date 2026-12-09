@@ -3,15 +3,16 @@ import { locatedError } from "graphql";
 import { maskError } from "graphql-yoga";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { createStaff } from "../../test/graphql.ts";
+import { createApp as createAppRow } from "../modules/app/index.ts";
 import { createSession } from "../modules/identity/index.ts";
 import { createContext } from "./context.ts";
-import { permissionDenied, requirePermission } from "./permissions.ts";
+import { hasPermission, permissionDenied, requirePermission } from "./permissions.ts";
 
 // The real (test) database: contexts are built from real sessions, as for a request.
 const db = getDb();
 
 beforeEach(async () => {
-  await db.$client.unsafe('TRUNCATE "user", permission_group CASCADE');
+  await db.$client.unsafe('TRUNCATE "user", permission_group, app CASCADE');
 });
 
 afterAll(async () => {
@@ -28,6 +29,29 @@ const contextFor = (token?: string) =>
   );
 
 const DENIED = "To access this path, you need one of the following permissions: MANAGE_STAFF";
+
+describe("hasPermission", () => {
+  it("is true for staff and apps holding any listed code, false for anonymous requests", async () => {
+    const { token } = await createStaff(db, ["MANAGE_ORDERS"]);
+    expect(await hasPermission(await contextFor(token), "MANAGE_STAFF", "MANAGE_ORDERS")).toBe(
+      true,
+    );
+    expect(await hasPermission(await contextFor(token), "MANAGE_STAFF")).toBe(false);
+    expect(await hasPermission(await contextFor(), "MANAGE_ORDERS")).toBe(false);
+
+    const created = await createAppRow(
+      db,
+      { name: "Bot", permissions: ["MANAGE_ORDERS"] },
+      {
+        permissions: ["MANAGE_ORDERS"],
+      },
+    );
+    if (!created.ok) throw new Error("no app");
+    const app = await contextFor(created.authToken);
+    expect(await hasPermission(app, "MANAGE_ORDERS")).toBe(true);
+    await expect(requirePermission(app, "MANAGE_STAFF")).rejects.toThrow(DENIED);
+  });
+});
 
 describe("requirePermission", () => {
   it("denies an anonymous request", async () => {

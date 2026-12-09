@@ -3,6 +3,7 @@ import { schema } from "@commerce/db";
 import { inArray, type SQL, sql } from "drizzle-orm";
 import { orderNetChargedSql } from "../payments/index.ts";
 import type { OrderRow } from "./orders.ts";
+import type { OrderChargeStatus } from "./payments.ts";
 
 // Saleor's `orders` connection for staff (saleor/graphql/order/schema.py, sorters.py): filtered by
 // status, searched by number or email, sorted, keyset-paginated. The cursor is
@@ -30,6 +31,12 @@ export interface OrderWhere {
   /** List drafts (`draftOrders`) instead of placed orders (Saleor's drafts()/non_draft()). */
   drafts?: boolean;
   status?: { eq?: OrderStatus | null; oneOf?: readonly OrderStatus[] | null } | null;
+  /** The order's creation timestamp; both bounds inclusive (Saleor's filter_where_created_at). */
+  createdAt?: { gte?: Date | null; lte?: Date | null } | null;
+  chargeStatus?: {
+    eq?: OrderChargeStatus | null;
+    oneOf?: readonly OrderChargeStatus[] | null;
+  } | null;
 }
 
 export interface OrderListArgs {
@@ -61,6 +68,20 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type SortKind = "number" | "text";
 
+/**
+ * Saleor's `charge_status` over the `o` alias, in the same order of checks as
+ * `orderPaymentSummary` so the filter, the sort and `Order.chargeStatus` always agree: a 0 ₮ order
+ * with no transactions is FULL, not NONE. The charged amount comes from the payments module.
+ */
+function chargeStatusSql(): SQL {
+  const charged = orderNetChargedSql(sql`o.id`);
+  return sql`(CASE
+    WHEN ${charged} = o.total_amount THEN 'FULL'
+    WHEN ${charged} <= 0 THEN 'NONE'
+    WHEN ${charged} < o.total_amount THEN 'PARTIAL'
+    ELSE 'OVERCHARGED' END)`;
+}
+
 /** The SQL sort expression over the `o` alias, and how its cursor value is checked. */
 function sortSpec(field: OrderSortField): { expression: SQL; kind: SortKind } {
   switch (field) {
@@ -87,10 +108,10 @@ function sortSpec(field: OrderSortField): { expression: SQL; kind: SortKind } {
     case "PAYMENT":
       // Saleor's charge status as a rank: NONE 0, PARTIAL 1, FULL 2, OVERCHARGED 3.
       return {
-        expression: sql`(CASE
-          WHEN ${orderNetChargedSql(sql`o.id`)} <= 0 AND o.total_amount > 0 THEN 0
-          WHEN ${orderNetChargedSql(sql`o.id`)} < o.total_amount THEN 1
-          WHEN ${orderNetChargedSql(sql`o.id`)} = o.total_amount THEN 2
+        expression: sql`(CASE ${chargeStatusSql()}
+          WHEN 'NONE' THEN 0
+          WHEN 'PARTIAL' THEN 1
+          WHEN 'FULL' THEN 2
           ELSE 3 END)`,
         kind: "number",
       };
@@ -145,6 +166,28 @@ function whereToSql(args: OrderListArgs): SQL {
       values.length === 0
         ? sql`FALSE`
         : sql`o.status IN (${sql.join(
+            values.map((value) => sql`${value}`),
+            sql`, `,
+          )})`,
+    );
+  }
+  if (where?.createdAt != null) {
+    // postgres.js only takes primitives, so dates travel as ISO strings (as in `productWhere`);
+    // the column's timestamptz type casts them back, both bounds inclusive.
+    if (where.createdAt.gte != null) {
+      filters.push(sql`o.created_at >= ${where.createdAt.gte.toISOString()}`);
+    }
+    if (where.createdAt.lte != null) {
+      filters.push(sql`o.created_at <= ${where.createdAt.lte.toISOString()}`);
+    }
+  }
+  if (where?.chargeStatus != null) {
+    const values =
+      where.chargeStatus.eq != null ? [where.chargeStatus.eq] : (where.chargeStatus.oneOf ?? []);
+    filters.push(
+      values.length === 0
+        ? sql`FALSE`
+        : sql`${chargeStatusSql()} IN (${sql.join(
             values.map((value) => sql`${value}`),
             sql`, `,
           )})`,

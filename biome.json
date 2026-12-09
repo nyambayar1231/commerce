@@ -15,7 +15,8 @@
       "!apps/api/schema.graphql",
       "!apps/dashboard/src/assets",
       "!**/*.generated.ts",
-      "!apps/storefront/src/gql"
+      "!apps/storefront/src/gql",
+      "!apps/assistant-mcp/src/gql"
     ]
   },
   "formatter": {

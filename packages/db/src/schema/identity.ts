@@ -135,6 +135,9 @@ export const PERMISSIONS = [
   // menus that link to them.
   "MANAGE_PAGES",
   "MANAGE_MENUS",
+  // Saleor's app.manage_apps (M20.2a, ADR-0017): creating apps and their tokens. Held by staff
+  // only; never grantable to an app.
+  "MANAGE_APPS",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];

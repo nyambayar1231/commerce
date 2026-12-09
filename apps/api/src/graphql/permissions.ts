@@ -28,15 +28,25 @@ export function permissionDenied(
   );
 }
 
+/**
+ * True when the requestor, a staff user or an app (ADR-0017), holds ANY ONE of `codes`. The one
+ * place that rule lives; `requirePermission` and the visibility checks use it.
+ */
+export async function hasPermission(
+  ctx: Pick<Context, "user" | "app" | "permissions">,
+  ...codes: [Permission, ...Permission[]]
+): Promise<boolean> {
+  // Only staff hold permissions (group membership is staff-only); this keeps a customer out even
+  // if that invariant were ever broken. An app holds exactly its own permissions.
+  if (!ctx.user?.isStaff && ctx.app === null) return false;
+  const granted = await ctx.permissions();
+  return codes.some((code) => granted.includes(code));
+}
+
 export async function requirePermission(
-  ctx: Pick<Context, "user" | "permissions">,
+  ctx: Pick<Context, "user" | "app" | "permissions">,
   ...required: [Permission, ...Permission[]]
 ): Promise<void> {
-  // Only staff hold permissions (group membership is staff-only); this keeps a customer out even
-  // if that invariant were ever broken.
-  if (ctx.user?.isStaff) {
-    const granted = await ctx.permissions();
-    if (required.some((code) => granted.includes(code))) return;
-  }
+  if (await hasPermission(ctx, ...required)) return;
   throw permissionDenied(required);
 }

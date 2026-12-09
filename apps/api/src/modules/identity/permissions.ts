@@ -22,6 +22,7 @@ export const PERMISSION_NAMES: Record<Permission, string> = {
   HANDLE_PAYMENTS: "Handle payments",
   MANAGE_PAGES: "Manage pages.",
   MANAGE_MENUS: "Manage navigation.",
+  MANAGE_APPS: "Manage apps.",
 };
 
 /** The user's effective permissions in enum order; empty for an unknown or inactive user. */

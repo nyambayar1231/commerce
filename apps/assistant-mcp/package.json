@@ -1,0 +1,26 @@
+{
+  "name": "@commerce/assistant-mcp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "codegen": "graphql-codegen --config codegen.ts"
+  },
+  "dependencies": {
+    "@commerce/contracts": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@commerce/tsconfig": "workspace:*",
+    "@graphql-codegen/cli": "8.0.0",
+    "@graphql-codegen/client-preset": "7.0.0",
+    "@graphql-typed-document-node/core": "3.2.0",
+    "graphql": "16.15.0",
+    "vite": "8.3.6",
+    "vitest": "5.1.0"
+  }
+}

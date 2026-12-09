@@ -618,6 +618,64 @@ the owner has approved a complete set, so production never shows half a redesign
 
 Each step from M17.2 on needs the owner's approval, given once the direction is chosen.
 
+## M20 — Owner assistant: OpenClaw on OpenCode Go
+
+**Approved by the owner on 2026-12-09. Runs before M18** (owner, 2026-12-09). A personal AI assistant for the owner only, always on, in a chat app on the
+owner's phone: "how many orders today?", "what is unpaid or not shipped?", "what is low on stock?",
+"find order 1042". It runs on OpenClaw (self-hosted gateway, MIT, v2026.12.5) with the OpenCode
+Go subscription. Research: `.ai/research/r-openclaw.md` (2026-12-09, key claims re-checked by the
+lead). Why the customer bot (M18) is not built this way: OpenCode Go's terms allow only "your own
+internal use, and not on behalf of or for the benefit of any third party" and ban auto-responders;
+OpenClaw states "Not supported: one shared gateway/agent used by mutually untrusted or adversarial
+users", and has no official Messenger channel. The owner talking to a private assistant is the case
+both are made for.
+
+**Design** (written into an ADR and an ARCHITECTURE section in M20.1, before any code):
+- **API access, the Saleor way:** Saleor's `App` and `AppToken` (`../saleor-core/saleor/app/models.py`):
+  an app with permissions from `PermissionEnum`, tokens stored hashed with only `token_last_4`
+  kept, sent as `Authorization: Bearer`. GraphQL: `appCreate`, `appTokenCreate`, `appTokenDelete`,
+  `appDelete`, `apps`, `app`. No staff password is ever stored in the assistant.
+- **Read-only by construction:** a small MCP server `apps/assistant-mcp` (stdio, started by
+  OpenClaw) that holds the app token and runs only fixed GraphQL queries, typed from
+  `schema.graphql`. Tools (about 6): `sales_summary` (orders and totals for a date range, sums with
+  `@commerce/contracts`), `orders_needing_action` (unpaid, unfulfilled), `get_order` (by number),
+  `low_stock` (threshold), `search_products` (price, stock per warehouse), `get_customer_orders`.
+  No mutation exists in it, so a confused or tricked model can't change anything. Write actions
+  (mark as paid, fulfil) are a later milestone, each with an explicit confirm step.
+- **OpenClaw locked down:** one agent; `tools.profile: "messaging"` plus our MCP server through
+  `tools.gatewayPolicy` (concrete tool names); no `exec`, files, web, browser or ClawHub skills;
+  the chat channel's `dmPolicy: "allowlist"` with only the owner's account; gateway bound to
+  loopback; `openclaw security audit` clean; the version pinned and updated deliberately after
+  reading the release notes (security fixes ship most weeks).
+- **Model:** `opencode-go/deepseek-v4.1-flash`. It shares the Go allowance with the AI team's
+  implementers and researchers (5-hour cap 20 %, weekly cap 50 % of the monthly allowance; not
+  topped up when it runs out). Replies only when the owner writes: no scheduled reports, because
+  Go's terms also ban "processes that run or are activated while you are not logged into the
+  Services" (accepted by the owner, 2026-12-09).
+- **Secrets:** the OpenCode key, the chat bot token and the app token live only on the host, in the
+  OpenClaw state directory or the deploy's secret store, never in prompts or the repo.
+
+| Step | What | Needs | Status |
+|---|---|---|---|
+| M20.0 | Owner setup [owner, lead guides]: the Telegram bot (BotFather) and the owner's Telegram user id for the allowlist; OpenClaw installed on the Mac (Node 24+) | — | In progress |
+| M20.1 | ADR and design [lead]: the decisions above, ARCHITECTURE section, the tool list with the exact GraphQL documents, the OpenClaw config file | M20.0 | Done (ADR-0017 accepted 2026-12-09) |
+| M20.2a | Apps and app tokens in the API [implementer]: migration (`app`, `app_permission`, `app_token`), `MANAGE_APPS`, `apps`/`app`/`appCreate`/`appUpdate`/`appDelete`/`appTokenCreate`/`appTokenDelete` with Saleor's names, the app requestor in `Context`, `hasPermission`, query-only app requests, tests on the real DB, `schema:print` (ADR-0017 §1–3) | M20.1 | Done |
+| M20.2b | Order filters [implementer]: `OrderWhereInput.createdAt` (`DateTimeRangeInput`) and `chargeStatus` (`OrderChargeStatusEnumFilterInput`), Saleor's names, tests, `schema:print` (ADR-0017 §4) | M20.1 | Done |
+| M20.3 | Dashboard: apps and tokens [implementer]: create an app with permissions, create a token (shown once), delete, matching Saleor Dashboard's local apps pages; codegen, messages | M20.2a | Done |
+| M20.4 | Assistant MCP server [lead, owner 2026-12-09: no Saleor reference, the lead writes it]: `apps/assistant-mcp`, six read-only tools, 21 unit tests (fake API, in-memory MCP client) and a live stdio run of every tool against the local API with a real app token; dependencies `@modelcontextprotocol/sdk` 1.32.2 and `zod` 4.6.7 (the SDK's own, needed for `McpServer` tool schemas) | M20.2a, M20.2b | Done |
+| M20.5 | OpenClaw on the owner's Mac [lead]: installed as a launchd service (`openclaw gateway install`), the locked config, the Telegram channel, the MCP server pointed at the production API with the app token, a backup of the state directory, `docs/assistant.md` (start, stop, update, revoke the token); memory use measured for M20.7 | M20.3, M20.4 deployed | To do |
+| M20.6 | Go-live [owner + lead]: a week of real use, the questions it got wrong fixed in tool descriptions, Go usage checked against the allowance | M20.5 | To do |
+| M20.7 | Move to the production server [lead], later, when the owner asks: OpenClaw as its own Compose service on the EC2 instance, on its own Docker network (not the one Postgres is on), reaching the API only through its public HTTPS URL, blocked from the instance metadata service so it can't use the instance role (S3, Parameter Store), secrets in Parameter Store, state on the instance's disk inside the existing backup, `/readyz` checked. Only if M20.5's measured memory fits next to the shop on the `t4g.small`; otherwise a separate small instance, because changing the instance type replaces the disk and Postgres with it (docs/deploy.md) | M20.6, owner | To do |
+
+**Owner decisions (2026-12-09):** first on the owner's Mac (off while the Mac sleeps), later on the
+production server (M20.7); Telegram; the shared Go allowance and answers only when asked are
+accepted; answers in the language the owner writes in; `@modelcontextprotocol/sdk` approved for
+M20.4.
+
+**Done means:** the owner asks in the chat app and gets correct numbers from live data within a
+minute, at any hour; nobody else can talk to it; it can't change any data; the token can be
+revoked from the dashboard in one click.
+
 ## M18 — Facebook and Instagram: catalog, ads and an AI reply bot
 
 **Draft, written by the lead at the owner's request on 2026-12-01; not approved.** In Mongolia
@@ -630,7 +688,7 @@ to the seller's own website (notice on Meta's commerce "Seller Integration" guid
 2026-12-01). Whether Shops and product tags in posts are offered to a Mongolian Page is
 unconfirmed; M18.0 checks it in Commerce Manager.
 
-**Design** (written into ADR-0017 and an ARCHITECTURE section in M18.3, before any bot code):
+**Design** (written into ADR-0018 and an ARCHITECTURE section in M18.3, before any bot code):
 - **Intake:** a new API module `apps/api/src/modules/meta/`. It adds `GET /webhooks/meta` (Meta's
   verify-token challenge) and `POST /webhooks/meta` (the `X-Hub-Signature-256` HMAC-SHA256 over
   the raw body, checked against the app secret) to `webhookRoute.ts`, next to Wire. It answers
@@ -660,7 +718,7 @@ unconfirmed; M18.0 checks it in Commerce Manager.
 | M18.0 | Meta setup without code [owner, lead guides]: "Shop now" button and website on the Page, `m.me` link, Business Suite with keyword auto-replies as a stopgap, a Meta Business portfolio, business verification, a Meta developer app, a check in Commerce Manager of whether catalogs and Shops are offered for a Mongolian Page, and a privacy policy and data-deletion page as CMS pages (M15) | — | Draft |
 | M18.1 | Product feed [implementer]: public `GET /feeds/meta.csv` from products that are published and visible in the channel: one row per variant (`id`, `item_group_id` = product, `title`, plain-text `description` from EditorJS, `availability` from stock, `condition`, `price` as `12000 MNT` via `@commerce/contracts`, `link`, `image_link`, `brand`). It is cached and tested. It needs a new storefront-URL setting in the API config (today email links take their URL from the client). The owner connects it in Commerce Manager as a scheduled fetch | M18.0 | Draft |
 | M18.2 | Meta Pixel and Conversions API [Sonnet]: Pixel in the storefront (`ViewContent`, `AddToCart`, `InitiateCheckout`, `Purchase`), CSP in `proxy.ts` updated, `Purchase` also sent from the API when an order is paid (outbox job) with a shared `event_id` so Meta counts it once, a privacy notice. Only if the owner wants ads (decision 3) | M18.1, M16.5 live | Draft |
-| M18.3 | Bot ADR and design [lead]: ADR-0017 (Proposed) and an ARCHITECTURE section: tables (events for dedupe, conversation state: page-scoped user id, bot paused until, handed over), tools, prompt in Mongolian, hand-over rules, the Meta permission list checked against Meta's docs (expected: `pages_messaging`, `pages_manage_metadata`, `pages_read_engagement`, `pages_read_user_content`, `pages_manage_engagement`, Human Agent), retention, cost limits | M18.0, decision 2 | Draft |
+| M18.3 | Bot ADR and design [lead]: ADR-0018 (Proposed) and an ARCHITECTURE section: tables (events for dedupe, conversation state: page-scoped user id, bot paused until, handed over), tools, prompt in Mongolian, hand-over rules, the Meta permission list checked against Meta's docs (expected: `pages_messaging`, `pages_manage_metadata`, `pages_read_engagement`, `pages_read_user_content`, `pages_manage_engagement`, Human Agent), retention, cost limits | M18.0, decision 2 | Draft |
 | M18.4 | Webhook intake [lead]: the routes, signature check, dedupe, the job queue, the migration, tests against a fake Meta server (bad signature, replay, duplicate, oversize body) | M18.3 | Draft |
 | M18.5 | Messenger replies [lead or Sonnet]: the bot job, the tools over the catalog, inventory, shipping and order modules' `index.ts`, the Send API client (plain `fetch`), the 24-hour window respected, an evaluation set of about 50 Mongolian customer questions (tests with a fake model, plus a script for a live run the lead reviews) | M18.4 | Draft |
 | M18.6 | Comment replies [Sonnet]: the Page `feed` webhook; on our own posts only, one public reply and an optional private reply per comment; skip the Page's own comments, spam and angry comments (handed to the owner) | M18.5 | Draft |
