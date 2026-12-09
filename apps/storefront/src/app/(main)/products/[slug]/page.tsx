@@ -28,7 +28,7 @@ import { ProductFacts } from "@/ui/components/pdp/product-facts";
 import { ProductGallery } from "@/ui/components/pdp/product-gallery";
 import { ProductGalleryFallback } from "@/ui/components/pdp/product-gallery-fallback";
 import { ProductRouteSkeleton } from "@/ui/components/pdp/product-route-skeleton";
-import { StickyBar } from "@/ui/components/pdp/sticky-bar";
+import { BuyBar } from "@/ui/components/pdp/sticky-bar";
 
 // The product page (M4.3, ARCHITECTURE §10.4): a synchronous shell with a `ProductDetails`
 // island (gallery, name, category, breadcrumbs, description) that holds three nested islands
@@ -61,8 +61,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default function ProductPage({ params, searchParams }: PageProps) {
   const t = useTranslations("pdp");
+  // `data-hide-bottom-bar` hides the phone tab bar (see nav/bottom-bar.tsx): the buy bar takes its box.
   return (
-    <div className={PDP_LAYOUT.main}>
+    <div className={PDP_LAYOUT.main} data-hide-bottom-bar>
       <Suspense fallback={<ProductRouteSkeleton label={t("loading")} />}>
         <ProductDetails params={params} searchParams={searchParams} />
       </Suspense>
@@ -152,7 +153,11 @@ async function ProductDetails({ params, searchParams }: PageProps) {
               {category.name}
             </Link>
           )}
-          <Suspense fallback={<BuyBoxFallback selectVariantLabel={tPdp("selectVariant")} />}>
+          <Suspense
+            fallback={
+              <BuyBoxFallback selectVariantLabel={tPdp("selectVariant")} price={fallbackPrice} />
+            }
+          >
             <BuyBox product={product} searchParams={searchParams} />
           </Suspense>
         </div>
@@ -224,8 +229,6 @@ async function BuyBox({
         ? product.priceRange.min
         : tPdp("priceFrom", { price: product.priceRange.min })
       : selected.price;
-  // The sticky bar follows a buyable selection (Paper: it hides while the ATC is disabled).
-  const stickyShow = selected !== null && selected.stock !== "outOfStock";
 
   return (
     <form className="order-4 mt-2 flex flex-col gap-6">
@@ -239,10 +242,8 @@ async function BuyBox({
         productSlug={product.slug}
       />
       <AddToCart buttonState={buttonState} variantId={selected?.id ?? null} addAction={addToCart} />
-      <StickyBar
-        productName={product.name}
+      <BuyBar
         price={price}
-        show={stickyShow}
         buttonState={buttonState}
         variantId={selected?.id ?? null}
         addAction={addToCart}

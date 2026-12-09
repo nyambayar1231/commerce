@@ -95,8 +95,9 @@ export function BottomBarLink({
 
 /**
  * The bar's frame: a fixed nav below `md` with four equal tabs, above the iPhone safe area. Its
- * whole box, border included, is `--bottom-bar-height`, the space the page and the product
- * page's sticky bar leave for it.
+ * whole box, border included, is `--bottom-bar-height`, the space the page leaves for it. On a
+ * product page the page's wrapper carries `data-hide-bottom-bar` (see
+ * `src/app/(main)/products/[slug]/page.tsx`) and the buy bar takes this box instead.
  */
 export function BottomBar({
   home,
@@ -111,10 +112,11 @@ export function BottomBar({
 }) {
   const t = useTranslations("nav");
 
+  // On a product page the last class hides this bar from the first byte; the buy bar takes the box.
   return (
     <nav
       aria-label={t("main")}
-      className="fixed inset-x-0 bottom-0 z-40 h-[var(--bottom-bar-height)] border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 h-[var(--bottom-bar-height)] border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden [body:has([data-hide-bottom-bar])_&]:hidden"
     >
       <ul className="grid h-full grid-cols-4">
         <li className="flex">{home}</li>

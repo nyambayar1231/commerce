@@ -19,7 +19,7 @@ interface AddToCartButtonProps {
   /** The `addToCart` Server Action, passed down from the page. */
   addAction: AddToCartAction;
   className?: string;
-  /** Classes of the message under the button (the sticky bar floats it above the bar). */
+  /** Classes of the message under the button (the buy bar floats it above the bar). */
   messageClassName?: string;
 }
 
@@ -82,15 +82,18 @@ interface AddToCartProps {
 
 /**
  * The buy box's purchase block (M17.6a): only the add-to-cart button and its status line. The
- * price is the page's price island and the stock is the facts box.
+ * price is the page's price island and the stock is the facts box. Below `md` the phone buy bar
+ * is the button instead (M17.6b), so this one is hidden there.
  */
 export function AddToCart({ buttonState, variantId, addAction }: AddToCartProps) {
   return (
-    <AddToCartButton
-      state={buttonState}
-      variantId={variantId}
-      addAction={addAction}
-      className="w-full"
-    />
+    <div className="hidden md:block">
+      <AddToCartButton
+        state={buttonState}
+        variantId={variantId}
+        addAction={addAction}
+        className="w-full"
+      />
+    </div>
   );
 }

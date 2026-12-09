@@ -129,4 +129,17 @@ describe("BottomBar", () => {
     expect(screen.getByText("cart slot")).toBeTruthy();
     expect(screen.getByText("account slot")).toBeTruthy();
   });
+
+  it("can be hidden from the first byte by a page that sets data-hide-bottom-bar", () => {
+    render(
+      <BottomBar
+        home={<span>home slot</span>}
+        categories={<span>categories slot</span>}
+        cart={<span>cart slot</span>}
+        account={<span>account slot</span>}
+      />,
+    );
+    const nav = screen.getByRole("navigation", { name: "nav.main" });
+    expect(nav.className).toContain("[body:has([data-hide-bottom-bar])_&]:hidden");
+  });
 });

@@ -3,77 +3,38 @@
 
 "use client";
 
-import { useSyncExternalStore } from "react";
 import type { AddToCartAction } from "@/lib/cart/types";
-import { cn } from "@/lib/utils";
 import type { AddToCartState } from "./add-to-cart";
 import { AddToCartButton } from "./add-to-cart";
 
-/** Scroll threshold (in pixels) before showing the sticky bar. */
-const SCROLL_THRESHOLD = 500;
-
-function subscribeToScroll(callback: () => void) {
-  window.addEventListener("scroll", callback, { passive: true });
-  return () => window.removeEventListener("scroll", callback);
-}
-
-function getScrollSnapshot() {
-  return window.scrollY > SCROLL_THRESHOLD;
-}
-
-function getServerScrollSnapshot() {
-  return false;
-}
-
-interface StickyBarProps {
-  productName: string;
+interface BuyBarProps {
+  /** The selected variant's price, or the range while nothing is chosen. */
   price: string;
-  /** Only when a buyable variant is selected (Paper: the bar hides for a disabled ATC). */
-  show?: boolean;
   buttonState: AddToCartState;
   variantId: string | null;
   addAction: AddToCartAction;
 }
 
 /**
- * The mobile sticky bar: name and price with the add-to-cart button, fixed to the bottom once
- * the shopper has scrolled past the buy box. It renders inside the buy box's form, so its
- * button shares the form and the add-to-cart action.
+ * The phone buy bar (M17.6b): always visible below `md` in the tab bar's box, which the page's
+ * wrapper leaves empty by carrying `data-hide-bottom-bar` (see
+ * `src/app/(main)/products/[slug]/page.tsx` and `nav/bottom-bar.tsx`). Price on the left, the
+ * add-to-cart button on the right; no name (it is on the page above). It renders inside the buy
+ * box's form, so its button shares the form and the add-to-cart action. From `md` the buy box's
+ * inline button is the action.
  */
-export function StickyBar({
-  productName,
-  price,
-  show = false,
-  buttonState,
-  variantId,
-  addAction,
-}: StickyBarProps) {
-  const scrolledPastThreshold = useSyncExternalStore(
-    subscribeToScroll,
-    getScrollSnapshot,
-    getServerScrollSnapshot,
-  );
-
-  const isVisible = show && scrolledPastThreshold;
-
+export function BuyBar({ price, buttonState, variantId, addAction }: BuyBarProps) {
   return (
-    <div
-      className={cn(
-        "fixed bottom-[var(--bottom-bar-height)] left-0 right-0 z-50 border-t bg-background transition-transform duration-300 md:hidden",
-        isVisible ? "translate-y-0" : "translate-y-[calc(100%_+_var(--bottom-bar-height))]",
-      )}
-    >
-      <div className="container-content flex items-center justify-between gap-4 py-3">
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-medium">{productName}</p>
-          <p className="text-sm text-muted-foreground">{price}</p>
-        </div>
+    <div className="fixed inset-x-0 bottom-0 z-40 h-(--bottom-bar-height) border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden">
+      <div className="container-content flex h-full items-center gap-3 py-2">
+        <p className="shrink-0 text-xl font-bold tabular-nums text-foreground">{price}</p>
         <AddToCartButton
           state={buttonState}
           variantId={variantId}
           addAction={addAction}
-          className="min-w-[130px] shrink-0"
-          messageClassName="absolute bottom-full left-0 right-0 border-t bg-background px-4 py-1"
+          // On a narrow phone a long label ("Хувилбар сонгоно уу") wraps instead of leaving the screen.
+          className="min-w-0 flex-1 whitespace-normal px-3 leading-tight"
+          messageClassName="absolute bottom-full inset-x-0 border-t border-border bg-background px-4 py-1"
         />
       </div>
     </div>
