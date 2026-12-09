@@ -840,7 +840,8 @@ Mutations end with `refresh()`.
 - Catalog content (names, descriptions, pages, menus) is shown as entered; the API has no
   translations.
 - `src/lib/format.ts`: `formatMoney(money)` with `Intl.NumberFormat("mn-MN")` (`currencyDisplay:
-  "narrowSymbol"`, so ₮, currency digits from `CURRENCIES`), dates with
+  "narrowSymbol"`, so ₮, currency digits from `CURRENCIES`), rebuilt as the number then the symbol
+  with no space, "5,000₮" (mockup A, owner 2026-12-09, M17.5a); dates with
   time zone `Asia/Ulaanbaatar`. Nowhere else formats. Formatting runs on the server only; client
   components get formatted strings, so a browser's ICU data can't cause a hydration mismatch.
 

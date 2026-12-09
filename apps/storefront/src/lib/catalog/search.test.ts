@@ -91,7 +91,7 @@ describe("searchProducts", () => {
         id: "p1",
         name: "Заazuur 603",
         href: "/products/zaazuur-603",
-        price: "₮\u00a015,000",
+        price: "15,000₮",
       }),
     ]);
   });

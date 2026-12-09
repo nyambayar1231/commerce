@@ -60,7 +60,9 @@ One family: **Onest** (`next/font`, weights 400 to 700, Latin, Cyrillic and thei
 
 - **Prices** are the largest text on a product card and on the first screen of the product page:
   `font-bold tabular-nums`, `text-foreground`, formatted with `formatMoney`
-  (`apps/storefront/src/lib/format.ts`), never built by hand. Money maths: `@commerce/contracts`.
+  (`apps/storefront/src/lib/format.ts`), never built by hand: the number, then ₮, no space
+  ("5,000₮", owner 2026-12-09). A starting price is "30,000₮-өөс" (₮ reads "төгрөг", so the ending
+  is always "-өөс"). Money maths: `@commerce/contracts`.
 - **Mongolian Cyrillic**: no all-caps and no letter-spacing on labels (`uppercase tracking-wide`
   makes Cyrillic words long and hard to read; Paper's `text-eyebrow uppercase` goes when a page is
   touched). Long words wrap (`break-words`); never truncate a product name to one line on phones

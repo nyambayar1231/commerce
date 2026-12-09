@@ -45,7 +45,7 @@ function card(id: string, name: string): ProductCardView {
     href: `/products/${id}`,
     categoryName: null,
     image: null,
-    price: "₮ 10,000",
+    price: "10,000₮",
     priceFrom: false,
     soldOut: false,
     quickAddVariantId: null,

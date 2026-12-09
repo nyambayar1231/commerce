@@ -104,7 +104,7 @@ describe("toOrderSummary", () => {
       createdIso: "2026-11-20T02:00:00Z",
       createdLabel: expect.stringContaining("20"),
       status: "PARTIALLY_FULFILLED",
-      total: "₮ 44,000",
+      total: "44,000₮",
       itemCount: 3,
     });
   });
@@ -132,9 +132,9 @@ describe("toOrderDetail", () => {
   it("maps lines, totals, addresses and the shipping method", () => {
     const view = toOrderDetail(order);
     expect(view.paymentState).toBe("full");
-    expect(view.lines[0]).toMatchObject({ unitPrice: "₮ 15,000", totalPrice: "₮ 30,000" });
-    expect(view.subtotal).toBe("₮ 39,000");
-    expect(view.shipping).toBe("₮ 5,000");
+    expect(view.lines[0]).toMatchObject({ unitPrice: "15,000₮", totalPrice: "30,000₮" });
+    expect(view.subtotal).toBe("39,000₮");
+    expect(view.shipping).toBe("5,000₮");
     expect(view.shippingMethod).toBe("Хүргэлт");
     expect(view.shippingAddress?.countryName).toBe("Монгол");
     expect(view.billingAddress).toBeNull();

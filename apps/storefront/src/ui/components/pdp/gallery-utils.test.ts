@@ -11,7 +11,7 @@ function variant(id: string, overrides: Partial<VariantView> = {}): VariantView 
     id,
     name: `Хувилбар ${id}`,
     sku: null,
-    price: "₮\u00a025,000",
+    price: "25,000₮",
     priceAmount: 25000,
     stock: "inStock",
     quantity: null,
@@ -38,7 +38,7 @@ function product(variants: VariantView[], images: string[]): ProductView {
       large: `https://img/${id}/2048.webp`,
     })),
     variants,
-    priceRange: { min: "₮\u00a025,000", max: null },
+    priceRange: { min: "25,000₮", max: null },
   };
 }
 

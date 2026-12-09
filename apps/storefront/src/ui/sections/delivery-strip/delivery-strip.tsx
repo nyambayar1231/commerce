@@ -5,8 +5,8 @@ import type { DeliveryPriceView } from "@/lib/content/types";
 // Direction A's delivery strip (M17.4c): a truck, the shop's city delivery line and the cheapest
 // price the API reports. One line from `sm`; on phones the price wraps under the label. No delivery
 // day or time, ever (system.md §9); the price is `foreground` and already formatted (§2, §10.11).
-// Several prices reuse the cards' "Эхлэх үнэ: {price}" (one label per intent, §7): a case ending
-// after the price would follow the spoken number ("₮ 5,000" → "-аас"), so no fixed suffix works.
+// Several prices reuse the cards' starting price, `plp.priceFrom`, now "5,000₮-өөс" (M17.5a,
+// owner 2026-12-09): one label per intent (§7), and with the symbol last the "-өөс" ending is fixed.
 
 interface DeliveryStripProps {
   /** The cheapest price; the page hides the strip when the shop has no active method. */
@@ -15,7 +15,7 @@ interface DeliveryStripProps {
 
 /**
  * The home's delivery strip. A single sentence for assistive tech: the label, then the price. A
- * free method reads "Үнэгүй"; a single price reads as itself; several read "Эхлэх үнэ: …".
+ * free method reads "Үнэгүй"; a single price reads as itself; several read "5,000₮-өөс".
  */
 export function DeliveryStrip({ delivery }: DeliveryStripProps) {
   const t = useTranslations("home");

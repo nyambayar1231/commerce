@@ -45,7 +45,7 @@ const order: OrderDetailView = {
   createdIso: "2026-11-20T02:00:00Z",
   createdLabel: "2026 оны 11 сарын 20",
   status: "PARTIALLY_FULFILLED",
-  total: "₮ 44,000",
+  total: "44,000₮",
   itemCount: 3,
   paymentState: "full",
   lines: [
@@ -54,12 +54,12 @@ const order: OrderDetailView = {
       productName: "Цүнх",
       variantName: "Улаан",
       quantity: 2,
-      unitPrice: "₮ 15,000",
-      totalPrice: "₮ 30,000",
+      unitPrice: "15,000₮",
+      totalPrice: "30,000₮",
     },
   ],
-  subtotal: "₮ 39,000",
-  shipping: "₮ 5,000",
+  subtotal: "39,000₮",
+  shipping: "5,000₮",
   shippingMethod: "Хүргэлт",
   shippingAddress: address,
   billingAddress: null,
@@ -81,8 +81,8 @@ describe("OrderDetail", () => {
     expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("1042");
     expect(screen.getByText("orders.status.PARTIALLY_FULFILLED")).toBeTruthy();
     expect(screen.getByText("Цүнх")).toBeTruthy();
-    expect(screen.getAllByText("₮ 30,000").length).toBeGreaterThan(0);
-    expect(screen.getByText("₮ 44,000")).toBeTruthy();
+    expect(screen.getAllByText("30,000₮").length).toBeGreaterThan(0);
+    expect(screen.getByText("44,000₮")).toBeTruthy();
     expect(screen.getByText("orders.paymentState.full")).toBeTruthy();
     expect(screen.getByText("Хүргэлт")).toBeTruthy();
     expect(screen.getByText("Улаанбаатар, Сүхбаатар дүүрэг, 1-р хороо")).toBeTruthy();

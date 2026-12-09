@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("next-intl", () => ({
   useTranslations: (ns: string) => (key: string, values?: Record<string, string>) => {
     if (key === "delivery") return "Улаанбаатар хотод хүргэлттэй";
-    if (ns === "plp" && key === "priceFrom") return `Эхлэх үнэ: ${values?.price}`;
+    if (ns === "plp" && key === "priceFrom") return `${values?.price}-өөс`;
     if (key === "deliveryFree") return "Үнэгүй";
     return `${ns}.${key}`;
   },
@@ -15,7 +15,7 @@ vi.mock("next-intl", () => ({
 const { DeliveryStrip, DeliveryStripSkeleton } = await import("./delivery-strip");
 
 // The home's delivery strip (M17.4c): the label and the price in one of three shapes: a starting
-// price ("Эхлэх үнэ: …", the cards' label), one price, or free.
+// price ("5,000₮-өөс", the cards' label), one price, or free.
 
 afterEach(() => {
   cleanup();
@@ -23,16 +23,16 @@ afterEach(() => {
 
 describe("DeliveryStrip", () => {
   it("reads the label and the starting price", () => {
-    render(<DeliveryStrip delivery={{ kind: "price", price: "₮ 5,000", from: true }} />);
+    render(<DeliveryStrip delivery={{ kind: "price", price: "5,000₮", from: true }} />);
 
     expect(screen.getByText("Улаанбаатар хотод хүргэлттэй")).toBeTruthy();
-    expect(screen.getByText("Эхлэх үнэ: ₮ 5,000")).toBeTruthy();
+    expect(screen.getByText("5,000₮-өөс")).toBeTruthy();
   });
 
   it("shows a single price as itself", () => {
-    render(<DeliveryStrip delivery={{ kind: "price", price: "₮ 5,000", from: false }} />);
+    render(<DeliveryStrip delivery={{ kind: "price", price: "5,000₮", from: false }} />);
 
-    expect(screen.getByText("₮ 5,000")).toBeTruthy();
+    expect(screen.getByText("5,000₮")).toBeTruthy();
   });
 
   it("shows free delivery", () => {

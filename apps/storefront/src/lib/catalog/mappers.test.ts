@@ -38,7 +38,7 @@ describe("toProductCard", () => {
       name: "Ноолуур шарф",
       href: "/products/nooluur-sharf",
       categoryName: "Гоо сайхан",
-      price: "₮\u00a025,000",
+      price: "25,000₮",
     });
   });
 

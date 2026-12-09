@@ -45,15 +45,15 @@ describe("toStockState", () => {
 describe("toPriceRange", () => {
   it("has no max when every price is equal", () => {
     expect(toPriceRange([mnt(25000), mnt(25000)])).toEqual({
-      min: "₮\u00a025,000",
+      min: "25,000₮",
       max: null,
     });
   });
 
   it("takes the lowest and highest variant price", () => {
     expect(toPriceRange([mnt(800000), mnt(30000), mnt(50000)])).toEqual({
-      min: "₮\u00a030,000",
-      max: "₮\u00a0800,000",
+      min: "30,000₮",
+      max: "800,000₮",
     });
   });
 
@@ -200,7 +200,7 @@ describe("toProduct", () => {
         id: "variant-1",
         name: "Улаан",
         sku: "NS-01",
-        price: "₮\u00a025,000",
+        price: "25,000₮",
         priceAmount: 25000,
         stock: "lowStock",
         quantity: 3,
@@ -210,13 +210,13 @@ describe("toProduct", () => {
         id: "variant-2",
         name: "Цагаан",
         sku: null,
-        price: "₮\u00a0800,000",
+        price: "800,000₮",
         priceAmount: 800000,
         stock: "inStock",
         quantity: null,
         mediaIds: [],
       },
     ]);
-    expect(view.priceRange).toEqual({ min: "₮\u00a025,000", max: "₮\u00a0800,000" });
+    expect(view.priceRange).toEqual({ min: "25,000₮", max: "800,000₮" });
   });
 });

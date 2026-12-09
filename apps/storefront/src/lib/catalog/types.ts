@@ -177,7 +177,7 @@ export type ProductView = {
 // Listing filter bar (M4.13a)
 // ---------------------------------------------------------------------------
 
-/** A price range's ends as formatted money ("₮ 50,000"); a missing end is open. */
+/** A price range's ends as formatted money ("50,000₮"); a missing end is open. */
 export type PriceRangeText = { min?: string; max?: string };
 
 /**

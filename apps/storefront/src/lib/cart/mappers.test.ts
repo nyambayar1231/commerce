@@ -35,14 +35,14 @@ describe("toCartView", () => {
   it("formats money on the server and sums the quantities", () => {
     const cart = toCartView(checkout([line(), line({ id: "line-2", quantity: 1 })]));
     expect(cart.quantity).toBe(3);
-    expect(cart.subtotal).toBe("₮ 75,000");
+    expect(cart.subtotal).toBe("75,000₮");
     expect(cart.lines[0]).toMatchObject({
       id: "line-1",
       productName: "Demo Boots",
       variantName: "42",
       quantity: 2,
-      unitPrice: "₮ 25,000",
-      totalPrice: "₮ 50,000",
+      unitPrice: "25,000₮",
+      totalPrice: "50,000₮",
     });
   });
 
