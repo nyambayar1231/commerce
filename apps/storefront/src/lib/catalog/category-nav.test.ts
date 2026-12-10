@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { categoryRailGroups, popularCategories } from "./category-nav";
+import { categoryRailGroups, flattenCategoryTree, popularCategories } from "./category-nav";
 import type { CategoryNavNode } from "./types";
 
 // The phone category screen's rail (ARCHITECTURE §10.7): a pure helper over the loaded tree, no
@@ -40,6 +40,29 @@ describe("categoryRailGroups", () => {
 
   it("is empty for an empty tree", () => {
     expect(categoryRailGroups([])).toEqual([]);
+  });
+});
+
+describe("flattenCategoryTree", () => {
+  it("walks the tree depth-first, each node with its indentation level", () => {
+    const deepTree = [
+      nav("Гэр ахуй", "ger-akhui", 12, [
+        nav("Гал тогоо", "gal-togoo", 9, [nav("Хутга", "hutga", 3)]),
+        nav("Угаалгын өрөө", "ugaalgyn-uruu", 5),
+      ]),
+      nav("Гутал", "gutal", 4),
+    ];
+    expect(flattenCategoryTree(deepTree)).toEqual([
+      { name: "Гэр ахуй", slug: "ger-akhui", level: 0 },
+      { name: "Гал тогоо", slug: "gal-togoo", level: 1 },
+      { name: "Хутга", slug: "hutga", level: 2 },
+      { name: "Угаалгын өрөө", slug: "ugaalgyn-uruu", level: 1 },
+      { name: "Гутал", slug: "gutal", level: 0 },
+    ]);
+  });
+
+  it("is empty for an empty tree", () => {
+    expect(flattenCategoryTree([])).toEqual([]);
   });
 });
 

@@ -12,7 +12,7 @@ Seeded by the environment: products "QA Аяга" (1,000₮, 50 in stock), "QA �
 ## J1 Browse
 1. Open `http://localhost:3113/`. Expect: the shop name in the header, Mongolian text, no error.
 2. Open `/products`. Expect: the three QA products with their prices; a count; filter buttons.
-3. Price filter "₮ 50,000 хүртэл". Expect: QA Цүнх (45,000₮) and the others ≤ 50,000₮ remain.
+3. Price filter "50,000₮ хүртэл". Expect: QA Цүнх (45,000₮) and the others ≤ 50,000₮ remain.
 4. Search "QA" in the header. Expect: the three products.
 5. Open "QA Аяга". Expect: name, 1,000₮, "Бэлэн байна", an add-to-cart button.
 

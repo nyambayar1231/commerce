@@ -761,7 +761,7 @@ export type CollectionBySlugQuery = { collection: { id: string, name: string, sl
 export type FilterOptionsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type FilterOptionsQuery = { categories: { edges: Array<{ node: { name: string, slug: string, level: number } }> } | null, collections: { edges: Array<{ node: { name: string, slug: string } }> } | null };
+export type FilterOptionsQuery = { collections: { edges: Array<{ node: { name: string, slug: string } }> } | null };
 
 export type CheckoutDetailsFragment = { email: string | null, chargeStatus: CheckoutChargeStatusEnum, id: string, token: string, quantity: number, isShippingRequired: boolean, shippingAddress: { id: string | null, firstName: string, lastName: string, companyName: string, streetAddress1: string, streetAddress2: string, city: string, cityArea: string, postalCode: string, countryArea: string, phone: string | null, isDefaultShippingAddress: boolean | null, isDefaultBillingAddress: boolean | null, country: { code: string, country: string } } | null, billingAddress: { id: string | null, firstName: string, lastName: string, companyName: string, streetAddress1: string, streetAddress2: string, city: string, cityArea: string, postalCode: string, countryArea: string, phone: string | null, isDefaultShippingAddress: boolean | null, isDefaultBillingAddress: boolean | null, country: { code: string, country: string } } | null, delivery: { shippingMethod: { id: string } | null } | null, shippingMethods: Array<{ id: string, name: string, active: boolean, message: string | null, price: { amount: number, currency: string } }>, shippingPrice: { gross: { amount: number, currency: string } }, totalPrice: { gross: { amount: number, currency: string } }, totalBalance: { amount: number, currency: string }, lines: Array<{ id: string, quantity: number, variant: { id: string, name: string, quantityAvailable: number | null, product: { name: string, slug: string, thumbnail: { url: string, alt: string | null } | null } }, unitPrice: { gross: { amount: number, currency: string } }, totalPrice: { gross: { amount: number, currency: string } } }>, subtotalPrice: { gross: { amount: number, currency: string } } };
 
@@ -2049,15 +2049,6 @@ export const CollectionBySlugDocument = new TypedDocumentString(`
     `) as unknown as TypedDocumentString<CollectionBySlugQuery, CollectionBySlugQueryVariables>;
 export const FilterOptionsDocument = new TypedDocumentString(`
     query FilterOptions {
-  categories(first: 100) {
-    edges {
-      node {
-        name
-        slug
-        level
-      }
-    }
-  }
   collections(first: 100) {
     edges {
       node {

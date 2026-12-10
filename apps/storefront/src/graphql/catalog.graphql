@@ -125,15 +125,6 @@ query CollectionBySlug($slug: String!) {
 }
 
 query FilterOptions {
-  categories(first: 100) {
-    edges {
-      node {
-        name
-        slug
-        level
-      }
-    }
-  }
   collections(first: 100) {
     edges {
       node {

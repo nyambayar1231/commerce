@@ -13,6 +13,7 @@ import type { AddressView, CountryOption } from "@/lib/account/types";
 import { cachedQuery, sessionQuery, tags } from "@/lib/api";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { checkoutGlobalId, readCheckoutToken } from "@/lib/cart/cookies";
+import { countryName } from "@/lib/format";
 import { toCheckoutView, toOrderConfirmation } from "./mappers";
 import type { CheckoutPageLoad, CheckoutSession, OrderConfirmationView } from "./types";
 
@@ -22,7 +23,9 @@ import type { CheckoutPageLoad, CheckoutSession, OrderConfirmationView } from ".
 async function getCountriesCached(): Promise<CountryOption[]> {
   "use cache";
   const data = await cachedQuery(CheckoutCountriesDocument, { tags: [tags.shop] });
-  return data.shop.countries.map(({ code, country }) => ({ code, name: country }));
+  return data.shop.countries
+    .map(({ code, country }) => ({ code, name: countryName(code, country) }))
+    .sort((a, b) => a.name.localeCompare(b.name, "mn"));
 }
 
 /** The countries the shop ships to (shared cache, like the shop's name). */

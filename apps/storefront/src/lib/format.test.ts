@@ -1,6 +1,18 @@
 import { mnt } from "@commerce/contracts";
 import { describe, expect, it } from "vitest";
-import { formatDate, formatMoney } from "./format";
+import { countryName, formatDate, formatMoney } from "./format";
+
+describe("countryName", () => {
+  it("gives the Mongolian name for a country code", () => {
+    expect(countryName("MN", "Mongolia")).toBe("Монгол");
+    expect(countryName("CN", "China")).toBe("Хятад");
+  });
+
+  it("falls back to the API's name when ICU has no name for the code", () => {
+    // ICU echoes an unknown code back; the API's name is better than "XX".
+    expect(countryName("XX", "Somewhere")).toBe("Somewhere");
+  });
+});
 
 describe("formatMoney", () => {
   it("puts the narrow symbol after the number and no whitespace (mockup A)", () => {

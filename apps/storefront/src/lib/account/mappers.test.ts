@@ -23,7 +23,7 @@ const address: AccountAddressFragment = {
   postalCode: "",
   countryArea: "Улаанбаатар",
   phone: null,
-  country: { code: "MN", country: "Монгол" },
+  country: { code: "MN", country: "Mongolia" },
   isDefaultShippingAddress: true,
   isDefaultBillingAddress: null,
 };

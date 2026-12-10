@@ -17,6 +17,21 @@ function leaves(nodes: CategoryNavNode[]): CategoryNavNode[] {
 }
 
 /**
+ * The tree as a flat list in the tree's order (M17.8c2): depth-first, each node with its indentation
+ * `level` — top-level categories 0, their children 1, and so on. The filter bar's category options,
+ * so it lists only the categories with published products that the navigation shows.
+ */
+export function flattenCategoryTree(
+  nodes: CategoryNavNode[],
+  level = 0,
+): { name: string; slug: string; level: number }[] {
+  return nodes.flatMap((node) => [
+    { name: node.name, slug: node.slug, level },
+    ...flattenCategoryTree(node.children, level + 1),
+  ]);
+}
+
+/**
  * The home's popular-category chips (M17.4c): the leaves of the tree at any depth — every node
  * without children, so a top-level category without children counts too — biggest published
  * product count first, then by name (`localeCompare` with "mn"), at most `limit`.

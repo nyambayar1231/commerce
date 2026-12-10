@@ -1,10 +1,15 @@
 import "server-only";
 
 import { connection } from "next/server";
-import type { ProductListingQueryVariables, ProductOrder, ProductWhereInput } from "@/gql/graphql";
+import type {
+  FilterOptionsQuery,
+  ProductListingQueryVariables,
+  ProductOrder,
+  ProductWhereInput,
+} from "@/gql/graphql";
 import { FilterOptionsDocument, ProductListingDocument } from "@/gql/graphql";
 import { cachedQuery, tags } from "@/lib/api";
-import { getCategoryCached } from "./categories";
+import { getCategoryCached, getCategoryTree } from "./categories";
 import { getCollectionCached } from "./collections";
 import { toFilterOptions, toListing } from "./mappers";
 import type {
@@ -120,16 +125,19 @@ export async function getProductListing(
   });
 }
 
-async function getFilterOptionsCached(): Promise<FilterOptionsView> {
+async function getFilterOptionsCached(): Promise<FilterOptionsQuery> {
   "use cache";
-  // The option lists change on the same staff catalog edits as the products tag; there is no
-  // categories-list tag in `tags` yet (ARCHITECTURE §10.7).
-  const data = await cachedQuery(FilterOptionsDocument, { tags: [tags.products] });
-  return toFilterOptions(data);
+  // Collections change on the same staff catalog edits as the products tag; categories come from
+  // the navigation tree's own cache below (ARCHITECTURE §10.7).
+  return cachedQuery(FilterOptionsDocument, { tags: [tags.products] });
 }
 
-/** The filter bar's option lists: every category (indentation is by level) and collection. */
+/**
+ * The filter bar's option lists: the published category tree flattened (no empty categories, the
+ * tree's order and indentation) and every collection.
+ */
 export async function getFilterOptions(): Promise<FilterOptionsView> {
   await connection();
-  return getFilterOptionsCached();
+  const [tree, data] = await Promise.all([getCategoryTree(), getFilterOptionsCached()]);
+  return toFilterOptions(tree, data);
 }

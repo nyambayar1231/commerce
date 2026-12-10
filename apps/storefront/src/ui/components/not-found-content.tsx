@@ -12,10 +12,6 @@ export function NotFoundContent() {
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center px-4 py-16">
       <div className="mx-auto max-w-md text-center">
-        <span className="mb-4 inline-block rounded-full bg-muted px-3 py-1 text-sm font-medium text-muted-foreground">
-          404
-        </span>
-
         <h1 className="mb-2 text-balance text-h1 text-foreground">{t("title")}</h1>
 
         <p className="mb-8 text-muted-foreground">{t("description")}</p>

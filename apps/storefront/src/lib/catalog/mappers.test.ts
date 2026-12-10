@@ -7,6 +7,7 @@ import type {
   ProductListingQuery,
 } from "@/gql/graphql";
 import { toCategory, toCategoryTree, toFilterOptions, toListing, toProductCard } from "./mappers";
+import type { CategoryNavNode } from "./types";
 
 // The card mapper (ARCHITECTURE §10.3): generated GraphQL in, view models out, money formatted
 // on the server. Tracked and untracked variants, price ranges, images and their fallbacks.
@@ -164,23 +165,43 @@ describe("toListing", () => {
   });
 });
 
+function nav(
+  name: string,
+  slug: string,
+  productCount: number,
+  children: CategoryNavNode[] = [],
+): CategoryNavNode {
+  return { name, slug, href: `/categories/${slug}`, productCount, children };
+}
+
 describe("toFilterOptions", () => {
-  it("flattens the two option lists", () => {
+  it("flattens the category tree in tree order, with levels, and maps the collections", () => {
+    const tree = [
+      nav("Гэр ахуй", "ger-akhui", 12, [
+        nav("Гал тогоо", "gal-togoo", 9, [nav("Хутга", "hutga", 3)]),
+        nav("Угаалгын өрөө", "ugaalgyn-uruu", 5),
+      ]),
+      nav("Гутал", "gutal", 4),
+    ];
     const data = {
-      categories: {
-        edges: [
-          { node: { name: "Гэр ахуй", slug: "ger-akhui", level: 0 } },
-          { node: { name: "Гутал", slug: "gutal", level: 0 } },
-        ],
-      },
       collections: { edges: [{ node: { name: "Шинэ бараа", slug: "shine-baraa" } }] },
     } as unknown as FilterOptionsQuery;
-    expect(toFilterOptions(data)).toEqual({
+    expect(toFilterOptions(tree, data)).toEqual({
       categories: [
         { name: "Гэр ахуй", slug: "ger-akhui", level: 0 },
+        { name: "Гал тогоо", slug: "gal-togoo", level: 1 },
+        { name: "Хутга", slug: "hutga", level: 2 },
+        { name: "Угаалгын өрөө", slug: "ugaalgyn-uruu", level: 1 },
         { name: "Гутал", slug: "gutal", level: 0 },
       ],
       collections: [{ name: "Шинэ бараа", slug: "shine-baraa" }],
+    });
+  });
+
+  it("has no collections without a connection", () => {
+    expect(toFilterOptions([], { collections: null } as unknown as FilterOptionsQuery)).toEqual({
+      categories: [],
+      collections: [],
     });
   });
 });

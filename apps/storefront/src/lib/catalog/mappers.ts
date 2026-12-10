@@ -8,6 +8,7 @@ import type {
 } from "@/gql/graphql";
 import { formatMoney } from "@/lib/format";
 import { toMoney } from "@/lib/money";
+import { flattenCategoryTree } from "./category-nav";
 import type {
   CategoryNavNode,
   CategoryView,
@@ -126,10 +127,16 @@ export function toCollection(
   return { id: collection.id, name: collection.name, slug: collection.slug };
 }
 
-/** The filter bar's options: all categories (indentation is by `level`) and all collections. */
-export function toFilterOptions(data: FilterOptionsQuery): FilterOptionsView {
+/**
+ * The filter bar's options: the published category tree flattened depth-first (nothing empty, the
+ * tree's order and indentation) and the collections from the options query.
+ */
+export function toFilterOptions(
+  tree: CategoryNavNode[],
+  data: FilterOptionsQuery,
+): FilterOptionsView {
   return {
-    categories: data.categories?.edges.map((edge) => edge.node) ?? [],
+    categories: flattenCategoryTree(tree),
     collections: data.collections?.edges.map((edge) => edge.node) ?? [],
   };
 }
