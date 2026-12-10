@@ -38,8 +38,8 @@ One accent (green), one cool grey family, white ground.
   on white and on `secondary`; `success` and `bestseller` text passes on white only. Forms sit on
   white: a bordered field on `secondary` falls to 2.8:1. `border` is decorative and has no
   contrast duty.
-- `inverse`, `inverse-subtle`, `inverse-muted` and `border-inverse` are unused since the dark footer
-  went (M17.2c3). Don't use them; they are removed in M17.8.
+- No dark bands: the `inverse` tokens for them were deleted in M17.8b (unused since the dark footer
+  went, M17.2c3). Don't bring them back.
 - Light only. `dark:` classes from shadcn stay inert (tied to a `.dark` class we never set).
 
 ## 2 Type

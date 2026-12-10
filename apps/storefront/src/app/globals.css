@@ -46,10 +46,6 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --color-inverse: var(--inverse);
-  --color-inverse-subtle: var(--inverse-subtle);
-  --color-inverse-muted: var(--inverse-muted);
-
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
@@ -101,7 +97,6 @@
   --text-eyebrow--line-height: 1.4;
   --text-eyebrow--letter-spacing: 0.1em;
   --text-eyebrow--font-weight: 600;
-  --border-color-inverse: var(--border-inverse);
 
   --default-ring-color: var(--ring);
 

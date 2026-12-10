@@ -80,8 +80,8 @@ so nobody brings it back.
 
 - **Wrong:** a near-black band is the heaviest thing on the page and carries the least (a shop
   name and a copyright line). It also needed its own "inverse" grey scale.
-- **Instead:** the light grey footer (`secondary`). Dark bands stay out, and the unused `inverse`
-  tokens go in M17.8.
+- **Instead:** the light grey footer (`secondary`). Dark bands stay out; the unused `inverse`
+  tokens were deleted in M17.8b.
 - **Fixed in:** M17.2c3 (`src/ui/components/footer.tsx`).
 
 ## Rules without pictures
