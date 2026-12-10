@@ -136,7 +136,9 @@ One family: **Onest** (`next/font`, weights 400 to 700, Latin, Cyrillic and thei
   underline underline-offset-4`): colour alone does not mark a link in text (WCAG 1.4.1). On
   their own line or beside a heading ("Сагс засах", "Нууц үгээ мартсан уу?"): no underline at
   rest, `hover:underline`, `inline-flex min-h-11 items-center`.
-- **Native radios and checkboxes** take the brand green with `accent-primary` (M17.7b).
+- **Radios and checkboxes** are drawn by `@tailwindcss/forms` (from Paper), not natively, so
+  `accent-*` does nothing on them. `globals.css` sets the plugin's checked fill to `primary` and its
+  focus rings and field focus borders to `ring` (M17.8c3); a new control needs no class for that.
 - **Two forms in one view** (checkout's shipping step, account settings): only the step's main
   action is green; the other form's submit is `outline` (`SubmitButton variant`).
 - **One label per intent**: reuse the message key that already says it (`pdp.addToCart` and

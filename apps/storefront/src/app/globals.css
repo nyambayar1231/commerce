@@ -234,3 +234,41 @@
     -moz-osx-font-smoothing: grayscale;
   }
 }
+
+/* `@tailwindcss/forms` paints checked radios and checkboxes and the focus ring/border of fields
+ * in Tailwind's blue-600; the shop has one accent, green (system.md §1, anti-patterns #7).
+ * Tailwind v4 emits a plugin's base styles after this file's `@layer base`, so each selector is the
+ * plugin's own with `html ` in front: one element more specificity, still in the base layer, so
+ * component utilities still win (M17.8c3). */
+@layer base {
+  html input:where([type="checkbox"]),
+  html input:where([type="radio"]) {
+    /* The checked fill is currentColor (the plugin's `:checked` rule). */
+    color: var(--primary);
+  }
+
+  html input:where([type="checkbox"]):focus,
+  html input:where([type="radio"]):focus {
+    --tw-ring-color: var(--ring);
+  }
+
+  html input:where([type="text"]):focus,
+  html input:where(:not([type])):focus,
+  html input:where([type="email"]):focus,
+  html input:where([type="url"]):focus,
+  html input:where([type="password"]):focus,
+  html input:where([type="number"]):focus,
+  html input:where([type="date"]):focus,
+  html input:where([type="datetime-local"]):focus,
+  html input:where([type="month"]):focus,
+  html input:where([type="search"]):focus,
+  html input:where([type="tel"]):focus,
+  html input:where([type="time"]):focus,
+  html input:where([type="week"]):focus,
+  html select:where([multiple]):focus,
+  html textarea:focus,
+  html select:focus {
+    --tw-ring-color: var(--ring);
+    border-color: var(--ring);
+  }
+}
