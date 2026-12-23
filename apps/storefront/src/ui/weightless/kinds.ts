@@ -15,21 +15,24 @@ export type ObjectKind =
   | "clock"
   | "box";
 
-// The first match wins, so the more exact word comes first ("будаа агшаагч" before "тогоо").
+// The first match wins, so the more exact word comes first ("будаа агшаагч" before "тогоо"). A word
+// must name the object itself, not what it is for: "талхны сав" is a bread bin, not a toaster.
 const WORDS: [RegExp, ObjectKind][] = [
+  [/миксер|блендер/, "box"], // no drawing of one; "аяган миксер" is not a mug
   [/данх|буцалга/, "kettle"],
-  [/талх|тостер|toaster/, "toaster"],
+  [/талх шарагч|тостер|toaster/, "toaster"],
   [/агшаагч|даралтат|мультикукер/, "cooker"],
-  [/угаалгын машин|угаагч|хатаагч/, "washer"],
+  [/(угаалгын|угаагч|хатаагч) машин/, "washer"],
   [/тоос сорог|сорогч/, "vacuum"],
   [/чийдэн|лаамп|гэрэл|дэнлүү/, "lamp"],
   [/сэнс|агааржуул|чийгшүүл/, "fan"],
   [/богино долгион|микро/, "microwave"],
-  [/хөргөгч|хөлдөөгч/, "fridge"],
+  [/хөргөгч|(?<!мөс )хөлдөөгч/, "fridge"],
   [/цаг(?![а-яөү])/, "clock"],
+  [/хайруул/, "pan"],
   [/таваг|шаазан/, "bowl"],
   [/аяга|стакан|термос/, "mug"],
-  [/тогоо|сав суулга|хайруул/, "pan"],
+  [/тогоо|сав суулга/, "pan"],
 ];
 
 /**

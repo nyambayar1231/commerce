@@ -10,8 +10,20 @@ describe("objectKind", () => {
     ["Тогоо 28 см", "pan"],
     ["Ханын цаг", "clock"],
     ["Шаазан аяга, гүн", "bowl"],
+    ["RAF талх шарагч", "toaster"],
+    ["Хантеси хайруулын таваг - гүнзгий", "pan"],
   ])("draws %s as a %s", (name, kind) => {
     expect(objectKind(name)).toBe(kind);
+  });
+
+  it.each([
+    "Талхны сав өнгөтэй",
+    "Хувцас хатаагч шаттай",
+    "Шал угаагчний дан гар",
+    "Аяган миксер - HS-960",
+    "Мөс хөлдөөгч",
+  ])("draws a parcel for %s, whose words only sound like another object", (name) => {
+    expect(objectKind(name)).toBe("box");
   });
 
   it("draws a parcel when no word fits, never a wrong object", () => {
