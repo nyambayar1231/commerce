@@ -12,7 +12,7 @@ interface ProductFactsProps {
 }
 
 /**
- * Direction A's facts box (M17.6a): delivery and the selected variant's stock, in a bordered
+ * The facts box (M17.6a): delivery and the selected variant's stock, in a white
  * box at the top of the buy box. No delivery day or time, ever (system.md §9). A product
  * without a category, a delivery method or a variant shows only what it has; with neither row
  * the box is absent.
@@ -34,7 +34,7 @@ export function ProductFacts({ delivery, stock }: ProductFactsProps) {
   if (deliveryPrice === null && stock === null) return null;
 
   return (
-    <div className="rounded-card border border-border">
+    <div className="rounded-card bg-card">
       {deliveryPrice !== null && (
         <div className="flex gap-3 p-4">
           <Truck className="size-5 shrink-0 text-primary" aria-hidden="true" />

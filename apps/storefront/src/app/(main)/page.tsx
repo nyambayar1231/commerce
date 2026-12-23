@@ -16,20 +16,17 @@ import { getShop } from "@/lib/content/shop";
 import { getEnv } from "@/lib/env";
 import { buildOrganizationJsonLd } from "@/lib/seo/organization";
 import { CategoryChips, CategoryChipsSkeleton } from "@/ui/components/nav/category-chips";
-import {
-  CategoryTileGrid,
-  CategoryTileGridSkeleton,
-} from "@/ui/sections/category-tile-grid/category-tile-grid";
-import { DeliveryStrip, DeliveryStripSkeleton } from "@/ui/sections/delivery-strip/delivery-strip";
+import { CategoryList, CategoryListSkeleton } from "@/ui/sections/category-list/category-list";
+import { DeliveryLine } from "@/ui/sections/hero/delivery-line";
+import { Hero } from "@/ui/sections/hero/hero";
 import {
   ProductSection,
   ProductSectionSkeleton,
 } from "@/ui/sections/product-section/product-section";
 
-// The home page (ARCHITECTURE §10.4, M17.4): a synchronous shell, each island in `<Suspense>` with
-// a sized skeleton. There is no hero (M17.4b): the shop's name is the page's only `h1`, visually
-// hidden. Then come the delivery strip, the category chips, the product sections and the category
-// tiles (mockup A).
+// The home page (ARCHITECTURE §10.4): a synchronous shell, so the hero is in the first bytes, and
+// each part that reads data is an island in `<Suspense>`. Hero, category chips, product sections,
+// then the categories as large links.
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("home");
@@ -45,19 +42,20 @@ export default function HomePage() {
       <Suspense fallback={null}>
         <OrganizationJsonLd />
       </Suspense>
-      <Suspense fallback={null}>
-        <HomeHeading />
-      </Suspense>
-      <Suspense fallback={<DeliveryStripSkeleton />}>
-        <HomeDelivery />
-      </Suspense>
+      <Hero
+        delivery={
+          <Suspense fallback={null}>
+            <HomeDelivery />
+          </Suspense>
+        }
+      />
       <Suspense fallback={<CategoryChipsSkeleton />}>
         <HomeCategoryChips />
       </Suspense>
-      <Suspense fallback={<ProductSectionSkeleton />}>
+      <Suspense fallback={<ProductSectionSkeleton itemCount={8} />}>
         <HomeProducts />
       </Suspense>
-      <Suspense fallback={<CategoryTileGridSkeleton />}>
+      <Suspense fallback={<CategoryListSkeleton />}>
         <HomeCategories />
       </Suspense>
     </>
@@ -78,16 +76,10 @@ async function OrganizationJsonLd() {
   );
 }
 
-/** The page's only `h1`, visually hidden: the shop's name. */
-async function HomeHeading() {
-  const shop = await getShop();
-  return <h1 className="sr-only">{shop.name}</h1>;
-}
-
-/** The delivery strip; nothing while the shop has no active shipping method. */
+/** The delivery line; nothing while the shop has no active shipping method. */
 async function HomeDelivery() {
   const delivery = await getDeliveryPrice();
-  return delivery === null ? null : <DeliveryStrip delivery={delivery} />;
+  return delivery === null ? null : <DeliveryLine delivery={delivery} />;
 }
 
 /** The popular leaf categories as chips; the component renders nothing for an empty shop. */
@@ -131,9 +123,9 @@ async function HomeProducts() {
   );
 }
 
-/** The top-level categories as tiles; hidden while the shop has none. */
+/** The top-level categories as large links; hidden while the shop has none. */
 async function HomeCategories() {
   const [t, categories] = await Promise.all([getTranslations("home"), getHomeCategories()]);
   if (categories.length === 0) return null;
-  return <CategoryTileGrid heading={t("categoriesTitle")} tiles={categories} />;
+  return <CategoryList heading={t("categoriesTitle")} items={categories} />;
 }

@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 
 /**
- * Header frame (direction A): shop name, fixed-size slots for nav, search, user menu and cart
+ * Header frame: the logo, fixed-size slots for nav, search, user menu and cart
  * (filled by the app layer, so later islands don't shift the layout), plus the category screen's
  * link. Below `md` it is not sticky: row one holds the name and the cart, row two the full-width
  * search (the bottom bar is the phone navigation). From `md` it sticks to the top as one row
@@ -33,13 +33,13 @@ export function HeaderFrame({
   return (
     <header
       id="storefront-header"
-      className="relative z-40 border-b border-border bg-background md:sticky md:top-0"
+      className="relative z-40 border-b border-border bg-background text-foreground md:sticky md:top-0"
     >
       <div className="container-nav">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-3 md:h-16 md:flex-nowrap md:gap-4 md:pb-0">
           <Link
             href="/"
-            className="flex h-14 shrink-0 items-center text-2xl font-bold tracking-tight text-foreground md:h-auto md:text-xl md:font-semibold md:tracking-normal"
+            className="flex h-14 min-w-0 shrink items-center font-display text-xl font-black text-primary md:h-auto md:shrink-0"
           >
             {shopName}
           </Link>
@@ -59,7 +59,7 @@ export function HeaderFrame({
         </div>
       </div>
 
-      <div className="hidden border-t border-border lg:block">
+      <div className="hidden lg:block">
         <nav aria-label={t("nav.main")} className="container-nav flex h-11 items-center">
           {nav}
         </nav>

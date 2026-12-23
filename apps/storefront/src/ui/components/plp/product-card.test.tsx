@@ -77,11 +77,12 @@ describe("ProductCard", () => {
     expect(screen.queryByText("Зураг байхгүй")).toBeNull();
   });
 
-  it("says there is no photo in the same square well, with no img", () => {
+  it("says there is no photo beside a drawing hidden from assistive tech", () => {
     render(<ProductCard product={product()} addAction={addAction} />);
 
     expect(screen.getByText("Зураг байхгүй")).toBeTruthy();
-    expect(document.querySelector("img")).toBeNull();
+    expect(document.querySelector("img")?.getAttribute("aria-hidden")).toBe("true");
+    expect(screen.queryByRole("img")).toBeNull();
   });
 
   it("names the product link with the price first, then the name", () => {
@@ -103,12 +104,12 @@ describe("ProductCard", () => {
     expect(screen.getByText("30,000₮-өөс")).toBeTruthy();
   });
 
-  it("quick-adds a single in-stock variant with its one green button", () => {
+  it("quick-adds a single in-stock variant with its one quiet button", () => {
     render(<ProductCard product={product()} addAction={addAction} />);
 
     const button = screen.getByRole("button", { name: "Ноолуур шарф-г сагсанд хийх" });
     expect(button.textContent).toBe("Сагсанд хийх");
-    expect(button.getAttribute("data-variant")).toBe("default");
+    expect(button.getAttribute("data-variant")).toBe("secondary");
     button.click();
     expect(add).toHaveBeenCalledWith("v1");
   });

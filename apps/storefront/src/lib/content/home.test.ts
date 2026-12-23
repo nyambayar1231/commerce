@@ -21,7 +21,7 @@ const { getFeaturedCollection, getNewestProducts, getHomeCategories, FEATURED_CO
   await import("./home");
 
 // The home islands' hiding rules: the featured section is null while the `featured-products`
-// collection is missing or empty; the newest section is the listing's first ten products,
+// collection is missing or empty; the newest section is the listing's first eight products,
 // newest first; the tiles are the top level of the published category tree.
 
 function cardNode(id: string, name: string) {
@@ -72,12 +72,12 @@ describe("getFeaturedCollection", () => {
 });
 
 describe("getNewestProducts", () => {
-  it("asks the listing for the first ten products, newest first, tagged as products", async () => {
+  it("asks the listing for the first eight products, newest first, tagged as products", async () => {
     cachedQuery.mockResolvedValue({ products: { edges: [] } });
 
     expect(await getNewestProducts()).toEqual([]);
     expect(cachedQuery).toHaveBeenCalledWith(ProductListingDocument, {
-      variables: { first: 10, sortBy: { field: "CREATED_AT", direction: "DESC" } },
+      variables: { first: 8, sortBy: { field: "CREATED_AT", direction: "DESC" } },
       tags: ["products"],
     });
   });
@@ -104,20 +104,20 @@ describe("getHomeCategories", () => {
       navNode("Гэр ахуй", "ger-akhui", 5),
     ]);
     expect(await getHomeCategories()).toEqual([
-      { name: "Гоо сайхан", href: "/categories/goo-saihan", productCount: 18 },
-      { name: "Гэр ахуй", href: "/categories/ger-akhui", productCount: 5 },
+      { name: "Гоо сайхан", href: "/categories/goo-saihan", productCount: 18, object: null },
+      { name: "Гэр ахуй", href: "/categories/ger-akhui", productCount: 5, object: "cooker" },
     ]);
   });
 
-  it("caps the grid at twelve categories", async () => {
+  it("caps the grid at ten categories", async () => {
     getCategoryTree.mockResolvedValue(
       Array.from({ length: 15 }, (_, index) =>
         navNode(`Ангилал ${index + 1}`, `angilal-${index + 1}`, 15 - index),
       ),
     );
     const tiles = await getHomeCategories();
-    expect(tiles).toHaveLength(12);
-    expect(tiles[11]?.href).toBe("/categories/angilal-12");
+    expect(tiles).toHaveLength(10);
+    expect(tiles[9]?.href).toBe("/categories/angilal-10");
   });
 
   it("returns an empty grid for an empty tree", async () => {

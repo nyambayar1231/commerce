@@ -3,16 +3,16 @@
 
 "use client";
 
-import { ChevronLeft, ChevronRight, Image } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import type { ProductViewImage } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
 import { ProductImage } from "@/ui/atoms/product-image";
+import { EmptyStage } from "./empty-stage";
 import {
   galleryImageFrameClass,
-  PDP_GALLERY_EMPTY_IMAGE_FRAME_CLASS,
   PDP_GALLERY_IMAGE_CLIP_CLASS,
   PDP_GALLERY_IMAGE_FOCUS_CLASS,
   PDP_GALLERY_IMAGE_FOCUS_OVERLAY_CLASS,
@@ -54,12 +54,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
     useProductImageViewer(imagesKey);
 
   if (images.length === 0) {
-    return (
-      <div className={PDP_GALLERY_EMPTY_IMAGE_FRAME_CLASS}>
-        <Image className="size-8 text-muted-foreground" aria-hidden="true" />
-        <span className="text-sm text-muted-foreground">{t("noImage")}</span>
-      </div>
-    );
+    return <EmptyStage productName={productName} />;
   }
 
   const index = Math.min(selectedIndex, images.length - 1);

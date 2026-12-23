@@ -4,7 +4,7 @@ import type * as React from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Direction A buttons (docs/design/brand.md), from shadcn/ui's radix-nova button.
+ * The shop's buttons, from shadcn/ui's radix-nova button.
  *
  * - Sized for thumbs: 44px by default, 48px (`lg`) for the main action of a page.
  * - A link that looks like a button: `<Button asChild><Link href=…>…</Link></Button>`. Links have
@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 const buttonVariants = cva(
   [
     "group/button inline-flex shrink-0 items-center justify-center gap-2 rounded-button border border-transparent bg-clip-padding font-semibold whitespace-nowrap outline-none select-none",
-    "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard active:not-aria-[haspopup]:translate-y-px",
+    "transition-[color,background-color,border-color,box-shadow,scale] duration-fast ease-standard active:not-aria-[haspopup]:scale-97",
     "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
     "disabled:pointer-events-none disabled:cursor-not-allowed [a]:aria-disabled:pointer-events-none [a]:aria-disabled:cursor-not-allowed",
     "aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20",
@@ -27,11 +27,11 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground [a]:aria-disabled:bg-muted [a]:aria-disabled:text-muted-foreground",
+          "bg-primary text-primary-foreground hover:bg-[color-mix(in_oklch,var(--primary),black_18%)] disabled:bg-muted disabled:text-muted-foreground [a]:aria-disabled:bg-muted [a]:aria-disabled:text-muted-foreground",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_6%)] disabled:opacity-50 [a]:aria-disabled:opacity-50",
         outline:
-          "border-input bg-background text-foreground hover:bg-accent aria-expanded:bg-accent disabled:opacity-50 [a]:aria-disabled:opacity-50",
+          "border-foreground bg-transparent text-foreground hover:bg-card aria-expanded:bg-accent disabled:opacity-50 [a]:aria-disabled:opacity-50",
         ghost:
           "hover:bg-accent hover:text-accent-foreground aria-expanded:bg-accent disabled:opacity-50 [a]:aria-disabled:opacity-50",
         destructive:
@@ -39,7 +39,7 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline disabled:opacity-50 [a]:aria-disabled:opacity-50",
       },
       size: {
-        default: "h-11 px-4 text-sm",
+        default: "h-11 px-5 text-sm",
         sm: "h-9 gap-1.5 px-3 text-sm [&_svg:not([class*='size-'])]:size-4",
         lg: "h-12 px-6 text-base",
         icon: "size-11",

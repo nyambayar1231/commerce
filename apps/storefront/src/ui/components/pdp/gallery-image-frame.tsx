@@ -14,14 +14,14 @@ import { cn } from "@/lib/utils";
  * on the same element that receives focus rings.
  */
 export const PDP_GALLERY_IMAGE_FRAME_CLASS =
-  "relative isolate overflow-hidden rounded-lg bg-secondary";
+  "relative isolate overflow-hidden rounded-card bg-card";
 
 /**
  * Inner clip layer for zoom triggers — inherits the trigger's border radius and holds the image
  * so its corners are clipped. `pointer-events-none` keeps clicks on the button itself.
  */
 export const PDP_GALLERY_IMAGE_CLIP_CLASS =
-  "pointer-events-none absolute inset-0 isolate overflow-hidden rounded-[inherit] bg-secondary";
+  "pointer-events-none absolute inset-0 isolate overflow-hidden rounded-[inherit] bg-card";
 
 /**
  * Focus indicator drawn as an inset overlay ON TOP of the image. Inset rings live inside the
@@ -35,7 +35,7 @@ export const PDP_GALLERY_IMAGE_FOCUS_CLASS = "group focus-visible:outline-hidden
 
 /** Outer tap-to-zoom `<button>` shell — rounded, no overflow clip (the ring is an inset overlay). */
 export const PDP_GALLERY_IMAGE_ZOOM_TRIGGER_CLASS = cn(
-  "relative block h-full min-h-0 w-full cursor-zoom-in rounded-lg",
+  "relative block h-full min-h-0 w-full cursor-zoom-in rounded-card",
   PDP_GALLERY_IMAGE_FOCUS_CLASS,
 );
 
@@ -44,11 +44,11 @@ export function galleryImageFrameClass(...mix: ClassValue[]) {
 }
 
 /**
- * Empty-state band (the gallery's no-image block): capped for phones and tablets so the price
- * and the main button stay on the first phone screen (system.md §6, anti-patterns.md #5).
+ * Empty-state band (the gallery's no-image block): capped so the price and the
+ * name stay on the first phone screen (the buy bar is always visible there).
  */
 export const PDP_GALLERY_EMPTY_IMAGE_FRAME_CLASS =
-  "flex h-40 w-full flex-col items-center justify-center gap-2 rounded-card bg-secondary md:h-64";
+  "relative flex h-[42svh] max-h-96 w-full items-center justify-center overflow-hidden rounded-card bg-lilac md:h-[56svh] md:max-h-140";
 
 interface GalleryImageFrameProps extends React.ComponentProps<"div"> {
   className?: string;

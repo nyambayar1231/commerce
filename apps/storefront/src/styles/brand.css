@@ -23,38 +23,43 @@
 	 * directly (`var(--secondary)`); in CSS and inline styles use `var(--token)` too.
 	 * (Until 2026-12-09 these were bare `L C H` channels for Tailwind 3's <alpha-value>.)
 	 *
-	 * Cool, neutral palette: crisp near-white page with soft grey panels. */
-  --background: oklch(1 0 0); /* Page: white */
-  --card: oklch(1 0 0); /* Cards, dropdowns, modals */
+	 * "Weightless" (2026-12-23): Sentry's palette, at the owner's request. Light grey page, ink text,
+	 * violet for actions, near-black purple for the dock and footer. Pink is a small accent only,
+	 * never text on grey (2.7:1). Lilac stands behind drawn objects. */
+  --night: oklch(0.2 0.04 300); /* #181225 */
+  --pink: oklch(0.7 0.24 345); /* #ff4bc1 */
+  --lilac: oklch(0.91 0.035 295); /* #e2dcf8 */
+  --background: oklch(0.953 0 0); /* #efefef: the page */
+  --card: oklch(1 0 0); /* white: cards, dropdowns, modals */
   --popover: oklch(1 0 0);
-  --secondary: oklch(0.964 0.003 264.5); /* #f2f3f5: grey panels, search field, image wells */
-  --muted: oklch(0.964 0.003 264.5);
-  --accent: oklch(0.964 0.003 264.5); /* hover fill (shadcn's accent), not the brand colour */
+  --secondary: oklch(0.905 0.008 295); /* quiet panels, buttons */
+  --muted: oklch(0.905 0.008 295);
+  --accent: oklch(0.905 0.008 295); /* hover fill (shadcn's accent) */
 
   /* --- Foregrounds (text on light surfaces) --- */
-  --foreground: oklch(0.204 0.007 258.4); /* #15171a, 18:1 on white */
-  --card-foreground: oklch(0.204 0.007 258.4);
-  --popover-foreground: oklch(0.204 0.007 258.4);
-  --secondary-foreground: oklch(0.204 0.007 258.4);
-  --muted-foreground: oklch(0.491 0.018 260.7); /* #5b616b, 6.2:1 on white, 5.6:1 on secondary */
-  --accent-foreground: oklch(0.204 0.007 258.4);
+  --foreground: oklch(0.215 0 0); /* #191919 */
+  --card-foreground: oklch(0.215 0 0); /* #191919 */
+  --popover-foreground: oklch(0.215 0 0); /* #191919 */
+  --secondary-foreground: oklch(0.215 0 0); /* #191919 */
+  --muted-foreground: oklch(0.44 0.02 295); /* 6.5:1 on the page */
+  --accent-foreground: oklch(0.215 0 0); /* #191919 */
 
-  /* --- Primary (CTAs, key actions) --- */
-  --primary: oklch(0.47 0.094 166.5); /* #0b6b4f deep green: buttons, links, active tab */
-  --primary-foreground: oklch(1 0 0); /* white on green 6.5:1 */
+  /* --- Primary (actions, links, selected states) --- */
+  --primary: oklch(0.52 0.24 285); /* violet: actions, links, selected states; white on it 5.9:1 */
+  --primary-foreground: oklch(1 0 0);
 
   /* --- Semantic --- */
   --destructive: oklch(0.55 0.2 25);
   --destructive-foreground: oklch(0.98 0 0);
-  --success: oklch(0.55 0.15 145);
+  --success: oklch(0.48 0.13 150);
   --success-foreground: oklch(0.98 0 0);
   --bestseller: oklch(0.56 0.084 68); /* Bronze outline (~#8B6B3D) — bestseller badge */
 
   /* --- Interactive --- */
-  --border: oklch(0.921 0.005 258.3); /* #e3e5e8: dividers and card edges (decorative) */
+  --border: oklch(0.86 0.008 295); /* dividers (decorative) */
   /* #8e939a: field borders, 3.1:1 on white (WCAG 1.4.11); 2.8:1 on secondary */
-  --input: oklch(0.66 0.012 258);
-  --ring: oklch(0.47 0.094 166.5); /* focus ring: the green */
+  --input: oklch(0.6 0.015 295); /* field borders, 3.3:1 on the page (WCAG 1.4.11) */
+  --ring: oklch(0.52 0.24 285); /* focus ring: the violet */
 
   /* --- Typography: fluid type scale (rem + clamp) ---
 	 * Sized in rem so it respects the user's browser font size (a11y).
@@ -62,11 +67,11 @@
 	 * Weight / tracking / line-height are baked into the Tailwind fontSize tokens
 	 * (see the @theme block in globals.css: --text-*): text-display/h1/h2/h3/lead.
 	 *
-	 * --font-display: heading family (Onest, like the body). */
-  --font-display: var(--font-onest), system-ui, sans-serif;
-  --text-display: clamp(2rem, 1.6rem + 2vw, 3rem); /* 32 → 48px: a shop, not a magazine */
-  --text-h1: clamp(1.5rem, 1.3rem + 1vw, 2rem); /* 24 → 32px */
-  --text-h2: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem); /* 20 → 24px */
+	 * --font-display: headings, Roboto Flex at weight 1000 with a width axis (src/lib/fonts.ts). */
+  --font-display: var(--font-flex), var(--font-onest), system-ui, sans-serif;
+  --text-display: clamp(2.5rem, 1.7rem + 3.2vw, 4.75rem); /* 40 → 76px, the home headline only */
+  --text-h1: clamp(1.625rem, 1.35rem + 1.1vw, 2.25rem); /* 26 → 36px */
+  --text-h2: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem); /* 20 → 26px */
   --text-h3: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); /* 17 → 20px */
   --text-lead: clamp(1rem, 0.95rem + 0.25vw, 1.125rem); /* 16 → 18px */
   --text-eyebrow: 0.75rem; /* 12px fixed — overlines, brand labels */
@@ -76,9 +81,9 @@
 	 * To experiment with a different look in dev, change these here — every button,
 	 * input, card and tile follows. E.g. set --radius-button: 9999px for pill buttons
 	 * site-wide, or --radius-card: 0 for hard-edged tiles. No component edits needed. */
-  --radius: 0.75rem; /* 12px base: cards, search, sheets → rounded-sm/md/lg/xl */
-  --radius-button: 0.625rem; /* 10px: buttons and button-like links */
-  --radius-card: 0.75rem; /* 12px: cards, tiles, image panels */
+  --radius: 1rem; /* 16px base: fields, menus, sheets → rounded-sm/md/lg/xl */
+  --radius-button: 1.5rem; /* 24px: a pill at button height, a soft block when text wraps */
+  --radius-card: 1.25rem; /* 20px: cards, image wells, panels */
 
   /* --- Container widths ---
 	 * Named page-width tokens. `content` is the canonical storefront body width
@@ -110,9 +115,9 @@
 	 * space — it can never clip content. See `gallery-layout.ts`, `main-chrome.tsx`. */
   --header-height: 4rem; /* matches header h-16 */
   --nav-row-height: 2.8125rem; /* lg nav row: h-11 + 1px border */
-  /* Phones (below md): the labelled bottom bar (Нүүр, Ангилал, Сагс, Миний), 64px plus the
-	 * iPhone home-indicator inset. Content and fixed bars below md sit above it. */
-  --bottom-bar-height: calc(4rem + env(safe-area-inset-bottom));
+  /* Phones (below md): the floating dock (Нүүр, Ангилал, Сагс, Миний), 64px with 8px of air
+	 * around it, plus the iPhone home-indicator inset. Content below md ends above it. */
+  --bottom-bar-height: calc(5rem + env(safe-area-inset-bottom));
   --announcement-bar-height: 2.5rem; /* single-line announcement bar */
   --chrome-offset: calc(var(--header-height) + var(--announcement-bar-height));
   /* PDP-local vertical budget above/below the immersive image (breadcrumb, page

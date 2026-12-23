@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
-// Direction A's phone navigation: a fixed bar with four labelled tabs (docs/design/brand.md).
+// The phone navigation: a dock floating above the page, with four labelled tabs.
 // The frame places four slots (the app layer fills them, so data streams in without shifting the
 // bar); `BottomBarLink` is the small client link that marks the current tab from the pathname.
 // The Ангилал tab is a link to the category screen.
@@ -45,7 +45,7 @@ function isActive(tab: BottomBarTabName, pathname: string): boolean {
 }
 
 /**
- * One labelled link tab, at least 56px tall. The current tab is `text-primary` with
+ * One labelled link tab, at least 56px tall. The current tab is violet, with
  * `aria-current="page"`. The cart shows its count in a badge when above 0 ("9+" above 9) and in
  * the accessible name, like `CartButton`. The account tab points to `/account` when signed in
  * and `/login` otherwise.
@@ -72,9 +72,9 @@ export function BottomBarLink({
       aria-current={active ? "page" : undefined}
       aria-label={tab === "cart" ? t("cartButton", { count }) : undefined}
       className={cn(
-        "flex h-full w-full flex-col items-center justify-center gap-1 rounded-md transition-colors",
-        "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        active ? "text-primary" : "text-muted-foreground hover:text-foreground",
+        "flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-full transition-colors",
+        "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-inset",
+        active ? "bg-primary text-white" : "text-white/80 hover:text-white",
       )}
     >
       <span className="relative">
@@ -82,7 +82,7 @@ export function BottomBarLink({
         {tab === "cart" && count > 0 ? (
           <Badge
             aria-hidden="true"
-            className="absolute -right-2 -top-2 h-4 min-w-4 rounded-full px-1 text-[10px]"
+            className="absolute -right-2.5 -top-1.5 h-4 min-w-4 rounded-full bg-pink px-1 text-[10px] text-foreground"
           >
             {count > 9 ? "9+" : count}
           </Badge>
@@ -94,8 +94,8 @@ export function BottomBarLink({
 }
 
 /**
- * The bar's frame: a fixed nav below `md` with four equal tabs, above the iPhone safe area. Its
- * whole box, border included, is `--bottom-bar-height`, the space the page leaves for it. On a
+ * The dock's frame: a fixed nav below `md` with four equal tabs, above the iPhone safe area. Its
+ * whole box, the air around it included, is `--bottom-bar-height`, the space the page leaves for it. On a
  * product page the page's wrapper carries `data-hide-bottom-bar` (see
  * `src/app/(main)/products/[slug]/page.tsx`) and the buy bar takes this box instead.
  */
@@ -116,9 +116,9 @@ export function BottomBar({
   return (
     <nav
       aria-label={t("main")}
-      className="fixed inset-x-0 bottom-0 z-40 h-[var(--bottom-bar-height)] border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden [body:has([data-hide-bottom-bar])_&]:hidden"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 h-[var(--bottom-bar-height)] px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:hidden [body:has([data-hide-bottom-bar])_&]:hidden"
     >
-      <ul className="grid h-full grid-cols-4">
+      <ul className="pointer-events-auto mx-auto grid h-full max-w-md grid-cols-4 gap-1 rounded-full bg-night p-1.5 shadow-overlay">
         <li className="flex">{home}</li>
         <li className="flex">{categories}</li>
         <li className="flex">{cart}</li>

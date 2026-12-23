@@ -17,9 +17,9 @@ export function ProductsGridSkeleton({
   itemCount = LISTING_PAGE_SIZE,
 }: ProductsGridSkeletonProps) {
   return (
-    <div className={cn("container-content py-8", className)}>
+    <div className={cn("container-wide py-8", className)}>
       <div
-        className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:gap-x-4 lg:grid-cols-4 lg:gap-y-8 xl:grid-cols-5"
+        className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 md:gap-x-5 md:gap-y-12 lg:grid-cols-4"
         data-testid="ProductListSkeleton"
       >
         {Array.from({ length: itemCount }).map((_, i) => (

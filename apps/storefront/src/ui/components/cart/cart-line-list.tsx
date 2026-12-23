@@ -79,7 +79,11 @@ export function CartLineList({ lines, updateLine, removeLine, variant }: CartLin
             aria-hidden="true"
             className="block shrink-0"
           >
-            <LineThumbnail image={line.image} className={page ? "size-24 sm:size-32" : "size-20"} />
+            <LineThumbnail
+              image={line.image}
+              productName={line.productName}
+              className={page ? "size-24 sm:size-32" : "size-20"}
+            />
           </Link>
           <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-2">

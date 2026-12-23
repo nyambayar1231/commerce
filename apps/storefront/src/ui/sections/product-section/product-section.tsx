@@ -43,12 +43,9 @@ export function ProductSection({
   const t = useTranslations("nav");
 
   return (
-    <section
-      className={cn("container-content pt-6 md:pt-12", className)}
-      aria-labelledby={headingId}
-    >
+    <section className={cn("container-wide pt-10 md:pt-14", className)} aria-labelledby={headingId}>
       <div className="flex items-baseline justify-between gap-4">
-        <h2 id={headingId} className="text-h2 text-balance">
+        <h2 id={headingId} className="text-h1 text-balance">
           {heading}
         </h2>
         <Link
@@ -58,7 +55,7 @@ export function ProductSection({
           <span className="sr-only">{t("viewAllScope", { label: heading })}</span> {t("viewAll")}
         </Link>
       </div>
-      <ProductGrid items={items} addAction={addAction} className="mt-3 md:mt-4" />
+      <ProductGrid items={items} addAction={addAction} className="mt-4 md:mt-6" />
     </section>
   );
 }

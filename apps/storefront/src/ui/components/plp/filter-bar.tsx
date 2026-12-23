@@ -102,7 +102,7 @@ export function FilterBar({ view, filtered, clearHref, totalCount }: FilterBarPr
       key={view.key}
       className="sticky top-0 z-30 border-b border-border bg-background md:top-(--header-height) lg:top-[calc(var(--header-height)+var(--nav-row-height))]"
     >
-      <nav aria-label={t("filters")} className="container-content py-4">
+      <nav aria-label={t("filters")} className="container-wide py-4">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             {/* Phones: one button, the sheet lists every filter. */}

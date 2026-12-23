@@ -7,6 +7,7 @@ import { getCategoryTree } from "@/lib/catalog/categories";
 import { sortInput } from "@/lib/catalog/listing";
 import { toProductCard } from "@/lib/catalog/mappers";
 import type { ProductCardView } from "@/lib/catalog/types";
+import { categoryObjectKind } from "@/ui/weightless/kinds";
 import type { CategoryTileView, FeaturedCollectionView } from "./types";
 
 // The home page's data islands (ARCHITECTURE §10.4, §10.7). The product sections follow the
@@ -15,10 +16,10 @@ import type { CategoryTileView, FeaturedCollectionView } from "./types";
 // itself when there is nothing to show.
 
 /** The most top-level category tiles the home grid shows. */
-const HOME_CATEGORY_LIMIT = 12;
+const HOME_CATEGORY_LIMIT = 10;
 
-/** How many products the home page's newest section shows (two rows of five at `xl`). */
-const HOME_NEWEST_LIMIT = 10;
+/** How many products the home page's newest section shows (two rows of four at `lg`). */
+const HOME_NEWEST_LIMIT = 8;
 
 /** The featured collection's slug (M4.4); the section is hidden while it doesn't exist. */
 export const FEATURED_COLLECTION_SLUG = "featured-products";
@@ -48,6 +49,7 @@ export async function getHomeCategories(): Promise<CategoryTileView[]> {
     name: node.name,
     href: node.href,
     productCount: node.productCount,
+    object: categoryObjectKind(node),
   }));
 }
 

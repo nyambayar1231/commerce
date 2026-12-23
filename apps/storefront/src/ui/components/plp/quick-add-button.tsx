@@ -17,7 +17,7 @@ interface QuickAddButtonProps {
 }
 
 /**
- * The card's quick-add button (direction A): a green, full-width button in the card's flow, always
+ * The card's quick-add button : a quiet full-width button in the card's flow, always
  * visible (phones have no hover). Adds one item, opens the drawer on success and shows the reason
  * in a line under the button on a failure. It sits beside the card's links, never inside one.
  */
@@ -29,6 +29,7 @@ export function QuickAddButton({ variantId, productName, addAction }: QuickAddBu
   return (
     <>
       <Button
+        variant="secondary"
         className={cn("mt-3 w-full", pending && "cursor-wait opacity-70")}
         type="button"
         // Not `disabled` while pending: a disabled button loses focus, and the drawer that opens

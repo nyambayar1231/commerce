@@ -28,7 +28,7 @@ export function OrderSummary({ checkout }: { checkout: CheckoutView }) {
       <ul className="divide-y divide-border">
         {checkout.lines.map((line) => (
           <li key={line.id} className="flex gap-4 py-4 first:pt-0">
-            <LineThumbnail image={line.image} className="size-16" />
+            <LineThumbnail image={line.image} productName={line.productName} className="size-16" />
             <div className="min-w-0 flex-1">
               <p className="line-clamp-2 text-sm font-medium">{line.productName}</p>
               {line.variantName !== "" ? (

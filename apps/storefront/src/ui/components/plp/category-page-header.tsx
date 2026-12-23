@@ -37,7 +37,7 @@ export function CategoryPageHeader({
     back !== undefined ? back : (parent ?? { name: tCategories("title"), href: "/categories" });
 
   return (
-    <div className="container-content pt-3 pb-4 md:pt-6 md:pb-6">
+    <div className="container-wide pt-3 pb-4 md:pt-6 md:pb-6">
       {backLink !== null && (
         <Link
           href={backLink.href}
@@ -86,7 +86,7 @@ export function CategoryPageHeaderSkeleton({ back }: { back?: CategoryLinkView |
   return (
     <div
       aria-hidden="true"
-      className="container-content animate-skeleton-delayed pt-3 pb-4 opacity-0 md:pt-6 md:pb-6"
+      className="container-wide animate-skeleton-delayed pt-3 pb-4 opacity-0 md:pt-6 md:pb-6"
     >
       {/* The back link is 44px tall (its touch target), so its placeholder row is too. */}
       {back !== null && (

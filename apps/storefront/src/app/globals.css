@@ -42,6 +42,9 @@
   --color-success-foreground: var(--success-foreground);
 
   --color-bestseller: var(--bestseller);
+  --color-night: var(--night);
+  --color-pink: var(--pink);
+  --color-lilac: var(--lilac);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -74,23 +77,24 @@
 
   --font-sans: var(--font-onest), system-ui, sans-serif;
   --font-mono: ui-monospace, monospace;
+  --font-display: var(--font-display);
 
   --text-display: var(--text-display);
-  --text-display--line-height: 1;
-  --text-display--letter-spacing: -0.03em;
-  --text-display--font-weight: 700;
+  --text-display--line-height: 0.95;
+  --text-display--letter-spacing: 0;
+  --text-display--font-weight: 900;
   --text-h1: var(--text-h1);
   --text-h1--line-height: 1.05;
-  --text-h1--letter-spacing: -0.02em;
-  --text-h1--font-weight: 700;
+  --text-h1--letter-spacing: 0;
+  --text-h1--font-weight: 900;
   --text-h2: var(--text-h2);
   --text-h2--line-height: 1.12;
-  --text-h2--letter-spacing: -0.015em;
-  --text-h2--font-weight: 600;
+  --text-h2--letter-spacing: 0;
+  --text-h2--font-weight: 900;
   --text-h3: var(--text-h3);
   --text-h3--line-height: 1.25;
   --text-h3--letter-spacing: -0.005em;
-  --text-h3--font-weight: 600;
+  --text-h3--font-weight: 700;
   --text-lead: var(--text-lead);
   --text-lead--line-height: 1.55;
   --text-eyebrow: var(--text-eyebrow);
@@ -203,22 +207,41 @@
   border-color: var(--bestseller);
 }
 
-/* Semantic heading tokens use --font-display (Onest). */
+/* Headlines use the display face; small headings (h3) stay in the text face. */
 
 @utility text-display {
   font-family: var(--font-display);
+  font-stretch: 100%;
 }
 
 @utility text-h1 {
   font-family: var(--font-display);
+  font-stretch: 110%;
 }
 
 @utility text-h2 {
   font-family: var(--font-display);
+  font-stretch: 110%;
 }
 
-@utility text-h3 {
-  font-family: var(--font-display);
+/* A slow bob for the few places with one object on an otherwise still screen. */
+@utility bob {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: bob 7s ease-in-out infinite;
+    [data-gravity="on"] & {
+      animation: none;
+    }
+  }
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(4%) rotate(-5deg);
+  }
+  50% {
+    transform: translateY(-4%) rotate(6deg);
+  }
 }
 
 @layer base {
@@ -236,7 +259,7 @@
 }
 
 /* `@tailwindcss/forms` paints checked radios and checkboxes and the focus ring/border of fields
- * in Tailwind's blue-600; the shop has one accent, green (system.md §1, anti-patterns #7).
+ * in Tailwind's blue-600; the shop uses its violet.
  * Tailwind v4 emits a plugin's base styles after this file's `@layer base`, so each selector is the
  * plugin's own with `html ` in front: one element more specificity, still in the base layer, so
  * component utilities still win (M17.8c3). */

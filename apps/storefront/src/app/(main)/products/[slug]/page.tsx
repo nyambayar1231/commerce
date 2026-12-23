@@ -133,6 +133,7 @@ async function ProductDetails({ params, searchParams }: PageProps) {
               <ProductGalleryFallback
                 image={defaultImages[0] ?? null}
                 imageCount={defaultImages.length}
+                productName={product.name}
               />
             }
           >
@@ -143,19 +144,19 @@ async function ProductDetails({ params, searchParams }: PageProps) {
         <div className={PDP_LAYOUT.infoColumn}>
           <Suspense
             fallback={
-              <p className="order-1 text-3xl font-bold tabular-nums text-foreground md:text-4xl">
+              <p className="order-1 text-3xl font-bold tabular-nums text-foreground md:text-5xl">
                 {fallbackPrice}
               </p>
             }
           >
             <ProductPrice product={product} searchParams={searchParams} />
           </Suspense>
-          <h1 className="order-2 text-balance text-xl font-medium md:text-2xl">{product.name}</h1>
+          <h1 className="order-2 text-balance text-xl font-semibold md:text-3xl">{product.name}</h1>
           {category !== undefined && (
             // A 44 px target (`min-h-11`) that sits as close to the name as plain text (`-my-3`).
             <Link
               href={category.href}
-              className="order-3 -my-3 inline-flex min-h-11 items-center self-start text-sm text-muted-foreground hover:text-primary"
+              className="order-3 -my-3 inline-flex min-h-11 items-center self-start text-sm text-muted-foreground underline decoration-2 underline-offset-4 hover:text-foreground"
             >
               {category.name}
             </Link>
@@ -235,7 +236,7 @@ async function ProductPrice({
       : selected.price;
 
   return (
-    <p className="order-1 text-3xl font-bold tabular-nums text-foreground md:text-4xl">{price}</p>
+    <p className="order-1 text-3xl font-bold tabular-nums text-foreground md:text-5xl">{price}</p>
   );
 }
 

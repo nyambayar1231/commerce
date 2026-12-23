@@ -94,7 +94,7 @@ export function BrowseChrome({ children }: { children: ReactNode }) {
           </Suspense>
         }
       />
-      <div className="flex min-h-[calc(100dvh-var(--header-height))] flex-col pb-[var(--bottom-bar-height)] md:pb-0">
+      <div className="flex min-h-[calc(100dvh-var(--header-height))] flex-col">
         <main id="main-content" className="flex-1">
           {children}
         </main>

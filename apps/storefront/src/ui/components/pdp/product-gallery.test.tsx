@@ -39,7 +39,7 @@ describe("ProductGallery", () => {
     renderGallery([]);
     const label = screen.getByText("Зураг байхгүй");
     const band = label.parentElement;
-    expect(band?.className).toContain("h-40");
+    expect(band?.className).toContain("max-h-96");
     expect(band?.className).not.toContain("aspect-square");
   });
 

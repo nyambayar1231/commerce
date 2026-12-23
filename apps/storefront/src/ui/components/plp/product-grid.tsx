@@ -18,8 +18,8 @@ interface ProductGridProps {
 }
 
 /**
- * The product grid as a `<ul>`: 2 columns, 3 from 640px, 4 from 1024px, 5 from 1280px (matching
- * the card's `sizes`), each cell one card — one link whose accessible name is the price and name.
+ * The product grid as a `<ul>`: 2 columns, 3 from 640px, 4 from 1024px (matching the
+ * card's `sizes`), each cell one card — one link whose accessible name is the price and name.
  */
 export function ProductGrid({
   items,
@@ -30,7 +30,7 @@ export function ProductGrid({
   return (
     <ul
       className={cn(
-        "grid w-full grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:gap-x-4 lg:grid-cols-4 lg:gap-y-8 xl:grid-cols-5",
+        "grid w-full grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 md:gap-x-5 md:gap-y-12 lg:grid-cols-4",
         className,
       )}
       data-testid="ProductList"

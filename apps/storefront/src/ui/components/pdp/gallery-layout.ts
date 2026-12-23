@@ -12,7 +12,7 @@ const STICKY_BELOW_HEADER = "lg:top-[calc(var(--header-height)+2rem)]";
 /** The page's main wrapper and grid. */
 export const PDP_LAYOUT = {
   main: "container-super-wide flex-1 py-4 sm:py-6",
-  grid: "flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,45%)_minmax(20rem,30rem)] lg:items-start lg:justify-between lg:gap-12",
+  grid: "flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,55%)_minmax(20rem,32rem)] lg:items-start lg:justify-between lg:gap-12",
   galleryColumn: "order-1 min-w-0 lg:col-start-1 lg:row-start-1",
   infoColumn: `order-2 flex flex-col gap-2 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:sticky ${STICKY_BELOW_HEADER} lg:self-start`,
   /** The description, under the images in the wide column (immersive / on.com style). */

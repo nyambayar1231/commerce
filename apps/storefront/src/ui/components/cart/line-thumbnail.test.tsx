@@ -19,17 +19,21 @@ afterEach(() => {
 
 describe("LineThumbnail", () => {
   it("renders the photo in the well", () => {
-    const { container } = render(<LineThumbnail image={image} className="h-24 w-20" />);
+    const { container } = render(
+      <LineThumbnail image={image} productName="Цахилгаан данх" className="h-24 w-20" />,
+    );
     const img = screen.getByRole("img", { name: "Демо пүүз" });
     expect(img.getAttribute("src")).toBe(image.src);
     expect(container.querySelector("svg")).toBeNull();
     expect(container.textContent).toBe("");
   });
 
-  it("renders the icon and no text without a photo", () => {
-    const { container } = render(<LineThumbnail image={null} className="h-32 w-24" />);
+  it("renders a drawn object of the same kind and no text without a photo", () => {
+    const { container } = render(
+      <LineThumbnail image={null} productName="Цахилгаан данх" className="h-32 w-24" />,
+    );
     expect(screen.queryByRole("img")).toBeNull();
-    expect(container.querySelector("svg.lucide-image")).toBeTruthy();
+    expect(container.querySelector("img[aria-hidden=true][data-object=kettle]")).toBeTruthy();
     expect(container.textContent).toBe("");
   });
 });

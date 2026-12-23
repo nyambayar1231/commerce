@@ -26,7 +26,7 @@ export function CheckoutHeaderFrame({
     <header className="bg-background md:border-b md:border-border">
       <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 md:pb-4 md:pt-4 lg:px-8">
         <div className="flex items-center justify-between">
-          <Link href="/" className="flex items-center text-xl font-semibold text-foreground">
+          <Link href="/" className="flex items-center font-display text-lg font-black text-primary">
             {shopName}
           </Link>
 

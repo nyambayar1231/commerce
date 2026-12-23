@@ -57,7 +57,69 @@ Prices are much lower than shoppy.mn's (owner, 2026-11-27), so price is the main
 here. Inference for design (M17.2): readable type at phone size, prices large and easy to compare,
 and the facts an apartment buyer checks (size, power, capacity) shown without opening tabs.
 
-## Direction (owner, 2026-12-09)
+## The brand (2026-12-23)
+
+Built on two ideas from Paul Jun's "Brand as software" (pauljun.substack.com/p/brand-as-software):
+a brand is what a company believes and how it then behaves, and it should stay recognisable while
+it moves between quiet and loud.
+
+**We believe** getting good things for the home should be light work.
+
+**Slogan** (owner, 2026-12-23): «Чанартай, шинэлэг бараа нэг дор». The owner wanted a general retail
+line in place of «Гэрийн ажил хөнгөхөн». Said on the home page, in the footer and on the share
+picture; the code reads it from `home.heroLine1` and `home.heroLine2` in `messages/mn.json`.
+
+**So we behave like this**
+
+- Things float above their shadow: the h in the logo, the drawn products, the empty cart.
+- Prices, delivery and stock are plain facts, in plain words, without jokes or pressure.
+- The visitor is in charge: gravity can be switched on, and everything, logo included, stands still.
+
+**Quiet and loud**
+
+| Mode | Where | How |
+|---|---|---|
+| Silent | Checkout, payment, order, account, errors about money | Logo, facts, one violet button. No objects, no jokes |
+| Quiet | Lists, product page, cart | Grey page, lilac stages, a soft shadow under drawings |
+| Playful | Home hero, empty cart, missing page | Floating objects; the hero's words are plain, the other two get one light sentence |
+| Loud | Shared links, social posts, packaging | Solid violet, large white logo, big objects |
+
+Without the logo it should still be ours: violet and lilac, one very heavy typeface, household
+objects off the ground, a shadow below them. One of these alone is not the brand.
+
+### Logo
+
+Approved by the owner on 2026-12-23. "hantesi" in heavy lowercase. The **h is also a chair**, let go above its pink shadow.
+
+- Violet on light, white on violet or dark, ink for one-colour printing. The shadow stays pink.
+- "Mongolia" is not drawn: it is too small to read in a phone header. The full name stays in the
+  page title, the copyright line and what screen readers say.
+- The icon is the h alone on violet. Below 100 px wide use the icon, not the wordmark.
+- Keep the h's width free around it. Don't tilt the whole word, outline it, or recolour one letter.
+- Not a violet word with a pink dot: shoppy.mn's logo is purple with a coral dot.
+- The logo spells the shop's current name. If the name in shop settings changes, the header shows
+  the new name as text until new letters are drawn. The h idea only survives a name starting with h.
+
+### Voice
+
+Mongolian only (ADR-0015 amendment 10). Short, warm, specific. At most one light sentence on a
+screen, always about lightness, never about the customer, and never where money or an error with an
+order is involved. No "Тавтай морил" headlines and no filler.
+
+| Place | We say |
+|---|---|
+| Empty cart | Хөнгөхөн сайхан. Гэхдээ нэг данх багтана. |
+| Missing page | Энэ хуудас хөөрөөд явчихжээ. |
+| Payment failed | What happened and what to do next. No joke |
+
+### Where the brand lives
+
+The code is the source, not this page. Colours: `apps/storefront/src/styles/brand.css`. Logo:
+`src/ui/brand/logo.json`. Words: `messages/mn.json`. `node apps/storefront/scripts/render-brand.mjs`
+makes the browser and phone icons, the share picture and the files in `apps/storefront/brand/`
+from them; never redraw those by hand. Look and layout rules: [weightless.md](weightless.md).
+
+## Earlier direction (owner, 2026-12-09), replaced on 2026-12-23
 
 **A, price first**, chosen from three directions drawn in M17.1 (private design canvas; B "calm
 home store" and C "facts first" were the others). A shop for busy people who come for a low price:
@@ -74,8 +136,3 @@ home store" and C "facts first" were the others). A shop for busy people who com
   have yet.
 - Risk to manage: looking like a discount marketplace. Kept calm by one accent, one grey family and
   photos shot to `photography.md`.
-
-## Voice
-
-*Open.* Mongolian only (ADR-0015 amendment 10). Plain, warm and specific. No "Тавтай морил"
-headlines and no generic filler copy.

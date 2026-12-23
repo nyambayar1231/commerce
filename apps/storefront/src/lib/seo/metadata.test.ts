@@ -18,4 +18,8 @@ describe("open graph helpers", () => {
       images: ["https://x/y.webp"],
     });
   });
+
+  it("shares the brand's picture when a route has none", () => {
+    expect(openGraphFor("Дэлгүүр").images).toEqual(["/opengraph-image.png"]);
+  });
 });

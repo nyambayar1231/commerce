@@ -11,6 +11,8 @@ import { isCartUnavailable } from "@/lib/cart/types";
 import { getCategoryTree } from "@/lib/catalog/categories";
 import { getMenu } from "@/lib/content/menus";
 import { getShop } from "@/lib/content/shop";
+import { Logo } from "@/ui/brand/logo";
+import artwork from "@/ui/brand/logo.json";
 import { CartButton } from "@/ui/components/cart/cart-button";
 import { CartDrawer } from "@/ui/components/cart/cart-drawer";
 import { CartDrawerContents } from "@/ui/components/cart/cart-drawer-contents";
@@ -25,19 +27,20 @@ import { UserMenuUnavailable } from "@/ui/components/nav/user-menu/user-menu-una
 // src/ui receive them as slots (ARCHITECTURE §10.3). Each one reads runtime data, so it is always
 // rendered inside `<Suspense>` with a fallback of the same size.
 
-/** The shop's name from the API (cached). */
+/** The logo, or the shop's name as text when the API gives a name the logo doesn't spell. */
 export async function ShopNameSlot() {
   const shop = await getShop();
-  return shop.name;
+  return shop.name === artwork.shopName ? (
+    <Logo name={shop.name} className="h-[1.8em]" />
+  ) : (
+    shop.name
+  );
 }
 
 /** Skeleton for `ShopNameSlot`: reserves the line's height and about one name's width. */
 export function ShopNameSkeleton() {
   return (
-    <span
-      aria-hidden="true"
-      className="inline-block h-[1em] w-32 animate-pulse rounded bg-muted align-middle"
-    />
+    <span aria-hidden="true" className="block h-[1.8em] w-[7.1em] animate-pulse rounded bg-muted" />
   );
 }
 

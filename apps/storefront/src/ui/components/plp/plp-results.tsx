@@ -49,7 +49,7 @@ export function PlpResults({
         totalCount={listing.totalCount}
       />
       <div className="w-full">
-        <div className="container-content py-8">
+        <div className="container-wide py-8">
           {/* The cards' h3 need an h2 above them (system.md §2: one h1 per page). */}
           <h2 className="sr-only">{t("resultsHeading")}</h2>
           {listing.items.length === 0 ? (

@@ -12,7 +12,7 @@ const ROW_CLASS =
   "-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 md:mx-0 md:flex-wrap md:overflow-visible md:px-0";
 
 const CHIP_CLASS =
-  "inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-button bg-secondary px-4 text-sm font-medium text-foreground transition-colors duration-fast hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-button bg-card px-5 text-sm font-medium text-foreground transition-colors duration-fast hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 interface CategoryChipsProps {
   /** The popular leaf categories, most stocked first; nothing renders for an empty list. */
@@ -25,7 +25,7 @@ export function CategoryChips({ categories }: CategoryChipsProps) {
   if (categories.length === 0) return null;
 
   return (
-    <nav aria-label={t("chipsLabel")} className="container-content mt-3">
+    <nav aria-label={t("chipsLabel")} className="container-wide mt-4">
       <ul className={ROW_CLASS}>
         {categories.map((category) => (
           <li key={category.slug} className="shrink-0">
@@ -42,7 +42,7 @@ export function CategoryChips({ categories }: CategoryChipsProps) {
 /** The chips island's placeholder: five chip-sized bars in the same row, after the skeleton delay. */
 export function CategoryChipsSkeleton() {
   return (
-    <div aria-hidden="true" className="container-content mt-3 animate-skeleton-delayed opacity-0">
+    <div aria-hidden="true" className="container-wide mt-4 animate-skeleton-delayed opacity-0">
       <ul className={ROW_CLASS}>
         {Array.from({ length: 5 }).map((_, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: identical static skeleton cells; the index is their only identity and the list never reorders.
