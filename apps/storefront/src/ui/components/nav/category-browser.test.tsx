@@ -84,6 +84,24 @@ describe("CategoryBrowser", () => {
     );
   });
 
+  it("hides the focus ring after a tap and brings it back for the keyboard", () => {
+    const { container } = render(<CategoryBrowser groups={groups} />);
+    const root = container.firstElementChild as HTMLElement;
+    fireEvent.pointerDown(tab("Гэр ахуй"));
+    expect(root.dataset.pointer).toBe("");
+    fireEvent.keyDown(tab("Гэр ахуй"), { key: "ArrowUp" });
+    expect(root.dataset.pointer).toBeUndefined();
+  });
+
+  it("opens a group at its heading when the page was scrolled down", () => {
+    const { container } = render(<CategoryBrowser groups={groups} />);
+    const root = container.firstElementChild as HTMLElement;
+    root.scrollIntoView = vi.fn();
+    root.getBoundingClientRect = () => ({ top: -300 }) as DOMRect;
+    fireEvent.mouseDown(tab("Гэр ахуй"), { button: 0 });
+    expect(root.scrollIntoView).toHaveBeenCalledWith({ block: "start" });
+  });
+
   it("shows another group's panel on click and writes its slug to the hash", () => {
     const replace = vi.spyOn(window.history, "replaceState");
     render(<CategoryBrowser groups={groups} />);
