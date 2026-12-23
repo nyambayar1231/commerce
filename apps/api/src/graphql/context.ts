@@ -1,4 +1,5 @@
 import type { Db } from "@commerce/db";
+import { type AppRequestor, getAppByToken, getAppPermissions } from "../modules/app/index.ts";
 import { type CatalogLoaders, createCatalogLoaders } from "../modules/catalog/index.ts";
 import { type CheckoutLoaders, createCheckoutLoaders } from "../modules/checkout/index.ts";
 import {
@@ -30,6 +31,9 @@ export interface Context {
   gateways: GatewayRegistry;
   // The logged-in user, or null for anonymous requests and ended sessions.
   user: SessionUser | null;
+  // The app (ADR-0017) an `Authorization: Bearer` app token authenticated, or null. Then `user` is
+  // null and `permissions()` are the app's; the request may run queries only (appRequests.ts).
+  app: AppRequestor | null;
   // The token the request authenticated with (needed to revoke it on logout), or null.
   sessionToken: string | null;
   // The user's effective permissions, loaded on first use and then reused for the request (as
@@ -74,6 +78,11 @@ export async function createContext(
 ): Promise<Omit<Context, "setCookie" | "clientIp" | "gateways">> {
   const sessionToken = sessionTokenOf(request);
   const user = sessionToken === null ? null : await getSessionUser(db, sessionToken);
+  // Not a session: an app token, but only from the header; a cookie never authenticates an app.
+  const app =
+    user === null && sessionToken !== null && request.headers.get("authorization") !== null
+      ? await getAppByToken(db, sessionToken)
+      : null;
   let permissions: Promise<readonly Permission[]> | undefined;
   return {
     db,
@@ -83,11 +92,12 @@ export async function createContext(
     paymentLoaders: createPaymentLoaders(db),
     orderLoaders: createOrderLoaders(db),
     user,
+    app,
     sessionToken: user === null ? null : sessionToken,
     permissions: () => {
-      if (user === null) return Promise.resolve([]);
-      permissions ??= getEffectivePermissions(db, user.id);
-      return permissions;
+      if (user !== null) permissions ??= getEffectivePermissions(db, user.id);
+      else if (app !== null) permissions ??= getAppPermissions(db, app.id);
+      return permissions ?? Promise.resolve([]);
     },
     publicUrl: publicUrlOf(request),
   };

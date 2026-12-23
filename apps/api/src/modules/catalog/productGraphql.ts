@@ -2,9 +2,11 @@ import { type Money, parseDecimal } from "@commerce/contracts";
 import { GraphQLError } from "graphql";
 import { builder } from "../../graphql/builder.ts";
 import type { Context } from "../../graphql/context.ts";
+import { DateTimeRangeInput } from "../../graphql/dateTimeRange.ts";
 import { fromGlobalId, toGlobalId } from "../../graphql/globalId.ts";
 import { MoneyType } from "../../graphql/money.ts";
 import { isEdgesRequested, validatePagination } from "../../graphql/pagination.ts";
+import { hasPermission } from "../../graphql/permissions.ts";
 import { DateTime, Decimal, JSONString } from "../../graphql/scalars.ts";
 import { getStorage, type ThumbnailFormat } from "../../storage/index.ts";
 import { inStockVariantIdsSql } from "../inventory/index.ts";
@@ -126,7 +128,7 @@ const ProductMediaKind = builder.enumType("ProductMediaType", {
 
 /** Staff with MANAGE_PRODUCTS see unpublished and future-dated products (ARCHITECTURE.md §8). */
 export async function seesUnpublished(ctx: Context): Promise<boolean> {
-  return Boolean(ctx.user?.isStaff) && (await ctx.permissions()).includes("MANAGE_PRODUCTS");
+  return hasPermission(ctx, "MANAGE_PRODUCTS");
 }
 
 async function isVisible(product: ProductRow, ctx: Context): Promise<boolean> {
@@ -533,13 +535,6 @@ const DecimalFilterInput = builder.inputType("DecimalFilterInput", {
     eq: t.field({ type: Decimal, description: "The value equal to." }),
     oneOf: t.field({ type: [Decimal], description: "The value included in." }),
     range: t.field({ type: DecimalRangeInput, description: "The value in range." }),
-  }),
-});
-
-const DateTimeRangeInput = builder.inputType("DateTimeRangeInput", {
-  fields: (t) => ({
-    gte: t.field({ type: DateTime, description: "Start date." }),
-    lte: t.field({ type: DateTime, description: "End date." }),
   }),
 });
 

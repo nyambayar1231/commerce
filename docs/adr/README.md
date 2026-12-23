@@ -21,3 +21,4 @@ Alternatives → Consequences. Status is one of: Proposed, Accepted, Superseded 
 | 0014 | Product media in S3-compatible storage, thumbnails on demand with sharp | Accepted |
 | 0015 | Storefront architecture: BFF on Next.js 16, sessions in our own cookies | Accepted |
 | 0016 | Asynchronous payments through a gateway adapter; Wire (QPay) first | Accepted |
+| 0017 | Owner assistant on OpenClaw, reading the API through a query-only app token | Accepted |

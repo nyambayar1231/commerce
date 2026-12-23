@@ -1,4 +1,5 @@
 import { closeDb, getDb, schema } from "@commerce/db";
+import { sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { createStaff, createTestClient, expectPermissionDenied } from "../../../test/graphql.ts";
 
@@ -56,6 +57,48 @@ async function seedOrder(
   return order;
 }
 
+/** An order with full control over its money and creation date (the filter tests below). */
+async function seedOrderWith(seed: {
+  email: string;
+  status?: "UNFULFILLED" | "CANCELED";
+  total?: number;
+  charged?: number;
+  refunded?: number;
+  createdAt?: string;
+}) {
+  const total = seed.total ?? 1000;
+  const [order] = await db
+    .insert(schema.order)
+    .values({
+      status: seed.status ?? "UNFULFILLED",
+      userEmail: seed.email,
+      billingAddress: ADDRESS,
+      shippingAddress: ADDRESS,
+      shippingMethodName: "Standard",
+      shippingPriceAmount: 0,
+      subtotalAmount: total,
+      totalAmount: total,
+      currency: "MNT",
+      ...(seed.createdAt
+        ? { createdAt: sql`${seed.createdAt}::timestamptz` as unknown as Date }
+        : {}),
+    })
+    .returning();
+  if (!order) throw new Error("no order");
+  if (seed.charged !== undefined) {
+    await db.insert(schema.paymentTransaction).values({
+      orderId: order.id,
+      provider: "manual",
+      name: "Manual",
+      currency: "MNT",
+      chargedAmount: seed.charged,
+      refundedAmount: seed.refunded ?? 0,
+      idempotencyKey: crypto.randomUUID(),
+    });
+  }
+  return order;
+}
+
 const ORDERS = `query($where: OrderWhereInput, $sort: OrderSortingInput, $search: String) {
   orders(first: 10, where: $where, sortBy: $sort, search: $search) {
     totalCount
@@ -75,6 +118,24 @@ type OrdersData = {
     pageInfo: { hasNextPage: boolean; hasPreviousPage: boolean };
   };
 };
+
+const ORDER_CHARGES = `query($where: OrderWhereInput) {
+  orders(first: 20, where: $where) {
+    totalCount
+    edges { node { userEmail chargeStatus } }
+  }
+}`;
+
+type OrderCharges = {
+  orders: {
+    totalCount: number;
+    edges: { node: { userEmail: string; chargeStatus: string } }[];
+  };
+};
+
+/** The `userEmail` and `chargeStatus` nodes of an ORDER_CHARGES result, in list order. */
+const chargesOf = (body: { data?: unknown }) =>
+  (body.data as OrderCharges).orders.edges.map((edge) => edge.node);
 
 describe("orders", () => {
   it("lists, filters and sorts orders with their payment fields for MANAGE_ORDERS", async () => {
@@ -108,6 +169,126 @@ describe("orders", () => {
     expect((searched.body.data as OrdersData).orders.edges.map((edge) => edge.node.status)).toEqual(
       ["CANCELED"],
     );
+  });
+
+  it("filters by chargeStatus and agrees with each order's computed chargeStatus", async () => {
+    const staff = await createStaff(db, ["MANAGE_ORDERS"]);
+    await seedOrderWith({ email: "none@example.com" });
+    await seedOrderWith({ email: "partial@example.com", charged: 400 });
+    // A refund counts: 1200 charged − 200 refunded is the 1000 total.
+    await seedOrderWith({ email: "full@example.com", charged: 1200, refunded: 200 });
+    await seedOrderWith({ email: "over@example.com", charged: 1500 });
+    await seedOrderWith({ email: "free@example.com", total: 0 });
+    await seedOrderWith({ email: "canceled-none@example.com", status: "CANCELED" });
+
+    // First read every order's charge status through the resolver; the filter must agree.
+    const all = await client.gql(ORDER_CHARGES, {}, staff.token);
+    expect(all.body.errors).toBeUndefined();
+    const computed = new Map(
+      (all.body.data as OrderCharges).orders.edges.map(({ node }) => [
+        node.userEmail,
+        node.chargeStatus,
+      ]),
+    );
+    expect(computed).toEqual(
+      new Map([
+        ["none@example.com", "NONE"],
+        ["partial@example.com", "PARTIAL"],
+        ["full@example.com", "FULL"],
+        ["over@example.com", "OVERCHARGED"],
+        ["free@example.com", "FULL"],
+        ["canceled-none@example.com", "NONE"],
+      ]),
+    );
+
+    const cases = [
+      ["NONE", ["canceled-none@example.com", "none@example.com"]],
+      ["PARTIAL", ["partial@example.com"]],
+      ["FULL", ["free@example.com", "full@example.com"]],
+      ["OVERCHARGED", ["over@example.com"]],
+    ] as const;
+    for (const [eq, emails] of cases) {
+      const { body } = await client.gql(
+        ORDER_CHARGES,
+        { where: { chargeStatus: { eq } } },
+        staff.token,
+      );
+      expect(body.errors).toBeUndefined();
+      const nodes = chargesOf(body);
+      expect(nodes.map((node) => node.userEmail)).toEqual(emails);
+      for (const node of nodes) expect(node.chargeStatus).toBe(eq);
+      expect((body.data as OrderCharges).orders.totalCount).toBe(emails.length);
+    }
+
+    const oneOf = await client.gql(
+      ORDER_CHARGES,
+      { where: { chargeStatus: { oneOf: ["NONE", "PARTIAL"] } } },
+      staff.token,
+    );
+    expect(chargesOf(oneOf.body).map((node) => node.userEmail)).toEqual([
+      "canceled-none@example.com",
+      "partial@example.com",
+      "none@example.com",
+    ]);
+
+    const combined = await client.gql(
+      ORDER_CHARGES,
+      { where: { chargeStatus: { eq: "NONE" }, status: { eq: "CANCELED" } } },
+      staff.token,
+    );
+    expect(chargesOf(combined.body).map((node) => node.userEmail)).toEqual([
+      "canceled-none@example.com",
+    ]);
+  });
+
+  it("prefers eq over oneOf for chargeStatus, as OrderStatusEnumFilterInput does", async () => {
+    const staff = await createStaff(db, ["MANAGE_ORDERS"]);
+    await seedOrderWith({ email: "unfulfilled@example.com", charged: 1000 });
+    await seedOrderWith({ email: "canceled@example.com", status: "CANCELED" });
+
+    const byStatus = await client.gql(
+      ORDER_CHARGES,
+      { where: { status: { eq: "CANCELED", oneOf: ["UNFULFILLED"] } } },
+      staff.token,
+    );
+    const byCharge = await client.gql(
+      ORDER_CHARGES,
+      { where: { chargeStatus: { eq: "NONE", oneOf: ["FULL"] } } },
+      staff.token,
+    );
+    expect(byStatus.body.errors).toBeUndefined();
+    expect(byCharge.body.errors).toBeUndefined();
+    expect(chargesOf(byStatus.body).map((node) => node.userEmail)).toEqual([
+      "canceled@example.com",
+    ]);
+    expect(chargesOf(byCharge.body).map((node) => node.userEmail)).toEqual([
+      "canceled@example.com",
+    ]);
+  });
+
+  it("filters by createdAt through the DateTime range", async () => {
+    const staff = await createStaff(db, ["MANAGE_ORDERS"]);
+    await seedOrderWith({ email: "early@example.com", createdAt: "2026-01-02T10:00:00.000000Z" });
+    await seedOrderWith({ email: "middle@example.com", createdAt: "2026-01-02T11:00:00.000000Z" });
+    await seedOrderWith({ email: "late@example.com", createdAt: "2026-01-02T12:00:00.000000Z" });
+    const emails = async (createdAt: object) =>
+      chargesOf((await client.gql(ORDER_CHARGES, { where: { createdAt } }, staff.token)).body).map(
+        (node) => node.userEmail,
+      );
+
+    // Both bounds are inclusive, and the default sort is number DESC.
+    expect(await emails({ gte: "2026-01-02T11:00:00Z" })).toEqual([
+      "late@example.com",
+      "middle@example.com",
+    ]);
+    expect(await emails({ lte: "2026-01-02T11:00:00Z" })).toEqual([
+      "middle@example.com",
+      "early@example.com",
+    ]);
+    expect(await emails({ gte: "2026-01-02T11:00:00Z", lte: "2026-01-02T12:00:00Z" })).toEqual([
+      "late@example.com",
+      "middle@example.com",
+    ]);
   });
 
   it("denies callers without MANAGE_ORDERS", async () => {

@@ -2,16 +2,18 @@ import type { CurrencyCode } from "@commerce/contracts";
 import { GraphQLError } from "graphql";
 import { builder } from "../../graphql/builder.ts";
 import type { Context } from "../../graphql/context.ts";
+import { DateTimeRangeInput } from "../../graphql/dateTimeRange.ts";
 import { fromGlobalId } from "../../graphql/globalId.ts";
 import { MoneyType } from "../../graphql/money.ts";
 import { isEdgesRequested, validatePagination } from "../../graphql/pagination.ts";
-import { permissionDenied, requirePermission } from "../../graphql/permissions.ts";
+import { hasPermission, permissionDenied, requirePermission } from "../../graphql/permissions.ts";
 import { OrderDirection } from "../catalog/graphql.ts";
 import { UserType } from "../identity/graphql.ts";
 import { money, OrderEventType, OrderStatusEnum, OrderType } from "./graphql.ts";
 import {
   InvalidOrderCursorError,
   listOrders,
+  type OrderChargeStatus,
   type OrderListArgs,
   type OrderPage,
   type OrderRow,
@@ -137,11 +139,28 @@ const OrderStatusEnumFilterInput = builder.inputType("OrderStatusEnumFilterInput
   }),
 });
 
-// Saleor's OrderWhereInput reduced to the status filter the dashboard uses (PLAN M6 decision 3).
+const OrderChargeStatusEnumFilterInput = builder.inputType("OrderChargeStatusEnumFilterInput", {
+  description: "Filter by charge status.",
+  fields: (t) => ({
+    eq: t.field({ type: OrderChargeStatusEnum, description: "The value equal to." }),
+    oneOf: t.field({ type: [OrderChargeStatusEnum], description: "The value included in." }),
+  }),
+});
+
+// Saleor's OrderWhereInput reduced to the filters the dashboard and the assistant use (PLAN M6
+// decision 3, ADR-0017 §4).
 const OrderWhereInput = builder.inputType("OrderWhereInput", {
   fields: (t) => ({
     ids: t.idList({ description: "Filter by order IDs." }),
     status: t.field({ type: OrderStatusEnumFilterInput, description: "Filter by order status." }),
+    createdAt: t.field({
+      type: DateTimeRangeInput,
+      description: "Filter order by created at date.",
+    }),
+    chargeStatus: t.field({
+      type: OrderChargeStatusEnumFilterInput,
+      description: "Filter by charge status.",
+    }),
   }),
 });
 
@@ -227,8 +246,7 @@ builder.objectField(UserType, "orders", (t) =>
       },
       resolve: async (user, { where, ...args }, ctx, info) => {
         if (ctx.user?.id !== user.id) {
-          const granted = ctx.user?.isStaff ? await ctx.permissions() : [];
-          if (!granted.includes("MANAGE_ORDERS")) {
+          if (!(await hasPermission(ctx, "MANAGE_ORDERS"))) {
             throw permissionDenied(["OWNER", "MANAGE_ORDERS"]);
           }
         }
@@ -281,6 +299,15 @@ builder.queryField("orders", (t) =>
                   ? {
                       eq: where.status.eq as OrderStatus | null | undefined,
                       oneOf: where.status.oneOf as OrderStatus[] | null | undefined,
+                    }
+                  : undefined,
+                createdAt: where.createdAt
+                  ? { gte: where.createdAt.gte, lte: where.createdAt.lte }
+                  : undefined,
+                chargeStatus: where.chargeStatus
+                  ? {
+                      eq: where.chargeStatus.eq as OrderChargeStatus | null | undefined,
+                      oneOf: where.chargeStatus.oneOf as OrderChargeStatus[] | null | undefined,
                     }
                   : undefined,
               }

@@ -6,6 +6,7 @@ import {
   listOrders,
   type OrderListArgs,
   type OrderSortField,
+  type OrderWhere,
 } from "./index.ts";
 
 // The staff orders list against the real (test) database (M6.1).
@@ -26,6 +27,7 @@ type Seed = {
   status?: "UNFULFILLED" | "PARTIALLY_FULFILLED" | "FULFILLED" | "CANCELED";
   total?: number;
   charged?: number;
+  refunded?: number;
   createdAt?: string;
 };
 
@@ -56,6 +58,7 @@ async function seedOrder(seed: Seed) {
       name: "Manual",
       currency: "MNT",
       chargedAmount: seed.charged,
+      refundedAmount: seed.refunded ?? 0,
       idempotencyKey: crypto.randomUUID(),
     });
   }
@@ -155,6 +158,55 @@ describe("listOrders", () => {
         (r) => r.node.id,
       ),
     ).toEqual([first.id]);
+  });
+
+  it("filters by creation date with inclusive, optional bounds", async () => {
+    await seedOrder({ email: "early@example.com", createdAt: "2026-01-02T10:00:00.000000Z" });
+    await seedOrder({ email: "middle@example.com", createdAt: "2026-01-02T11:00:00.000000Z" });
+    await seedOrder({ email: "late@example.com", createdAt: "2026-01-02T12:00:00.000000Z" });
+    const emails = async (where: OrderWhere) =>
+      (await listOrders(db, { first: 10, where })).rows.map((row) => row.node.userEmail);
+
+    // Each bound alone, then both: boundaries are inclusive, and the default sort is number DESC.
+    expect(await emails({ createdAt: { gte: new Date("2026-01-02T11:00:00.000Z") } })).toEqual([
+      "late@example.com",
+      "middle@example.com",
+    ]);
+    expect(await emails({ createdAt: { lte: new Date("2026-01-02T11:00:00.000Z") } })).toEqual([
+      "middle@example.com",
+      "early@example.com",
+    ]);
+    expect(
+      await emails({
+        createdAt: {
+          gte: new Date("2026-01-02T11:00:00.000Z"),
+          lte: new Date("2026-01-02T12:00:00.000Z"),
+        },
+      }),
+    ).toEqual(["late@example.com", "middle@example.com"]);
+  });
+
+  it("filters by charge status as Order.chargeStatus computes it", async () => {
+    const none = await seedOrder({ email: "none@example.com" });
+    const partial = await seedOrder({ email: "partial@example.com", charged: 400 });
+    // A refund counts: 1200 charged − 200 refunded is the 1000 total.
+    const full = await seedOrder({ email: "full@example.com", charged: 1200, refunded: 200 });
+    const over = await seedOrder({ email: "over@example.com", charged: 1500 });
+    const free = await seedOrder({ email: "free@example.com", total: 0 });
+    const ids = async (where: OrderWhere) =>
+      (await listOrders(db, { first: 10, where })).rows.map((row) => row.node.id);
+
+    expect(await ids({ chargeStatus: { eq: "NONE" } })).toEqual([none.id]);
+    expect(await ids({ chargeStatus: { eq: "PARTIAL" } })).toEqual([partial.id]);
+    // A 0 ₮ order with no transactions is FULL, and so is the refunded one.
+    expect(await ids({ chargeStatus: { eq: "FULL" } })).toEqual([free.id, full.id]);
+    expect(await ids({ chargeStatus: { eq: "OVERCHARGED" } })).toEqual([over.id]);
+    expect(await ids({ chargeStatus: { oneOf: ["NONE", "PARTIAL"] } })).toEqual([
+      partial.id,
+      none.id,
+    ]);
+    // `eq` wins over `oneOf`, as the status filter does (Saleor's filter_where_by_value_field).
+    expect(await ids({ chargeStatus: { eq: "NONE", oneOf: ["FULL"] } })).toEqual([none.id]);
   });
 
   it("rejects a cursor that doesn't belong to the sort", async () => {

@@ -205,6 +205,143 @@ enum AddressTypeEnum {
   SHIPPING
 }
 
+"""Represents app data."""
+type App implements Node {
+  """The date and time when the app was created."""
+  created: DateTime
+
+  """The ID of the app."""
+  id: ID!
+
+  """Determine if app will be set active or not."""
+  isActive: Boolean
+
+  """Name of the app."""
+  name: String
+
+  """List of the app's permissions."""
+  permissions: [Permission!]
+
+  """
+  Last 4 characters of the tokens. Requires one of the following permissions: MANAGE_APPS.
+  """
+  tokens: [AppToken!]
+}
+
+"""Activate the app."""
+type AppActivate {
+  app: App
+  errors: [AppError!]!
+}
+
+type AppCountableConnection {
+  edges: [AppCountableEdge!]!
+  pageInfo: PageInfo!
+
+  """A total count of items in the collection."""
+  totalCount: Int
+}
+
+type AppCountableEdge {
+  cursor: String!
+  node: App!
+}
+
+"""Creates a new app."""
+type AppCreate {
+  app: App
+
+  """The newly created authentication token."""
+  authToken: String
+  errors: [AppError!]!
+}
+
+"""Deactivate the app."""
+type AppDeactivate {
+  app: App
+  errors: [AppError!]!
+}
+
+"""Deletes an app."""
+type AppDelete {
+  app: App
+  errors: [AppError!]!
+}
+
+"""Represents an error in the input of a mutation."""
+type AppError {
+  """The error code."""
+  code: AppErrorCode!
+
+  """
+  Name of a field that caused the error. A value of `null` indicates that the error isn't associated with a particular field.
+  """
+  field: String
+
+  """The error message."""
+  message: String!
+
+  """List of permissions which causes the error."""
+  permissions: [PermissionEnum!]
+}
+
+enum AppErrorCode {
+  INVALID
+  INVALID_PERMISSION
+  NOT_FOUND
+  OUT_OF_SCOPE_PERMISSION
+  REQUIRED
+}
+
+input AppInput {
+  """Name of the app."""
+  name: String
+
+  """List of permission code names to assign to this app."""
+  permissions: [PermissionEnum!]
+}
+
+"""Represents token data."""
+type AppToken implements Node {
+  """Last 4 characters of the token."""
+  authToken: String
+
+  """The ID of the app token."""
+  id: ID!
+
+  """Name of the authenticated token."""
+  name: String
+}
+
+"""Creates a new token."""
+type AppTokenCreate {
+  appToken: AppToken
+
+  """The newly created authentication token."""
+  authToken: String
+  errors: [AppError!]!
+}
+
+"""Deletes an authentication token."""
+type AppTokenDelete {
+  appToken: AppToken
+  errors: [AppError!]!
+}
+
+input AppTokenInput {
+  """ID of app."""
+  app: ID!
+
+  """Name of the token."""
+  name: String
+}
+
+"""Updates an existing app."""
+type AppUpdate {
+  app: App
+  errors: [AppError!]!
+}
+
 type BulkStockError {
   """The error code."""
   code: ProductErrorCode!
@@ -1777,6 +1914,65 @@ type Mutation {
   ): AccountUpdate!
 
   """
+  Activate the app. Requires one of the following permissions: MANAGE_APPS.
+  """
+  appActivate(
+    """ID of the app."""
+    id: ID!
+  ): AppActivate!
+
+  """
+  Creates a new app. Requires one of the following permissions: MANAGE_APPS.
+  """
+  appCreate(
+    """Fields required to create an app."""
+    input: AppInput!
+  ): AppCreate!
+
+  """
+  Deactivate the app. Requires one of the following permissions: MANAGE_APPS.
+  """
+  appDeactivate(
+    """ID of the app."""
+    id: ID!
+  ): AppDeactivate!
+
+  """
+  Deletes an app. Requires one of the following permissions: MANAGE_APPS.
+  """
+  appDelete(
+    """ID of the app."""
+    id: ID!
+  ): AppDelete!
+
+  """
+  Creates a new token. Requires one of the following permissions: MANAGE_APPS.
+  """
+  appTokenCreate(
+    """Fields required to create a new auth token."""
+    input: AppTokenInput!
+  ): AppTokenCreate!
+
+  """
+  Deletes an authentication token assigned to app. Requires one of the following permissions: MANAGE_APPS.
+  """
+  appTokenDelete(
+    """ID of an auth token to delete."""
+    id: ID!
+  ): AppTokenDelete!
+
+  """
+  Updates an existing app. Requires one of the following permissions: MANAGE_APPS.
+  """
+  appUpdate(
+    """ID of the app."""
+    id: ID!
+
+    """Fields required to update an app."""
+    input: AppInput!
+  ): AppUpdate!
+
+  """
   Deletes categories.
   
   Requires one of the following permissions: MANAGE_PRODUCTS.
@@ -2805,6 +3001,15 @@ enum OrderChargeStatusEnum {
   PARTIAL
 }
 
+"""Filter by charge status."""
+input OrderChargeStatusEnumFilterInput {
+  """The value equal to."""
+  eq: OrderChargeStatusEnum
+
+  """The value included in."""
+  oneOf: [OrderChargeStatusEnum!]
+}
+
 type OrderCountableConnection {
   edges: [OrderCountableEdge!]!
   pageInfo: PageInfo!
@@ -3100,6 +3305,12 @@ input OrderStatusEnumFilterInput {
 }
 
 input OrderWhereInput {
+  """Filter by charge status."""
+  chargeStatus: OrderChargeStatusEnumFilterInput
+
+  """Filter order by created at date."""
+  createdAt: DateTimeRangeInput
+
   """Filter by order IDs."""
   ids: [ID!]
 
@@ -3317,6 +3528,7 @@ type Permission {
 
 enum PermissionEnum {
   HANDLE_PAYMENTS
+  MANAGE_APPS
   MANAGE_CHECKOUTS
   MANAGE_MENUS
   MANAGE_ORDERS
@@ -3933,6 +4145,19 @@ input ProductWhereInput {
 }
 
 type Query {
+  """
+  Look up an app by ID. Requires one of the following permissions: MANAGE_APPS.
+  """
+  app(
+    """ID of the app."""
+    id: ID!
+  ): App
+
+  """
+  List of the apps. Requires one of the following permissions: MANAGE_APPS.
+  """
+  apps(after: String, before: String, first: Int, last: Int): AppCountableConnection
+
   """List of the shop's categories."""
   categories(
     after: String

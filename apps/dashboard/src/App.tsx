@@ -11,6 +11,7 @@ import ExitFormDialogProvider from "./components/Form/ExitFormDialogProvider";
 import { PlaceholderPage } from "./components/PlaceholderPage/PlaceholderPage";
 import { CONFIGURATION_PERMISSIONS } from "./components/Sidebar/menu/hooks/useMenuStructure";
 import { CustomerSection } from "./customers";
+import { ExtensionsSection } from "./extensions";
 import { sectionNames } from "./intl";
 import { ModelingSection } from "./modeling";
 import { NotFound } from "./NotFound";
@@ -102,6 +103,14 @@ function Dashboard() {
             element={
               <SectionRoute permissions={["MANAGE_MENUS"]}>
                 <StructuresSection />
+              </SectionRoute>
+            }
+          />
+          <Route
+            path="/extensions/*"
+            element={
+              <SectionRoute permissions={["MANAGE_APPS"]}>
+                <ExtensionsSection />
               </SectionRoute>
             }
           />

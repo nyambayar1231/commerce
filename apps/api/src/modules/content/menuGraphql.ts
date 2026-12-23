@@ -6,7 +6,7 @@ import { builder } from "../../graphql/builder.ts";
 import type { Context } from "../../graphql/context.ts";
 import { decodeGlobalId, fromGlobalId, nodesNotFound, toGlobalId } from "../../graphql/globalId.ts";
 import { isEdgesRequested, validatePagination } from "../../graphql/pagination.ts";
-import { requirePermission } from "../../graphql/permissions.ts";
+import { hasPermission, requirePermission } from "../../graphql/permissions.ts";
 import { CollectionType } from "../catalog/collectionGraphql.ts";
 import { CategoryType, OrderDirection } from "../catalog/graphql.ts";
 import { type CollectionRow, InvalidCursorError, isCollectionPublished } from "../catalog/index.ts";
@@ -122,7 +122,7 @@ function menuLoaders(ctx: Context): MenuLoaders {
 }
 
 async function seesPermission(ctx: Context, permission: "MANAGE_PRODUCTS" | "MANAGE_PAGES") {
-  return Boolean(ctx.user?.isStaff) && (await ctx.permissions()).includes(permission);
+  return hasPermission(ctx, permission);
 }
 
 // The refs come first so Menu and MenuItem can refer to each other.

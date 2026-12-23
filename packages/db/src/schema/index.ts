@@ -1,5 +1,6 @@
 // Every table, one file per owning module. drizzle-kit reads this file to generate migrations.
 
+export * from "./app.ts";
 export * from "./catalog.ts";
 export * from "./checkout.ts";
 export * from "./content.ts";

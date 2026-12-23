@@ -4,6 +4,7 @@ import { sql } from "drizzle-orm";
 import { GraphQLError } from "graphql";
 import { createYoga, maskError, useReadinessCheck } from "graphql-yoga";
 import { clientIpOf, type ServerContext } from "./clientIp.ts";
+import { useQueryOnlyApps } from "./graphql/appRequests.ts";
 import { type Context, createContext } from "./graphql/context.ts";
 import { schema } from "./graphql/schema.ts";
 import { logger } from "./logger.ts";
@@ -114,6 +115,8 @@ export function createApp(
       // CSRF: rejects requests a browser could send cross-site without a CORS preflight
       // (GET, or POST with a form/text content type) unless they carry this header.
       useCSRFPrevention({ requestHeaders: ["x-graphql-yoga-csrf"] }),
+      // App tokens may only run queries (ADR-0017).
+      useQueryOnlyApps(),
       {
         onResponse: ({ request, response }) => {
           for (const cookie of cookiesByRequest.get(request) ?? []) {

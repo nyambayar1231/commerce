@@ -3,6 +3,7 @@
 import { useIntl } from "react-intl";
 
 import { useUser } from "../../../../auth/AuthProvider";
+import { ExtensionsIcon } from "../../../../extensions/components/ExtensionsIcon/ExtensionsIcon";
 import type { PermissionEnum } from "../../../../graphql/types.generated";
 import { ConfigurationIcon } from "../../../../icons/Configuration";
 import { CustomersIcon } from "../../../../icons/Customers";
@@ -132,6 +133,16 @@ export function useMenuStructure(): SidebarMenuItem[] {
       id: "modeling",
       url: "/models/",
       type: "itemGroup",
+    },
+    {
+      // Saleor places its Extensions group between Modeling and Configuration; ours has the
+      // installed list only (no Explore), so it is a plain item.
+      icon: renderIcon(<ExtensionsIcon />),
+      label: intl.formatMessage(sectionNames.extensions),
+      id: "extensions",
+      url: "/extensions",
+      permissions: ["MANAGE_APPS"],
+      type: "item",
     },
     {
       icon: renderIcon(<ConfigurationIcon />),

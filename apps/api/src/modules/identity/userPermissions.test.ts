@@ -54,6 +54,7 @@ describe("me.userPermissions", () => {
         { code: "HANDLE_PAYMENTS" },
         { code: "MANAGE_PAGES" },
         { code: "MANAGE_MENUS" },
+        { code: "MANAGE_APPS" },
       ],
     });
   });

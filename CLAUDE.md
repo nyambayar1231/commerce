@@ -80,8 +80,8 @@ In short:
 
 - Package manager: `pnpm` workspaces; task runner: Turborepo.
 - Language: TypeScript (strict) everywhere. Node 22 LTS.
-- Layout: `apps/api`, `apps/dashboard`, `apps/storefront`, `packages/*` (only when shared code
-  actually exists).
+- Layout: `apps/api`, `apps/dashboard`, `apps/storefront`, `apps/assistant-mcp` (the owner
+  assistant's MCP server, ADR-0017), `packages/*` (only when shared code actually exists).
 - Backend modules: `apps/api/src/modules/<module>/`; other modules import only from a module's
   `index.ts`. A module never writes another module's tables.
 - Database: `packages/db` (`@commerce/db`), Drizzle ORM + postgres.js (ADR-0011). Domain
@@ -99,7 +99,8 @@ In short:
   Shared configs in `packages/tsconfig` (`base`, `node`, `react`).
 - Dependencies are pinned to exact versions (`pnpm add --save-exact`).
 - Generated, committed files — never edit by hand: `apps/api/schema.graphql` (`pnpm schema:print`),
-  `apps/dashboard/src/graphql/*.generated.ts` and `apps/storefront/src/gql/**` (`pnpm codegen`),
+  `apps/dashboard/src/graphql/*.generated.ts`, `apps/storefront/src/gql/**` and
+  `apps/assistant-mcp/src/gql/**` (`pnpm codegen`),
   `apps/dashboard/locale/defaultMessages.json` (`pnpm extract-messages`),
   `packages/db/drizzle/**` (drizzle-kit; custom migrations are written inside the generated file).
 - GraphQL naming: Saleor's names by default; any deviation goes in ARCHITECTURE §4's

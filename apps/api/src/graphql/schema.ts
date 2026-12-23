@@ -18,6 +18,7 @@ import "../modules/identity/graphql.ts";
 import "../modules/identity/accountSettingsGraphql.ts";
 import "../modules/identity/customerGraphql.ts";
 import "../modules/identity/addressGraphql.ts";
+import "../modules/app/graphql.ts";
 import "../modules/inventory/graphql.ts";
 import "../modules/orders/graphql.ts";
 import "../modules/orders/orderListGraphql.ts";

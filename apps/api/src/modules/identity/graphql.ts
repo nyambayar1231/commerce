@@ -43,7 +43,7 @@ import {
 // an HttpOnly cookie, so `tokenCreate` returns no token, and `logout` is ours.
 
 // Saleor's PermissionEnum, limited to our closed set (ARCHITECTURE.md §8).
-const PermissionEnum = builder.enumType("PermissionEnum", { values: PERMISSIONS });
+export const PermissionEnum = builder.enumType("PermissionEnum", { values: PERMISSIONS });
 
 // Saleor's UserPermission (saleor/graphql/account/types.py); its `sourcePermissionGroups` is added
 // when the staff pages (admin phase) need it.
@@ -428,7 +428,7 @@ builder.mutationField("setPassword", (t) =>
 // deprecated `*Errors` payload fields are left out.
 
 // Saleor's Permission (saleor/graphql/core/types/common.py).
-const PermissionType = builder.objectRef<Permission>("Permission").implement({
+export const PermissionType = builder.objectRef<Permission>("Permission").implement({
   description: "Represents a permission object in a friendly form.",
   fields: (t) => ({
     code: t.field({

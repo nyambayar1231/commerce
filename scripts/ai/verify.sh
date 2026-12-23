@@ -72,7 +72,7 @@ if [[ "$quick" == 0 ]]; then
 
   # Generated files must match their sources: regenerating them changes nothing. Compared by
   # content before and after, so a worker's uncommitted (but correct) regeneration passes too.
-  generated=(apps/api/schema.graphql apps/dashboard/src/graphql apps/dashboard/locale/defaultMessages.json apps/storefront/src/gql)
+  generated=(apps/api/schema.graphql apps/dashboard/src/graphql apps/dashboard/locale/defaultMessages.json apps/storefront/src/gql apps/assistant-mcp/src/gql)
   generated_hash() { (cd "$dir" && find "${generated[@]}" -type f 2>/dev/null | LC_ALL=C sort | xargs shasum 2>/dev/null); }
   before="$(generated_hash)"
   step schema-print "$PNPM" schema:print

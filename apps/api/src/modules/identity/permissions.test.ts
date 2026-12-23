@@ -92,7 +92,7 @@ describe("permission tables", () => {
     const groupId = await createGroup("Catalog", []);
     await expect(
       db.$client.unsafe(
-        "INSERT INTO permission_group_permission (group_id, code) VALUES ($1, 'MANAGE_APPS')",
+        "INSERT INTO permission_group_permission (group_id, code) VALUES ($1, 'MANAGE_NOTHING')",
         [groupId],
       ),
     ).rejects.toThrow(/invalid input value for enum permission/);
