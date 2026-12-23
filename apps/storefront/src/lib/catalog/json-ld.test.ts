@@ -10,7 +10,7 @@ const inStockVariant: ProductView["variants"][number] = {
   id: "variant-1",
   name: "Улаан",
   sku: "NS-01",
-  price: "₮\u00a025,000",
+  price: "25,000₮",
   priceAmount: 25000,
   stock: "lowStock",
   quantity: 3,
@@ -21,7 +21,7 @@ const outOfStockVariant: ProductView["variants"][number] = {
   id: "variant-2",
   name: "Цагаан",
   sku: null,
-  price: "₮\u00a0800,000",
+  price: "800,000₮",
   priceAmount: 800000,
   stock: "outOfStock",
   quantity: null,
@@ -47,7 +47,7 @@ const product: ProductView = {
     },
   ],
   variants: [inStockVariant, outOfStockVariant],
-  priceRange: { min: "₮\u00a025,000", max: "₮\u00a0800,000" },
+  priceRange: { min: "25,000₮", max: "800,000₮" },
 };
 
 const BASE = "https://dino-craft.lol";

@@ -3,13 +3,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { type ReactNode, Suspense } from "react";
+import { Button } from "@/components/ui/button";
 import { addToCart } from "@/lib/cart/actions";
 import type { RawSearchParams } from "@/lib/catalog/listing-params";
 import { parseSearchPageParams, searchProducts } from "@/lib/catalog/search";
 import { Pagination } from "@/ui/components/pagination";
 import { ProductGrid } from "@/ui/components/plp/product-grid";
 import { ProductsGridSkeleton } from "@/ui/components/plp/products-grid-skeleton";
-import { buttonClassName } from "@/ui/components/ui/button";
 
 // Product search (ARCHITECTURE §10.4, §10.7): dynamic and `noindex`, uncached through
 // `sessionQuery`. An empty `q` makes no API call — the page shows the search prompt instead.
@@ -40,7 +40,11 @@ export default function SearchPage({ searchParams }: { searchParams: SearchParam
 
 /** The results for the current `q`: the count, the grid, the pagination — or the prompt or the empty state. */
 async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
-  const [t, search] = await Promise.all([getTranslations("search"), searchParams]);
+  const [t, tPlp, search] = await Promise.all([
+    getTranslations("search"),
+    getTranslations("plp"),
+    searchParams,
+  ]);
   const { q, after, before } = parseSearchPageParams(search);
 
   if (q === null) return <SearchPrompt title={t("promptTitle")} body={t("promptBody")} />;
@@ -75,6 +79,8 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
       </div>
       <div className="w-full">
         <div className="container-content py-8">
+          {/* The cards' h3 need an h2 above them (system.md §2: one h1 per page). */}
+          <h2 className="sr-only">{tPlp("resultsHeading")}</h2>
           <ProductGrid items={listing.items} addAction={addToCart} />
           <Pagination previousHref={previousHref} nextHref={nextHref} />
         </div>
@@ -125,12 +131,9 @@ function SearchEmpty({
   return (
     <SearchMessage title={title} body={body}>
       <div className="flex flex-col justify-center gap-3 sm:flex-row">
-        <Link
-          href="/products"
-          className={buttonClassName({ asLink: true, className: "rounded-lg px-6 py-3" })}
-        >
-          {browseAll}
-        </Link>
+        <Button asChild>
+          <Link href="/products">{browseAll}</Link>
+        </Button>
       </div>
     </SearchMessage>
   );

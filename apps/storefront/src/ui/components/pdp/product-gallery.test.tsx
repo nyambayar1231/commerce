@@ -35,6 +35,14 @@ function renderGallery(images: ProductViewImage[]) {
 }
 
 describe("ProductGallery", () => {
+  it("caps the no-photo band instead of filling the screen", () => {
+    renderGallery([]);
+    const label = screen.getByText("Зураг байхгүй");
+    const band = label.parentElement;
+    expect(band?.className).toContain("max-h-96");
+    expect(band?.className).not.toContain("aspect-square");
+  });
+
   it("opens the viewer on a stage click and shows the 2048 image", () => {
     renderGallery([image("m1"), image("m2")]);
     expect(screen.queryByRole("dialog", { hidden: true })).toBeNull();

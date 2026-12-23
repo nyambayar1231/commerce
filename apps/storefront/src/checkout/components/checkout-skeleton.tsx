@@ -4,6 +4,7 @@
 import { CheckoutFrame } from "./checkout-frame";
 
 const bar = "animate-pulse rounded bg-muted";
+const well = "animate-pulse rounded-card bg-muted";
 
 /** Placeholder for the checkout's data island: the two columns at about their real size. */
 export function CheckoutSkeleton() {
@@ -14,7 +15,7 @@ export function CheckoutSkeleton() {
           <div className={`${bar} h-6 w-40`} />
           {[0, 1].map((row) => (
             <div key={row} className="flex gap-4">
-              <div className={`${bar} h-20 w-16`} />
+              <div className={`${well} size-16`} />
               <div className="flex-1 space-y-2">
                 <div className={`${bar} h-4 w-3/4`} />
                 <div className={`${bar} h-3 w-1/3`} />

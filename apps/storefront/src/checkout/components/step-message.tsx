@@ -27,7 +27,10 @@ export function StepMessage({ message }: { message?: CheckoutErrorKey }) {
             <p>{t(message)}</p>
             {CART_FIX.has(message) ? (
               <p>
-                <Link href="/cart" className="font-medium underline underline-offset-2">
+                <Link
+                  href="/cart"
+                  className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
+                >
                   {t("goToCart")}
                 </Link>
               </p>

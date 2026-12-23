@@ -1,6 +1,7 @@
 // View models of `src/lib/content` (ARCHITECTURE §10.3): what `src/ui` may import from here.
 
 import type { ProductCardView } from "@/lib/catalog/types";
+import type { ObjectKind } from "@/ui/weightless/kinds";
 
 /**
  * One rendered EditorJS block. Every `html` is already sanitized to the inline allowlist in
@@ -35,5 +36,17 @@ export type FeaturedCollectionView = {
   items: ProductCardView[];
 };
 
-/** One home category tile: a top-level category's name and slug. */
-export type CategoryTileView = { name: string; slug: string };
+/** One home category tile: a top-level category's name, link and product count. */
+export type CategoryTileView = {
+  name: string;
+  href: string;
+  productCount: number;
+  /** The drawn object that stands for the category; `null` when none fits. */
+  object: ObjectKind | null;
+};
+
+/**
+ * The delivery strip's price (M17.4c): free delivery, or the shop's cheapest shipping price
+ * already formatted (`formatMoney`), with `from` true when the methods' prices differ.
+ */
+export type DeliveryPriceView = { kind: "free" } | { kind: "price"; price: string; from: boolean };

@@ -18,15 +18,15 @@ export function CartButton({ count }: { count: number }) {
       onClick={open}
       aria-haspopup="dialog"
       data-testid="CartNavItem"
-      className="relative inline-flex h-10 w-10 items-center justify-center rounded-md transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className="relative inline-flex size-11 items-center justify-center rounded-button transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
-      <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+      <ShoppingBag className="size-5" aria-hidden="true" />
       {count > 0 && (
         <span
           // A changed key remounts the badge, which restarts its CSS animation.
           key={count}
           aria-hidden="true"
-          className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 animate-cart-badge-pop items-center justify-center rounded-full bg-foreground px-1 text-[10px] font-medium text-background"
+          className="absolute -right-1 -top-1 flex h-5 min-w-5 animate-cart-badge-pop items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground"
         >
           {count > 9 ? "9+" : count}
         </span>
@@ -38,5 +38,5 @@ export function CartButton({ count }: { count: number }) {
 
 /** Same size as `CartButton`, for the header slot's Suspense fallback. */
 export function CartButtonSkeleton() {
-  return <div aria-hidden="true" className="h-10 w-10 animate-pulse rounded-md bg-muted" />;
+  return <div aria-hidden="true" className="size-11 animate-pulse rounded-button bg-muted" />;
 }

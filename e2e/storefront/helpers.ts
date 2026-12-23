@@ -119,7 +119,18 @@ export async function checkAxe(page: Page, label: string) {
   // The shop name streams in after the shell (Suspense): axe must not read the empty fallback.
   await page.waitForLoadState("load");
   await expect
-    .poll(async () => (await page.locator('a[href="/"]').allTextContents()).every((t) => t.trim()))
+    .poll(() =>
+      // The shop's name is text or, for the name the logo spells, a labelled drawing.
+      page
+        .locator('a[href="/"]')
+        .evaluateAll((links) =>
+          links.every(
+            (link) =>
+              link.textContent?.trim() ||
+              link.querySelector("svg[role=img]")?.getAttribute("aria-label"),
+          ),
+        ),
+    )
     .toBe(true);
   // After a client-side navigation Next sets the new <title> a moment later (streamed metadata).
   await expect(page).toHaveTitle(/\S/);

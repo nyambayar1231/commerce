@@ -26,15 +26,15 @@ export function CheckoutHeaderFrame({
     <header className="bg-background md:border-b md:border-border">
       <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 md:pb-4 md:pt-4 lg:px-8">
         <div className="flex items-center justify-between">
-          <Link href="/" className="flex items-center text-xl font-semibold text-foreground">
+          <Link href="/" className="flex items-center font-display text-lg font-black text-primary">
             {shopName}
           </Link>
 
           {steps}
 
           <div className="flex items-center gap-1.5 text-muted-foreground">
-            <Lock className="h-3.5 w-3.5" />
-            <span className="text-xs">{t("checkout.secureCheckout")}</span>
+            <Lock className="size-4" />
+            <span className="text-sm">{t("checkout.secureCheckout")}</span>
           </div>
         </div>
         {mobileSteps}

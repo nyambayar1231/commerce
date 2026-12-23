@@ -96,10 +96,50 @@ re-checks every failure. How to run it: [testing.md](testing.md); the journeys:
 ## Browser checks
 
 The implementer may check its own UI work with `browse` (OpenCode's Chrome driver, through its
-paired extension in your Chrome) since 2026-11-18: the server is declared in `.opencode/opencode.json`
+paired extension in your Chrome) since 2026-11-18, and with agent-browser first since 2026-12-09
+(below): the server is declared in `.opencode/opencode.json`
 (workers don't read the global config) and `browse_*` is allowed in the agent's permissions, while
 OpenCode's `execute` stays denied. The rules are in AGENTS.md ("Browser checks"). The lead still
 checks every UI step in Claude in Chrome before committing.
+
+## Researchers' browser: agent-browser
+
+Since 2026-12-09 (owner request) the **researcher** browses with
+[agent-browser](https://github.com/vercel-labs/agent-browser) (Vercel Labs, Apache-2.0): a native
+CLI that drives a headless Chrome for Testing of its own, one shell command at a time. Why it
+replaced `browse` as the first choice:
+
+- **Phone views work.** `set device "iPhone 14"` is a plain argument; `browse_emulate` lost its
+  viewport object in the tool transport, which left three research briefs without phone views.
+- **Fewer tokens.** `snapshot -i -c` lists only the controls, with short refs (`@e3`), and `read`
+  returns a page's text (the rendered DOM after `open`, so JavaScript shops such as shoppy.mn
+  read fine). Output is capped at 30,000 characters a command.
+- **Isolation.** Its own browser and one session per worker (`AGENT_BROWSER_SESSION` = the worker
+  name, set by `spawn.sh`; `stop.sh` closes it), not the owner's signed-in Chrome.
+
+`browse` stays as the fallback for sites that block a headless browser (Cloudflare, Akamai). The
+researcher's rules (`.opencode/agents/researcher.md`) allow `agent-browser *` and deny attaching to
+another browser or session, sign-ins and stored state, downloads and uploads, plugins, its AI chat
+and MCP server, setup commands, and shell chaining or redirection. Like every guardrail here, these
+are glob rules on the command line, not a sandbox.
+
+Install (once per machine, checked by `doctor.sh`):
+
+```
+npm install -g agent-browser@0.45.0
+agent-browser install        # Chrome for Testing, ~190 MB in ~/.agent-browser/browsers
+```
+
+**Tester and implementer** (owner, 2026-12-09): they also work in agent-browser first, but
+`spawn.sh` locks their browser to `localhost` (`AGENT_BROWSER_ALLOWED_DOMAINS`; their rules deny
+overriding it), and they must **also verify in the owner's real Chrome** with `browse`:
+
+- The tester walks every journey in agent-browser (J7 mobile width included), then repeats every
+  FAIL and BLOCKED step and J2 end to end in the owner's Chrome ("Real Chrome check" in its report).
+- The implementer checks the storefront at 390 and 1440 px in agent-browser, then the same pages,
+  and dashboard pages (they need the owner's signed-in session), in the owner's Chrome
+  (AGENTS.md "Browser checks").
+- Phone widths are agent-browser only: `browse_emulate` drops the viewport.
 
 ## Development phases (owner priority)
 

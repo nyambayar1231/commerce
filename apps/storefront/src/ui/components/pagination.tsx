@@ -3,7 +3,8 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { buttonClassName } from "@/ui/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface PaginationProps {
   /** `?before=<startCursor>` with the filters kept, or null when no page is before this one. */
@@ -15,34 +16,43 @@ interface PaginationProps {
 /**
  * Cursor pagination as previous/next links inside a labelled nav. Rendered as a server
  * component: the island builds both hrefs, and a direction without a page is a disabled span
- * (`buttonClassName`'s `aria-disabled:` styles), not a link. Hidden when there is only one page.
+ * (a button's `aria-disabled:` styles on a non-link), not a link. Hidden when there is only one page.
  */
 export function Pagination({ previousHref, nextHref }: PaginationProps) {
   const t = useTranslations("pagination");
   if (previousHref === null && nextHref === null) return null;
 
-  const linkClassName = buttonClassName({ asLink: true, className: "px-4 py-2" });
+  const linkClassName = buttonVariants({ variant: "outline" });
+  // The button greys a link out through `[a]:aria-disabled`; a span needs the same look itself.
+  const disabledClassName = cn(
+    linkClassName,
+    "aria-disabled:pointer-events-none aria-disabled:bg-muted aria-disabled:text-muted-foreground",
+  );
 
   return (
     <nav className="flex items-center justify-center gap-x-4 px-4 pt-12" aria-label={t("label")}>
       {previousHref === null ? (
-        <span aria-disabled="true" className={linkClassName}>
+        <span aria-disabled="true" className={disabledClassName}>
           {t("previous")}
         </span>
       ) : (
-        <Link href={previousHref} className={linkClassName} rel="prev">
-          {t("previous")}
-        </Link>
+        <Button asChild variant="outline">
+          <Link href={previousHref} rel="prev">
+            {t("previous")}
+          </Link>
+        </Button>
       )}
 
       {nextHref === null ? (
-        <span aria-disabled="true" className={linkClassName}>
+        <span aria-disabled="true" className={disabledClassName}>
           {t("next")}
         </span>
       ) : (
-        <Link href={nextHref} className={linkClassName} rel="next">
-          {t("next")}
-        </Link>
+        <Button asChild variant="outline">
+          <Link href={nextHref} rel="next">
+            {t("next")}
+          </Link>
+        </Button>
       )}
     </nav>
   );

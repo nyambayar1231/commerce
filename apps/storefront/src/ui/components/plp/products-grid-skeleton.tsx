@@ -17,9 +17,9 @@ export function ProductsGridSkeleton({
   itemCount = LISTING_PAGE_SIZE,
 }: ProductsGridSkeletonProps) {
   return (
-    <div className={cn("container-content py-8", className)}>
+    <div className={cn("container-wide py-8", className)}>
       <div
-        className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6"
+        className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 md:gap-x-5 md:gap-y-12 lg:grid-cols-4"
         data-testid="ProductListSkeleton"
       >
         {Array.from({ length: itemCount }).map((_, i) => (
@@ -28,11 +28,11 @@ export function ProductsGridSkeleton({
             key={i}
             className="animate-pulse"
           >
-            <div className="mb-4 aspect-[3/4] rounded-card bg-muted" />
-            <div className="space-y-1.5">
-              <div className="h-4 w-3/4 rounded bg-muted" />
-              <div className="h-4 w-1/2 rounded bg-muted" />
-            </div>
+            <div className="aspect-square rounded-card bg-muted" />
+            <div className="mt-2 h-7 w-24 rounded bg-muted" />
+            <div className="mt-1.5 h-4 w-full rounded bg-muted" />
+            <div className="mt-1.5 h-4 w-2/3 rounded bg-muted" />
+            <div className="mt-3 h-11 rounded-button bg-muted" />
           </div>
         ))}
       </div>

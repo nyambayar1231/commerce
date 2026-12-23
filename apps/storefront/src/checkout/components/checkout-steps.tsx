@@ -32,13 +32,15 @@ export function CheckoutSteps({ variant }: { variant: "desktop" | "mobile" }) {
   if (variant === "mobile") {
     return (
       <nav className="mt-3 md:hidden" aria-label={t("ariaLabel")}>
-        <div className="mb-2 flex items-center justify-between text-xs text-muted-foreground">
+        <div className="mb-2 flex items-center justify-between text-sm text-muted-foreground">
           <span>{t("stepOf", { step: current + 1, total })}</span>
-          <span aria-current="step">{label}</span>
+          <span aria-current="step" className="font-medium text-foreground">
+            {label}
+          </span>
         </div>
         <div className="h-1 overflow-hidden rounded-full bg-muted" aria-hidden="true">
           <div
-            className="h-full bg-foreground transition-all duration-300"
+            className="h-full bg-primary transition-all duration-300"
             style={{ width: `${((current + 1) / total) * 100}%` }}
           />
         </div>
@@ -56,18 +58,22 @@ export function CheckoutSteps({ variant }: { variant: "desktop" | "mobile" }) {
               <>
                 <span
                   className={cn(
-                    "flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium",
+                    "flex size-6 items-center justify-center rounded-full text-sm font-medium",
                     index <= current
-                      ? "bg-foreground text-background"
-                      : "bg-muted text-muted-foreground",
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-secondary text-muted-foreground",
                   )}
                 >
-                  {done ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : index + 1}
+                  {done ? <Check className="size-3.5" aria-hidden="true" /> : index + 1}
                 </span>
                 <span
                   className={cn(
                     "text-sm",
-                    index <= current ? "text-foreground" : "text-muted-foreground",
+                    index === current
+                      ? "font-medium text-foreground"
+                      : index < current
+                        ? "text-foreground"
+                        : "text-muted-foreground",
                   )}
                 >
                   {t(step)}
@@ -77,7 +83,10 @@ export function CheckoutSteps({ variant }: { variant: "desktop" | "mobile" }) {
             return (
               <li key={step} className="flex items-center">
                 {done ? (
-                  <Link href={`/checkout?step=${step}`} className="flex items-center gap-2">
+                  <Link
+                    href={`/checkout?step=${step}`}
+                    className="flex min-h-11 items-center gap-2"
+                  >
                     {body}
                   </Link>
                 ) : (
@@ -91,7 +100,7 @@ export function CheckoutSteps({ variant }: { variant: "desktop" | "mobile" }) {
                 {index < total - 1 ? (
                   <span
                     aria-hidden="true"
-                    className={cn("mx-4 h-px w-8", done ? "bg-foreground" : "bg-border")}
+                    className={cn("mx-4 h-px w-8", done ? "bg-primary" : "bg-border")}
                   />
                 ) : null}
               </li>

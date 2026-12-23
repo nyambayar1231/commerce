@@ -12,8 +12,8 @@ import {
   Field,
   FormError,
   fieldError,
-  linkClassName,
   SubmitButton,
+  standaloneLinkClassName,
 } from "./auth-form-parts";
 
 const idle: AuthActionState = { status: "idle" };
@@ -36,7 +36,7 @@ export function SetPasswordForm({
         <FormError state={state} />
         {state.status === "error" && state.message === "linkInvalid" ? (
           <p className="text-center text-sm">
-            <Link href="/reset-password" className={linkClassName}>
+            <Link href="/reset-password" className={standaloneLinkClassName}>
               {t("setPassword.requestNew")}
             </Link>
           </p>

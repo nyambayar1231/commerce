@@ -6,9 +6,6 @@ fragment ProductCard on Product {
   id
   name
   slug
-  category {
-    name
-  }
   small: thumbnail(size: 256, format: WEBP) {
     url
     alt
@@ -66,11 +63,53 @@ query CategoryBySlug($slug: String!) {
     id
     name
     slug
-    children(first: 50) {
+    ancestors(first: 10) {
       edges {
         node {
           name
           slug
+        }
+      }
+    }
+    children(first: 100) {
+      edges {
+        node {
+          ...CategoryTreeNode
+        }
+      }
+    }
+  }
+}
+
+# The navigation tree (ARCHITECTURE §10.7): three levels, the API's maximum page size.
+# `products(first: 1) { totalCount }` is the published product count of the category and all its
+# descendants; anonymous callers see published products only.
+fragment CategoryTreeNode on Category {
+  name
+  slug
+  products(first: 1) {
+    totalCount
+  }
+}
+
+query CategoryTree {
+  categories(level: 0, first: 100) {
+    edges {
+      node {
+        ...CategoryTreeNode
+        children(first: 100) {
+          edges {
+            node {
+              ...CategoryTreeNode
+              children(first: 100) {
+                edges {
+                  node {
+                    ...CategoryTreeNode
+                  }
+                }
+              }
+            }
+          }
         }
       }
     }
@@ -86,15 +125,6 @@ query CollectionBySlug($slug: String!) {
 }
 
 query FilterOptions {
-  categories(first: 100) {
-    edges {
-      node {
-        name
-        slug
-        level
-      }
-    }
-  }
   collections(first: 100) {
     edges {
       node {

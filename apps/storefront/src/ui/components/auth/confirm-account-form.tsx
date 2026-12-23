@@ -6,8 +6,8 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
+import { Button } from "@/components/ui/button";
 import type { AuthAction, AuthActionState } from "@/lib/auth/types";
-import { buttonClassName } from "@/ui/components/ui/button";
 import { AuthCard, FormError, SubmitButton } from "./auth-form-parts";
 
 const idle: AuthActionState = { status: "idle" };
@@ -32,9 +32,9 @@ export function ConfirmAccountForm({
           {t("confirm.successBody")}
         </p>
         <div className="mt-6">
-          <Link href="/login" className={buttonClassName({ className: "h-12 w-full" })}>
-            {t("confirm.goToSignIn")}
-          </Link>
+          <Button asChild size="lg" className="w-full">
+            <Link href="/login">{t("confirm.goToSignIn")}</Link>
+          </Button>
         </div>
       </AuthCard>
     );

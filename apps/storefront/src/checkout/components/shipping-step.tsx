@@ -49,8 +49,8 @@ function DeliveryMethods({
           <label
             key={method.id}
             className={cn(
-              "flex cursor-pointer items-start gap-3 rounded-lg border p-4",
-              chosen === method.id && "border-foreground",
+              "flex cursor-pointer items-start gap-3 rounded-lg border border-input p-4",
+              chosen === method.id && "border-primary bg-primary/8 ring-1 ring-primary",
               !method.active && "cursor-not-allowed opacity-50",
             )}
           >
@@ -61,20 +61,20 @@ function DeliveryMethods({
               checked={chosen === method.id}
               disabled={!method.active}
               onChange={() => setChosen(method.id)}
-              className="mt-1"
+              className="mt-1 size-4 accent-primary"
             />
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-medium">{method.name}</span>
               {method.message !== "" ? (
-                <span className="block text-xs text-muted-foreground">{method.message}</span>
+                <span className="block text-sm text-muted-foreground">{method.message}</span>
               ) : null}
               {!method.active ? (
-                <span className="block text-xs text-muted-foreground">
+                <span className="block text-sm text-muted-foreground">
                   {t("unavailableMethod")}
                 </span>
               ) : null}
             </span>
-            <span className="text-sm font-medium tabular-nums">{method.price}</span>
+            <span className="text-sm font-bold tabular-nums text-foreground">{method.price}</span>
           </label>
         ))}
       </fieldset>
@@ -130,8 +130,8 @@ export function ShippingStep({
                   onClick={() => setPicked(saved)}
                   aria-pressed={picked?.id === saved.id}
                   className={cn(
-                    "rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    picked?.id === saved.id && "ring-2 ring-foreground",
+                    "rounded-lg text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+                    picked?.id === saved.id && "ring-2 ring-primary",
                   )}
                 >
                   <AddressCard address={saved} />
@@ -148,6 +148,7 @@ export function ShippingStep({
           onDone={noop}
           submitLabel={t("save")}
           pendingLabel={t("saving")}
+          submitVariant={address !== null ? "outline" : "default"}
         />
       </div>
 
@@ -168,7 +169,7 @@ export function ShippingStep({
       <p className="text-sm">
         <Link
           href="/checkout?step=contact"
-          className="text-muted-foreground underline underline-offset-2"
+          className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
         >
           {t("back")}
         </Link>

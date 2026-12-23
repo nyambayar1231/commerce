@@ -1,11 +1,36 @@
 import { mnt } from "@commerce/contracts";
 import { describe, expect, it } from "vitest";
-import { formatDate, formatMoney } from "./format";
+import { countryName, formatDate, formatMoney } from "./format";
+
+describe("countryName", () => {
+  it("gives the Mongolian name for a country code", () => {
+    expect(countryName("MN", "Mongolia")).toBe("Монгол");
+    expect(countryName("CN", "China")).toBe("Хятад");
+  });
+
+  it("falls back to the API's name when ICU has no name for the code", () => {
+    // ICU echoes an unknown code back; the API's name is better than "XX".
+    expect(countryName("XX", "Somewhere")).toBe("Somewhere");
+  });
+});
 
 describe("formatMoney", () => {
-  it("formats MNT with the narrow symbol and no decimals", () => {
-    // The symbol, one no-break space (U+00A0), then comma grouping.
-    expect(formatMoney(mnt(1234567))).toBe("₮\u00a01,234,567");
+  it("puts the narrow symbol after the number and no whitespace (mockup A)", () => {
+    // Comma grouping, then the symbol, with no space between them.
+    expect(formatMoney(mnt(1234567))).toBe("1,234,567₮");
+  });
+
+  it("keeps a zero amount as just the number and the symbol", () => {
+    expect(formatMoney(mnt(0))).toBe("0₮");
+  });
+
+  it("keeps a minus sign in front", () => {
+    expect(formatMoney(mnt(-5000))).toBe("-5,000₮");
+  });
+
+  it("has no whitespace character anywhere in the result", () => {
+    expect(formatMoney(mnt(1234567))).not.toMatch(/\s/);
+    expect(formatMoney(mnt(-5000))).not.toMatch(/\s/);
   });
 });
 

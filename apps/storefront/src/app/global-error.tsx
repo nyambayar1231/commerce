@@ -5,9 +5,9 @@
 
 import "@/styles/brand.css";
 import "@/app/globals.css";
-import { GeistSans } from "geist/font/sans";
 import { AlertCircle, RefreshCw } from "lucide-react";
-import { buttonClassName } from "@/ui/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { onest } from "@/lib/fonts";
 
 /**
  * Catches errors thrown in the root layout itself. It replaces the crashed root, so it renders
@@ -20,7 +20,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   return (
-    <html lang="mn" className={`${GeistSans.variable} min-h-dvh`}>
+    <html lang="mn" className={`${onest.variable} min-h-dvh`}>
       <body className="min-h-dvh font-sans">
         <div className="flex min-h-[50vh] flex-col items-center justify-center px-4 py-16">
           <div className="mx-auto max-w-md text-center">
@@ -29,10 +29,10 @@ export default function GlobalError({
             </div>
             <h1 className="mb-2 text-balance text-h1 text-foreground">Алдаа гарлаа</h1>
             <p className="mb-8 text-muted-foreground">Хуудсыг ачаалахад алдаа гарлаа.</p>
-            <button type="button" onClick={reset} className={buttonClassName()}>
-              <RefreshCw className="h-4 w-4" />
+            <Button type="button" onClick={reset}>
+              <RefreshCw className="size-4" />
               Дахин оролдох
-            </button>
+            </Button>
           </div>
         </div>
       </body>

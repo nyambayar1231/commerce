@@ -1,10 +1,10 @@
 // Adapted from saleor-storefront: src/ui/components/pdp/product-gallery-fallback.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
 // See THIRD_PARTY_LICENSES.md
 
-import { useTranslations } from "next-intl";
 import type { ProductViewImage } from "@/lib/catalog/types";
 import { ProductImage } from "@/ui/atoms/product-image";
-import { GalleryImageFrame, PDP_GALLERY_EMPTY_IMAGE_FRAME_CLASS } from "./gallery-image-frame";
+import { EmptyStage } from "./empty-stage";
+import { GalleryImageFrame } from "./gallery-image-frame";
 import {
   PDP_MAIN_IMAGE_HEIGHT,
   PDP_MAIN_IMAGE_SIZES,
@@ -17,6 +17,7 @@ interface ProductGalleryFallbackProps {
   image: ProductViewImage | null;
   /** The default image count; chrome (dots, thumbnails) is reserved when it is above one. */
   imageCount: number;
+  productName: string;
 }
 
 /**
@@ -24,23 +25,24 @@ interface ProductGalleryFallbackProps {
  * gallery will use, so the LCP paints before `?variant=` resolves and the swap causes no
  * layout shift.
  */
-export function ProductGalleryFallback({ image, imageCount }: ProductGalleryFallbackProps) {
-  const t = useTranslations("pdp");
-
+export function ProductGalleryFallback({
+  image,
+  imageCount,
+  productName,
+}: ProductGalleryFallbackProps) {
   return (
     <ProductGalleryShell imageCount={imageCount}>
       {image === null ? (
-        <div className={PDP_GALLERY_EMPTY_IMAGE_FRAME_CLASS}>
-          <span className="text-muted-foreground">{t("noImage")}</span>
-        </div>
+        <EmptyStage productName={productName} />
       ) : (
-        <GalleryImageFrame className="aspect-[4/5] w-full">
+        <GalleryImageFrame className="aspect-square w-full">
           <ProductImage
             image={{ src: image.src, srcSet: image.srcSet, alt: image.alt }}
             sizes={PDP_MAIN_IMAGE_SIZES}
             width={PDP_MAIN_IMAGE_WIDTH}
             height={PDP_MAIN_IMAGE_HEIGHT}
             priority
+            className="object-contain"
           />
         </GalleryImageFrame>
       )}

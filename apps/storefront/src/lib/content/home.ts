@@ -1,14 +1,25 @@
 import "server-only";
 
 import { connection } from "next/server";
-import { FeaturedCollectionDocument, HomeCategoriesDocument } from "@/gql/graphql";
+import { FeaturedCollectionDocument, ProductListingDocument } from "@/gql/graphql";
 import { cachedQuery, tags } from "@/lib/api";
+import { getCategoryTree } from "@/lib/catalog/categories";
+import { sortInput } from "@/lib/catalog/listing";
 import { toProductCard } from "@/lib/catalog/mappers";
+import type { ProductCardView } from "@/lib/catalog/types";
+import { categoryObjectKind } from "@/ui/weightless/kinds";
 import type { CategoryTileView, FeaturedCollectionView } from "./types";
 
-// The home page's two data islands (ARCHITECTURE §10.4, §10.7), same loader pattern as
-// `catalog/listing.ts`: `connection()` first, then `"use cache"` inners with normalized
-// arguments. Both sections hide themselves when there is nothing to show.
+// The home page's data islands (ARCHITECTURE §10.4, §10.7). The product sections follow the
+// `catalog/listing.ts` loader pattern: `connection()` first, then a `"use cache"` inner with
+// normalized arguments. The category tiles reuse the cached navigation tree. Every section hides
+// itself when there is nothing to show.
+
+/** The most top-level category tiles the home grid shows. */
+const HOME_CATEGORY_LIMIT = 10;
+
+/** How many products the home page's newest section shows (two rows of four at `lg`). */
+const HOME_NEWEST_LIMIT = 8;
 
 /** The featured collection's slug (M4.4); the section is hidden while it doesn't exist. */
 export const FEATURED_COLLECTION_SLUG = "featured-products";
@@ -33,14 +44,27 @@ async function getFeaturedCollectionCached(): Promise<FeaturedCollectionView | n
 
 /** The top-level categories shown as the home tile grid; empty when there are none. */
 export async function getHomeCategories(): Promise<CategoryTileView[]> {
-  await connection();
-  return getHomeCategoriesCached();
+  const tree = await getCategoryTree();
+  return tree.slice(0, HOME_CATEGORY_LIMIT).map((node) => ({
+    name: node.name,
+    href: node.href,
+    productCount: node.productCount,
+    object: categoryObjectKind(node),
+  }));
 }
 
-async function getHomeCategoriesCached(): Promise<CategoryTileView[]> {
+/** The newest products shown on the home page; empty when the shop has none. */
+export async function getNewestProducts(): Promise<ProductCardView[]> {
+  await connection();
+  return getNewestProductsCached();
+}
+
+async function getNewestProductsCached(): Promise<ProductCardView[]> {
   "use cache";
-  // There is no categories-list tag in `tags` yet; the products tag covers the same staff
-  // catalog edits (the same choice `getFilterOptionsCached` makes).
-  const data = await cachedQuery(HomeCategoriesDocument, { tags: [tags.products] });
-  return data.categories?.edges.map((edge) => ({ ...edge.node })) ?? [];
+  const data = await cachedQuery(ProductListingDocument, {
+    variables: { first: HOME_NEWEST_LIMIT, sortBy: sortInput("newest") },
+    tags: [tags.products],
+  });
+  if (data.products === null) throw new Error("ProductListing returned no connection");
+  return data.products.edges.map((edge) => toProductCard(edge.node));
 }

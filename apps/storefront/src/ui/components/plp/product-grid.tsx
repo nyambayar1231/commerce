@@ -6,7 +6,7 @@ import type { ProductCardView } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
 import { PLP_IMAGE_SIZES, ProductCard } from "./product-card";
 
-/** Eager-loading cards on the first row-and-a-half of the grid (the LCP rung). */
+/** Eager-loading cards on the first row of the grid (the LCP rung). */
 const PRIORITY_CARDS = 4;
 
 interface ProductGridProps {
@@ -14,12 +14,12 @@ interface ProductGridProps {
   imageSizes?: string;
   className?: string;
   /** Passed to each card for its quick-add button. */
-  addAction?: AddToCartAction;
+  addAction: AddToCartAction;
 }
 
 /**
- * The product grid as a `<ul>`: 2 columns, 3 from 640px, 4 from 1024px (matching the card's
- * `sizes`), each cell one card — one link whose accessible name is the product name.
+ * The product grid as a `<ul>`: 2 columns, 3 from 640px, 4 from 1024px (matching the
+ * card's `sizes`), each cell one card — one link whose accessible name is the price and name.
  */
 export function ProductGrid({
   items,
@@ -30,7 +30,7 @@ export function ProductGrid({
   return (
     <ul
       className={cn(
-        "grid w-full grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6",
+        "grid w-full grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 md:gap-x-5 md:gap-y-12 lg:grid-cols-4",
         className,
       )}
       data-testid="ProductList"

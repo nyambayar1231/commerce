@@ -3,7 +3,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { ProductDescription } from "./product-description";
-import { ProductEyebrow } from "./product-eyebrow";
 
 afterEach(cleanup);
 
@@ -28,17 +27,5 @@ describe("ProductDescription", () => {
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     // The text stays in the HTML (crawlers); only the region is collapsed.
     expect(screen.getByText("Зөөлөн ноолуур", { selector: "p" })).toBeTruthy();
-  });
-});
-
-describe("ProductEyebrow", () => {
-  it("shows the category", () => {
-    render(<ProductEyebrow category="Ороолт" />);
-    expect(screen.getByText("Ороолт")).toBeTruthy();
-  });
-
-  it("shows nothing without a category", () => {
-    const { container } = render(<ProductEyebrow category={undefined} />);
-    expect(container.innerHTML).toBe("");
   });
 });

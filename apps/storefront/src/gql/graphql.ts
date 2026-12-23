@@ -723,7 +723,7 @@ export type CheckoutLinesDeleteMutationVariables = Exact<{
 
 export type CheckoutLinesDeleteMutation = { checkoutLinesDelete: { checkout: { id: string, token: string, quantity: number, isShippingRequired: boolean, lines: Array<{ id: string, quantity: number, variant: { id: string, name: string, quantityAvailable: number | null, product: { name: string, slug: string, thumbnail: { url: string, alt: string | null } | null } }, unitPrice: { gross: { amount: number, currency: string } }, totalPrice: { gross: { amount: number, currency: string } } }>, subtotalPrice: { gross: { amount: number, currency: string } } } | null, errors: Array<{ field: string | null, code: CheckoutErrorCode, message: string }> } | null };
 
-export type ProductCardFragment = { id: string, name: string, slug: string, category: { name: string } | null, small: { url: string, alt: string | null } | null, large: { url: string } | null, minimalVariantPrice: { amount: number, currency: string } | null, variants: Array<{ id: string, quantityAvailable: number | null, price: { amount: number } }> };
+export type ProductCardFragment = { id: string, name: string, slug: string, small: { url: string, alt: string | null } | null, large: { url: string } | null, minimalVariantPrice: { amount: number, currency: string } | null, variants: Array<{ id: string, quantityAvailable: number | null, price: { amount: number } }> };
 
 export type ProductListingQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -735,14 +735,21 @@ export type ProductListingQueryVariables = Exact<{
 }>;
 
 
-export type ProductListingQuery = { products: { totalCount: number | null, edges: Array<{ cursor: string, node: { id: string, name: string, slug: string, category: { name: string } | null, small: { url: string, alt: string | null } | null, large: { url: string } | null, minimalVariantPrice: { amount: number, currency: string } | null, variants: Array<{ id: string, quantityAvailable: number | null, price: { amount: number } }> } }>, pageInfo: { hasNextPage: boolean, hasPreviousPage: boolean, startCursor: string | null, endCursor: string | null } } | null };
+export type ProductListingQuery = { products: { totalCount: number | null, edges: Array<{ cursor: string, node: { id: string, name: string, slug: string, small: { url: string, alt: string | null } | null, large: { url: string } | null, minimalVariantPrice: { amount: number, currency: string } | null, variants: Array<{ id: string, quantityAvailable: number | null, price: { amount: number } }> } }>, pageInfo: { hasNextPage: boolean, hasPreviousPage: boolean, startCursor: string | null, endCursor: string | null } } | null };
 
 export type CategoryBySlugQueryVariables = Exact<{
   slug: string;
 }>;
 
 
-export type CategoryBySlugQuery = { category: { id: string, name: string, slug: string, children: { edges: Array<{ node: { name: string, slug: string } }> } | null } | null };
+export type CategoryBySlugQuery = { category: { id: string, name: string, slug: string, ancestors: { edges: Array<{ node: { name: string, slug: string } }> } | null, children: { edges: Array<{ node: { name: string, slug: string, products: { totalCount: number | null } | null } }> } | null } | null };
+
+export type CategoryTreeNodeFragment = { name: string, slug: string, products: { totalCount: number | null } | null };
+
+export type CategoryTreeQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type CategoryTreeQuery = { categories: { edges: Array<{ node: { name: string, slug: string, children: { edges: Array<{ node: { name: string, slug: string, children: { edges: Array<{ node: { name: string, slug: string, products: { totalCount: number | null } | null } }> } | null, products: { totalCount: number | null } | null } }> } | null, products: { totalCount: number | null } | null } }> } | null };
 
 export type CollectionBySlugQueryVariables = Exact<{
   slug: string;
@@ -754,7 +761,7 @@ export type CollectionBySlugQuery = { collection: { id: string, name: string, sl
 export type FilterOptionsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type FilterOptionsQuery = { categories: { edges: Array<{ node: { name: string, slug: string, level: number } }> } | null, collections: { edges: Array<{ node: { name: string, slug: string } }> } | null };
+export type FilterOptionsQuery = { collections: { edges: Array<{ node: { name: string, slug: string } }> } | null };
 
 export type CheckoutDetailsFragment = { email: string | null, chargeStatus: CheckoutChargeStatusEnum, id: string, token: string, quantity: number, isShippingRequired: boolean, shippingAddress: { id: string | null, firstName: string, lastName: string, companyName: string, streetAddress1: string, streetAddress2: string, city: string, cityArea: string, postalCode: string, countryArea: string, phone: string | null, isDefaultShippingAddress: boolean | null, isDefaultBillingAddress: boolean | null, country: { code: string, country: string } } | null, billingAddress: { id: string | null, firstName: string, lastName: string, companyName: string, streetAddress1: string, streetAddress2: string, city: string, cityArea: string, postalCode: string, countryArea: string, phone: string | null, isDefaultShippingAddress: boolean | null, isDefaultBillingAddress: boolean | null, country: { code: string, country: string } } | null, delivery: { shippingMethod: { id: string } | null } | null, shippingMethods: Array<{ id: string, name: string, active: boolean, message: string | null, price: { amount: number, currency: string } }>, shippingPrice: { gross: { amount: number, currency: string } }, totalPrice: { gross: { amount: number, currency: string } }, totalBalance: { amount: number, currency: string }, lines: Array<{ id: string, quantity: number, variant: { id: string, name: string, quantityAvailable: number | null, product: { name: string, slug: string, thumbnail: { url: string, alt: string | null } | null } }, unitPrice: { gross: { amount: number, currency: string } }, totalPrice: { gross: { amount: number, currency: string } } }>, subtotalPrice: { gross: { amount: number, currency: string } } };
 
@@ -864,12 +871,7 @@ export type FeaturedCollectionQueryVariables = Exact<{
 }>;
 
 
-export type FeaturedCollectionQuery = { collection: { name: string, products: { edges: Array<{ node: { id: string, name: string, slug: string, category: { name: string } | null, small: { url: string, alt: string | null } | null, large: { url: string } | null, minimalVariantPrice: { amount: number, currency: string } | null, variants: Array<{ id: string, quantityAvailable: number | null, price: { amount: number } }> } }> } | null } | null };
-
-export type HomeCategoriesQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type HomeCategoriesQuery = { categories: { edges: Array<{ node: { name: string, slug: string } }> } | null };
+export type FeaturedCollectionQuery = { collection: { name: string, products: { edges: Array<{ node: { id: string, name: string, slug: string, small: { url: string, alt: string | null } | null, large: { url: string } | null, minimalVariantPrice: { amount: number, currency: string } | null, variants: Array<{ id: string, quantityAvailable: number | null, price: { amount: number } }> } }> } | null } | null };
 
 export type ProductSearchQueryVariables = Exact<{
   q: string;
@@ -880,7 +882,7 @@ export type ProductSearchQueryVariables = Exact<{
 }>;
 
 
-export type ProductSearchQuery = { products: { totalCount: number | null, edges: Array<{ cursor: string, node: { id: string, name: string, slug: string, category: { name: string } | null, small: { url: string, alt: string | null } | null, large: { url: string } | null, minimalVariantPrice: { amount: number, currency: string } | null, variants: Array<{ id: string, quantityAvailable: number | null, price: { amount: number } }> } }>, pageInfo: { hasNextPage: boolean, hasPreviousPage: boolean, startCursor: string | null, endCursor: string | null } } | null };
+export type ProductSearchQuery = { products: { totalCount: number | null, edges: Array<{ cursor: string, node: { id: string, name: string, slug: string, small: { url: string, alt: string | null } | null, large: { url: string } | null, minimalVariantPrice: { amount: number, currency: string } | null, variants: Array<{ id: string, quantityAvailable: number | null, price: { amount: number } }> } }>, pageInfo: { hasNextPage: boolean, hasPreviousPage: boolean, startCursor: string | null, endCursor: string | null } } | null };
 
 export type ProductDetailsQueryVariables = Exact<{
   slug: string;
@@ -939,6 +941,11 @@ export type ShopInfoQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type ShopInfoQuery = { shop: { name: string } };
+
+export type DeliveryPricesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type DeliveryPricesQuery = { shop: { availableShippingMethods: Array<{ price: { amount: number, currency: string } }> } };
 
 export class TypedDocumentString<TResult, TVariables>
   extends String
@@ -1091,9 +1098,6 @@ export const ProductCardFragmentDoc = new TypedDocumentString(`
   id
   name
   slug
-  category {
-    name
-  }
   small: thumbnail(size: 256, format: WEBP) {
     url
     alt
@@ -1114,6 +1118,15 @@ export const ProductCardFragmentDoc = new TypedDocumentString(`
   }
 }
     `, {"fragmentName":"ProductCard"}) as unknown as TypedDocumentString<ProductCardFragment, unknown>;
+export const CategoryTreeNodeFragmentDoc = new TypedDocumentString(`
+    fragment CategoryTreeNode on Category {
+  name
+  slug
+  products(first: 1) {
+    totalCount
+  }
+}
+    `, {"fragmentName":"CategoryTreeNode"}) as unknown as TypedDocumentString<CategoryTreeNodeFragment, unknown>;
 export const CartFragmentDoc = new TypedDocumentString(`
     fragment Cart on Checkout {
   id
@@ -1945,9 +1958,6 @@ export const ProductListingDocument = new TypedDocumentString(`
   id
   name
   slug
-  category {
-    name
-  }
   small: thumbnail(size: 256, format: WEBP) {
     url
     alt
@@ -1973,7 +1983,7 @@ export const CategoryBySlugDocument = new TypedDocumentString(`
     id
     name
     slug
-    children(first: 50) {
+    ancestors(first: 10) {
       edges {
         node {
           name
@@ -1981,9 +1991,53 @@ export const CategoryBySlugDocument = new TypedDocumentString(`
         }
       }
     }
+    children(first: 100) {
+      edges {
+        node {
+          ...CategoryTreeNode
+        }
+      }
+    }
   }
 }
-    `) as unknown as TypedDocumentString<CategoryBySlugQuery, CategoryBySlugQueryVariables>;
+    fragment CategoryTreeNode on Category {
+  name
+  slug
+  products(first: 1) {
+    totalCount
+  }
+}`) as unknown as TypedDocumentString<CategoryBySlugQuery, CategoryBySlugQueryVariables>;
+export const CategoryTreeDocument = new TypedDocumentString(`
+    query CategoryTree {
+  categories(level: 0, first: 100) {
+    edges {
+      node {
+        ...CategoryTreeNode
+        children(first: 100) {
+          edges {
+            node {
+              ...CategoryTreeNode
+              children(first: 100) {
+                edges {
+                  node {
+                    ...CategoryTreeNode
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+    fragment CategoryTreeNode on Category {
+  name
+  slug
+  products(first: 1) {
+    totalCount
+  }
+}`) as unknown as TypedDocumentString<CategoryTreeQuery, CategoryTreeQueryVariables>;
 export const CollectionBySlugDocument = new TypedDocumentString(`
     query CollectionBySlug($slug: String!) {
   collection(slug: $slug) {
@@ -1995,15 +2049,6 @@ export const CollectionBySlugDocument = new TypedDocumentString(`
     `) as unknown as TypedDocumentString<CollectionBySlugQuery, CollectionBySlugQueryVariables>;
 export const FilterOptionsDocument = new TypedDocumentString(`
     query FilterOptions {
-  categories(first: 100) {
-    edges {
-      node {
-        name
-        slug
-        level
-      }
-    }
-  }
   collections(first: 100) {
     edges {
       node {
@@ -2466,7 +2511,7 @@ export const FeaturedCollectionDocument = new TypedDocumentString(`
     query FeaturedCollection($slug: String!) {
   collection(slug: $slug) {
     name
-    products(first: 8) {
+    products(first: 10) {
       edges {
         node {
           ...ProductCard
@@ -2479,9 +2524,6 @@ export const FeaturedCollectionDocument = new TypedDocumentString(`
   id
   name
   slug
-  category {
-    name
-  }
   small: thumbnail(size: 256, format: WEBP) {
     url
     alt
@@ -2501,18 +2543,6 @@ export const FeaturedCollectionDocument = new TypedDocumentString(`
     quantityAvailable
   }
 }`) as unknown as TypedDocumentString<FeaturedCollectionQuery, FeaturedCollectionQueryVariables>;
-export const HomeCategoriesDocument = new TypedDocumentString(`
-    query HomeCategories {
-  categories(level: 0, first: 12) {
-    edges {
-      node {
-        name
-        slug
-      }
-    }
-  }
-}
-    `) as unknown as TypedDocumentString<HomeCategoriesQuery, HomeCategoriesQueryVariables>;
 export const ProductSearchDocument = new TypedDocumentString(`
     query ProductSearch($q: String!, $first: Int, $after: String, $last: Int, $before: String) {
   products(search: $q, first: $first, after: $after, last: $last, before: $before) {
@@ -2535,9 +2565,6 @@ export const ProductSearchDocument = new TypedDocumentString(`
   id
   name
   slug
-  category {
-    name
-  }
   small: thumbnail(size: 256, format: WEBP) {
     url
     alt
@@ -2684,3 +2711,15 @@ export const ShopInfoDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<ShopInfoQuery, ShopInfoQueryVariables>;
+export const DeliveryPricesDocument = new TypedDocumentString(`
+    query DeliveryPrices {
+  shop {
+    availableShippingMethods {
+      price {
+        amount
+        currency
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<DeliveryPricesQuery, DeliveryPricesQueryVariables>;

@@ -38,7 +38,11 @@
   },
   "overrides": [
     {
-      "includes": ["apps/storefront/src/ui/**", "apps/storefront/src/checkout/components/**"],
+      "includes": [
+        "apps/storefront/src/ui/**",
+        "apps/storefront/src/components/**",
+        "apps/storefront/src/checkout/components/**"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -48,7 +52,11 @@
                 "patterns": [
                   {
                     "group": ["@/gql", "@/gql/**", "@/lib/**", "!@/lib/utils", "!@/lib/*/types"],
-                    "message": "src/ui and src/checkout/components import only @/lib/utils and @/lib/*/types (view models): no API, generated types, loaders or Server Actions; pages pass data and actions as props (ARCHITECTURE §10.3)."
+                    "message": "src/ui, src/components and src/checkout/components import only @/lib/utils and @/lib/*/types (view models): no API, generated types, loaders or Server Actions; pages pass data and actions as props (ARCHITECTURE §10.3)."
+                  },
+                  {
+                    "group": ["cn"],
+                    "message": "Use cn from @/lib/utils: it knows our text tokens (text-display, text-h1…). The shadcn CLI writes `from \"cn\"`; change it after `shadcn add`."
                   }
                 ]
               }

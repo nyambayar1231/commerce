@@ -3,13 +3,11 @@
 
 "use client";
 
-import { ShoppingBag } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
 import type { AddToCartAction } from "@/lib/cart/types";
-import type { VariantStock } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
 import { useAddToCart } from "@/ui/components/cart/use-add-to-cart";
-import { Button } from "@/ui/components/ui/button";
 
 /** The add-to-cart button's three states, Paper's set: nothing chosen, sold out, ready. */
 export type AddToCartState = "chooseVariant" | "outOfStock" | "ready";
@@ -21,7 +19,7 @@ interface AddToCartButtonProps {
   /** The `addToCart` Server Action, passed down from the page. */
   addAction: AddToCartAction;
   className?: string;
-  /** Classes of the message under the button (the sticky bar floats it above the bar). */
+  /** Classes of the message under the button (the buy bar floats it above the bar). */
   messageClassName?: string;
 }
 
@@ -63,13 +61,12 @@ export function AddToCartButton({
         data-variant-id={variantId ?? undefined}
         className={cn(className, pending && "cursor-wait opacity-70")}
       >
-        <ShoppingBag className="mr-2 h-5 w-5" aria-hidden="true" />
         {label}
       </Button>
       <p
         role="status"
         aria-live="polite"
-        className={cn("text-sm text-destructive", messageClassName)}
+        className={cn("text-sm text-destructive empty:mb-0", messageClassName)}
       >
         {error === null ? null : tCart(`errors.${error}`)}
       </p>
@@ -78,61 +75,25 @@ export function AddToCartButton({
 }
 
 interface AddToCartProps {
-  /** The price line: the selected variant's, or the range when nothing is selected. */
-  price: string;
-  /** The selected variant's stock state; null when nothing is selected. */
-  stock: { state: VariantStock; quantity: number | null } | null;
   buttonState: AddToCartState;
   variantId: string | null;
   addAction: AddToCartAction;
 }
 
 /**
- * The buy box's purchase block (Paper's `AddToCart`, without the discount labels our API has
- * no data for): the price with the stock state beside it, the add-to-cart button, and the
- * secure-checkout trust row.
+ * The buy box's purchase block (M17.6a): only the add-to-cart button and its status line. The
+ * price is the page's price island and the stock is the facts box. Below `md` the phone buy bar
+ * is the button instead (M17.6b), so this one is hidden there.
  */
-export function AddToCart({ price, stock, buttonState, variantId, addAction }: AddToCartProps) {
-  const t = useTranslations("pdp");
-  const tCheckout = useTranslations("checkout");
-
+export function AddToCart({ buttonState, variantId, addAction }: AddToCartProps) {
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="text-2xl font-semibold tabular-nums tracking-tight">{price}</span>
-        {stock !== null && (
-          <span className="text-sm text-muted-foreground">
-            {stock.state === "inStock"
-              ? t("inStock")
-              : stock.state === "lowStock"
-                ? t("lowStock", { count: stock.quantity ?? 0 })
-                : t("outOfStock")}
-          </span>
-        )}
-      </div>
-
+    <div className="hidden md:block">
       <AddToCartButton
         state={buttonState}
         variantId={variantId}
         addAction={addAction}
-        className="h-14 w-full text-base font-medium"
+        className="w-full"
       />
-
-      <div className="flex items-center justify-center gap-6 pt-2 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1.5">
-          <svg
-            className="h-4 w-4"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            aria-hidden="true"
-          >
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-          </svg>
-          {tCheckout("secureCheckout")}
-        </span>
-      </div>
     </div>
   );
 }

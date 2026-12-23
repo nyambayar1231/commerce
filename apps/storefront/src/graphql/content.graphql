@@ -64,22 +64,11 @@ query PageBySlug($slug: String!) {
 query FeaturedCollection($slug: String!) {
   collection(slug: $slug) {
     name
-    products(first: 8) {
+    products(first: 10) {
       edges {
         node {
           ...ProductCard
         }
-      }
-    }
-  }
-}
-
-query HomeCategories {
-  categories(level: 0, first: 12) {
-    edges {
-      node {
-        name
-        slug
       }
     }
   }

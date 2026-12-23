@@ -14,6 +14,7 @@ import {
   fieldError,
   linkClassName,
   SubmitButton,
+  standaloneLinkClassName,
   useResettableForm,
 } from "./auth-form-parts";
 
@@ -54,10 +55,10 @@ function SignUpAttempt({
           {t("signup.successBody", { email: state.email ?? "" })}
         </p>
         <p className="mt-6 flex flex-col items-center gap-3 text-center text-sm">
-          <Link href="/login" className={linkClassName}>
+          <Link href="/login" className={standaloneLinkClassName}>
             {t("signup.goToSignIn")}
           </Link>
-          <button type="button" onClick={onReset} className={linkClassName}>
+          <button type="button" onClick={onReset} className={standaloneLinkClassName}>
             {t("signup.useAnotherEmail")}
           </button>
         </p>

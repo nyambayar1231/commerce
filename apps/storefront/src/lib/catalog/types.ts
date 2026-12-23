@@ -43,7 +43,6 @@ export type ProductCardView = {
   id: string;
   name: string;
   href: string;
-  categoryName: string | null;
   image: ProductCardImage | null;
   price: string | null;
   /** True when the variants' prices differ, so the price is a starting price. */
@@ -71,14 +70,28 @@ export type ListingView = {
   pageInfo: PageInfoView;
 };
 
-/** A category's child categories, shown as links on a category page. */
-export type CategoryChildView = { name: string; slug: string };
+/** A category in a breadcrumb trail: its name and `/categories/<slug>` link. */
+export type CategoryLinkView = { name: string; href: string };
 
 export type CategoryView = {
   id: string;
   name: string;
   slug: string;
-  children: CategoryChildView[];
+  /** The category's ancestors, root first, without the category itself. */
+  ancestors: CategoryLinkView[];
+  /** The direct child categories, as the navigation tree lists them. */
+  children: CategoryNavNode[];
+};
+
+/** A category in the navigation: published, with at least one published product in its subtree. */
+export type CategoryNavNode = {
+  name: string;
+  slug: string;
+  /** `/categories/<slug>`. */
+  href: string;
+  /** Published products in the category and all its descendants. */
+  productCount: number;
+  children: CategoryNavNode[];
 };
 
 export type CollectionView = {
@@ -163,7 +176,7 @@ export type ProductView = {
 // Listing filter bar (M4.13a)
 // ---------------------------------------------------------------------------
 
-/** A price range's ends as formatted money ("₮ 50,000"); a missing end is open. */
+/** A price range's ends as formatted money ("50,000₮"); a missing end is open. */
 export type PriceRangeText = { min?: string; max?: string };
 
 /**

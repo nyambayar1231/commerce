@@ -27,8 +27,8 @@ export function OrderStatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 text-[13px] font-medium",
-        pill && "rounded-full border border-border bg-secondary px-3 py-1 text-sm",
+        "inline-flex items-center gap-1.5 text-sm font-medium",
+        pill && "rounded-full border border-border bg-background px-3 py-1",
         className,
       )}
     >

@@ -282,6 +282,7 @@ Saleor stays obvious:
 | `transactionRequestAction` supports `REFUND` only (`CHARGE`/`CANCEL` are `INVALID`), answered at once with `REFUND_REQUEST` + `REFUND_SUCCESS`; only an order's transactions; no refund reasons; `amount` is a `Decimal` | an app handles every action asynchronously; checkout transactions too; refund reasons and `PositiveDecimal` | One built-in dummy gateway (PLAN M6 decision 1); refunding a checkout's transaction would need the checkout's lock. |
 | Draft orders (M13): `draftOrderCreate` takes no `lines` and no channel, vouchers, notes, metadata or `save*Address`; `draftOrderComplete` also requires `userEmail` (`REQUIRED`) but no shipping address or method (the shop doesn't ship yet); the line mutations edit drafts only (`NOT_EDITABLE`) and cap a line at 10,000 items (`INVALID_QUANTITY`); `orderFulfill`/`orderMarkAsPaid` refuse a draft (`INVALID`) | `lines` on create, channels and vouchers; a draft may have no customer; unconfirmed orders are editable too; no cap | Single channel, no vouchers; our orders need an email (the CHECK and the confirmation flow); the cap keeps line totals safe integers. |
 | `Shop.countries` lists every known country code | the countries of the shop's shipping zones | We have no shipping zones (PLAN M5 decision 1). |
+| `Shop.availableShippingMethods` takes no arguments and returns `[ShippingMethod!]!`: every active method | `availableShippingMethods(channel: String!, address: AddressInput)`, filtered by channel and shipping zone | One channel and no shipping zones (PLAN M5 decision 1): every active method applies to every address (the storefront's delivery strip, M17.4). |
 | `tokenCreate` throttling takes the client IP from the socket, or (with `TRUST_PROXY=true`) the last `X-Forwarded-For` entry; `LOGIN_ATTEMPT_DELAYED`'s time is ISO 8601 | the first valid `X-Forwarded-For` entry, always; Python's datetime text | A client sets the first entry, so trusting it lets anyone pick a fresh IP per guess (PLAN M9.3). |
 | `ProductCreateInput.price` creates the default variant and publishes the product when it has a category | variants are created separately | The owner's simpler product creation (PLAN M14). |
 | `requestPasswordReset(email, redirectUrl)` without `channel`; `setPassword` returns `user` and `errors` (session cookie, no `token`/`refreshToken`/`csrfToken`), ends **all** the user's sessions, and refuses an inactive user with the same `INVALID` token error | `channel` argument; `SetPassword` extends `CreateToken`; existing JWTs stay valid; an inactive user's password is set, then the login fails `INACTIVE` | One channel (ADR-0005), cookie sessions (ADR-0006). A reset usually means someone else may know the password, so every old session ends (PLAN M15.1). |
@@ -644,8 +645,8 @@ apps/storefront/
 Rules (Biome `noRestrictedImports` where it can express them, review otherwise):
 
 - `src/lib/api/**` starts with `import "server-only"`; only `src/lib/**` and `src/checkout/**`
-  server modules import it. `src/ui/**` and `src/components/**` never import `@/lib/api`, `@/gql` or a Server Action
-  module directly; pages pass view data and actions in as props.
+  server modules import it. `src/ui/**` and `src/components/**` never import `@/lib/api`, `@/gql`
+  or a Server Action module directly; pages pass view data and actions in as props.
 - UI components receive **view models** (`ProductCardView`, `ProductView`, `CartView`,
   `OrderView`…) defined in `src/lib/*/types.ts`, never generated GraphQL types. Mappers in
   `src/lib/**` are the one place API `Money { amount: Float }` becomes a `@commerce/contracts`
@@ -663,6 +664,7 @@ per-request data), `noindex` where marked.
 |---|---|---|
 | `/` | featured collection (`featured-products`), top-level categories | S |
 | `/products`, `/categories/[slug]`, `/collections/[slug]` | listing (§10.7) | S+I (grid reads `searchParams`) |
+| `/categories` | category tree (the phone category screen, M17.3) | S |
 | `/products/[slug]` | product, its category ancestors | S+I (variant from `?variant=`) |
 | `/pages/[slug]` | page (EditorJS) | S |
 | `/search?q=` | `products(search:)` | D, noindex |
@@ -674,7 +676,7 @@ per-request data), `noindex` where marked.
 | `/checkout/return` | route handler: `transactionProcess`, `checkoutComplete` (ADR-0016) | D, redirect only |
 | `/checkout/pending` | none (meta refresh to `/checkout/return`) | S, noindex |
 
-Header and footer (menus `navbar` and `footer`, shop name) are cached; the user menu and the cart
+Header and footer (the category tree for the nav, the `footer` menu, shop name) are cached; the user menu and the cart
 button are dynamic islands inside them. Every route has a `loading` state sized like its content, and
 `not-found.tsx` (unmatched URLs and `notFound()`) and `error.tsx` are in Mongolian.
 
@@ -726,8 +728,9 @@ Every API call goes through one of three functions. Paper has the same kernel
 - **Profile** (`next.config.ts` `cacheLife`): `catalog` = stale 60 s, revalidate 120 s, expire
   1 day (ADR-0015). Staff edits appear within about two minutes.
 - **Tags** (one builder in `src/lib/api/cache.ts`): `products`, `product:<slug>`,
-  `category:<slug>`, `collection:<slug>`, `page:<slug>`, `menu:<slug>`, `shop`. Nothing revalidates
-  them yet; they are there so on-demand revalidation (later) is a route, not a refactor.
+  `category:<slug>`, `categories` (the tree), `collection:<slug>`, `page:<slug>`, `menu:<slug>`,
+  `shop`, `shipping` (the home's delivery price). Nothing revalidates them yet; they are there so on-demand revalidation (later) is a
+  route, not a refactor.
 - **Listings**: `searchParams` are parsed and normalized in the island (unknown sort → default,
   prices → non-negative integers, cursor kept as is), then passed to a cached loader. Page size 24.
   Sort options: newest, price ascending/descending, name. Filters: category, collection, price range.
@@ -846,7 +849,8 @@ Mutations end with `refresh()`.
 - Catalog content (names, descriptions, pages, menus) is shown as entered; the API has no
   translations.
 - `src/lib/format.ts`: `formatMoney(money)` with `Intl.NumberFormat("mn-MN")` (`currencyDisplay:
-  "narrowSymbol"`, so ₮, currency digits from `CURRENCIES`), dates with
+  "narrowSymbol"`, so ₮, currency digits from `CURRENCIES`), rebuilt as the number then the symbol
+  with no space, "5,000₮" (mockup A, owner 2026-12-09, M17.5a); dates with
   time zone `Asia/Ulaanbaatar`. Nowhere else formats. Formatting runs on the server only; client
   components get formatted strings, so a browser's ICU data can't cause a hydration mismatch.
 
@@ -857,9 +861,14 @@ Mutations end with `refresh()`.
   new primitives are shadcn/ui on Radix in shadcn's standard `src/components/ui/`, and they
   replace Paper's one by one (ADR-0008). Components use tokens (`bg-background`,
   `text-foreground`), never hard-coded colors (Paper's rule).
-- **Fonts**: Paper's Geist Sans (`geist` package, self-hosted through `next/font`, no runtime
-  Google requests). Checked 2026-11-24: Geist 1.7.2 has the Mongolian Cyrillic letters Ө ө Ү ү
-  (U+04E8, U+04E9, U+04AE, U+04AF) but not ₮ (U+20AE), which the fallback stack draws.
+- **Fonts**: Onest (direction A, M17.2c, 2026-12-09) through `next/font/google`: downloaded at build
+  time and self-hosted, no runtime Google requests. Subsets latin, latin-ext (₮ U+20AE),
+  cyrillic and cyrillic-ext (Mongolian Ө ө Ү ү). Replaced Paper's Geist.
+  Headings use a 29 KB subset of Roboto Flex (OFL) from `src/styles/fonts/`: it has Ө and Ү but no
+  ₮, so prices stay in Onest.
+- **Look and brand** (2026-12-23): `docs/design/weightless.md` and `docs/design/brand.md`. The home
+  hero's 3D objects use `three`, loaded after the page; without WebGL or with data saving on, the
+  pictures from `scripts/render-objects.mjs` stay.
 - **Logo**: the shop name as text (no Paper logo or "Paper sign", ADR-0008).
 - **Images** come from the API's stored WebP thumbnails, not the Next.js optimizer: queries request
   `url(size: …, format: WEBP)` at the sizes a component needs (cards 256/512, gallery 1024/2048,
@@ -954,6 +963,7 @@ catalog pages; fonts preloaded with `display: swap`.
 | CMS sections from Saleor models, announcement bar | home: hero copy from messages, featured collection, category tiles | No page types/attributes in our API |
 | Stripe, analytics, Vercel cost tooling, `/order/find`, delete account, cross-tab chrome sync | not built | Not in M4 (later milestones or no API support) |
 | Webhook-driven revalidation | time-based (two minutes) | No webhooks yet (ADR-0015) |
+| Header nav and mobile menu from the `navbar` menu | the published category tree: top level in the nav row, a panel per category, a `/categories` screen on phones; empty categories hidden, sorted by product count | The owner keeps one tree, not a copy in a menu; counts need the tree (owner, 2026-12-09, M17.3) |
 
 ---
 

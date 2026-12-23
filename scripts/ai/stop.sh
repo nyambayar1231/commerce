@@ -21,7 +21,12 @@ stop_one() {
   fi
   if [[ "$(echo "$info" | "$JQ" -r '.state')" == "live" ]]; then "$HC" kill "$t" >/dev/null || true; fi
   "$HC" rm "$t" >/dev/null 2>&1 || true
-  echo "stopped $t ($(echo "$info" | "$JQ" -r '.name // "-"'))"
+  # The worker's agent-browser session (spawn.sh names it after the worker), if it has one.
+  local name ab
+  name="$(echo "$info" | "$JQ" -r '.name // ""')"
+  ab="$(command -v agent-browser 2>/dev/null || true)"
+  if [[ -n "$name" && -n "$ab" ]]; then "$ab" --session "$name" close >/dev/null 2>&1 || true; fi
+  echo "stopped $t (${name:--})"
 }
 
 if [[ "$target" == "--all" ]]; then

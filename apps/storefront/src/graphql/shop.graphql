@@ -3,3 +3,14 @@ query ShopInfo {
     name
   }
 }
+
+query DeliveryPrices {
+  shop {
+    availableShippingMethods {
+      price {
+        amount
+        currency
+      }
+    }
+  }
+}

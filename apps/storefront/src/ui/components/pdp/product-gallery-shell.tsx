@@ -23,7 +23,7 @@ export function ProductGalleryShell({ imageCount, children }: ProductGalleryShel
       {showChrome ? (
         // The thumbnail column beside the stage on desktop; hidden on mobile (dots instead).
         <div
-          className="hidden max-h-[40rem] gap-2 overflow-y-auto px-1 py-1 [scrollbar-width:none] md:flex md:flex-col"
+          className="hidden max-h-160 gap-2 overflow-y-auto px-1 py-1 scrollbar-none md:flex md:flex-col"
           aria-hidden="true"
         >
           {Array.from({ length: imageCount }).map((_, index) => (

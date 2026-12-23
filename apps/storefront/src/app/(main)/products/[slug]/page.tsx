@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -6,7 +7,9 @@ import { Suspense } from "react";
 import { addToCart } from "@/lib/cart/actions";
 import { buildBreadcrumbJsonLd, buildProductJsonLd, serializeJsonLd } from "@/lib/catalog/json-ld";
 import { getProduct } from "@/lib/catalog/product";
+import { getSimilarProducts } from "@/lib/catalog/similar";
 import type { ProductView, VariantView } from "@/lib/catalog/types";
+import { getDeliveryPrice } from "@/lib/content/delivery";
 import { getShop } from "@/lib/content/shop";
 import { getEnv } from "@/lib/env";
 import { openGraphFor } from "@/lib/seo/metadata";
@@ -22,17 +25,22 @@ import {
 } from "@/ui/components/pdp/gallery-utils";
 import { NonMatrixBuyBox } from "@/ui/components/pdp/non-matrix-buy-box";
 import { ProductDescription } from "@/ui/components/pdp/product-description";
-import { ProductEyebrow } from "@/ui/components/pdp/product-eyebrow";
+import { ProductFacts } from "@/ui/components/pdp/product-facts";
 import { ProductGallery } from "@/ui/components/pdp/product-gallery";
 import { ProductGalleryFallback } from "@/ui/components/pdp/product-gallery-fallback";
 import { ProductRouteSkeleton } from "@/ui/components/pdp/product-route-skeleton";
-import { StickyBar } from "@/ui/components/pdp/sticky-bar";
+import { BuyBar } from "@/ui/components/pdp/sticky-bar";
+import {
+  SimilarProducts,
+  SimilarProductsSkeleton,
+} from "@/ui/sections/similar-products/similar-products";
 
 // The product page (M4.3, ARCHITECTURE §10.4): a synchronous shell with a `ProductDetails`
-// island (gallery, name, breadcrumbs, description) that holds two nested islands reading
-// `searchParams` — the gallery (a selected variant's media first) and the buy box (the
-// selected variant's price and stock). An unknown slug is `notFound()` from the island, a
-// soft 404 (§10.14). No API call at build time (§10.7): the loader awaits `connection()`.
+// island (gallery, name, category, breadcrumbs, description) that holds three nested islands
+// reading `searchParams` — the gallery (a selected variant's media first), the price (the
+// selected variant's, or the range) and the buy box (the facts box, variants and stock). An
+// unknown slug is `notFound()` from the island, a soft 404 (§10.14). No API call at build time
+// (§10.7): the loader awaits `connection()`.
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -58,8 +66,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default function ProductPage({ params, searchParams }: PageProps) {
   const t = useTranslations("pdp");
+  // `data-hide-bottom-bar` hides the phone tab bar (see nav/bottom-bar.tsx): the buy bar takes its box.
   return (
-    <div className={PDP_LAYOUT.main}>
+    <div className={PDP_LAYOUT.main} data-hide-bottom-bar>
       <Suspense fallback={<ProductRouteSkeleton label={t("loading")} />}>
         <ProductDetails params={params} searchParams={searchParams} />
       </Suspense>
@@ -67,14 +76,13 @@ export default function ProductPage({ params, searchParams }: PageProps) {
   );
 }
 
-/** The product's identity: the JSON-LD, breadcrumbs, the name, and the two dynamic slots. */
+/** The product's identity: the JSON-LD, breadcrumbs, the name, and the three dynamic slots. */
 async function ProductDetails({ params, searchParams }: PageProps) {
   const { slug } = await params;
-  const [product, tPdp, tBreadcrumbs, tCheckout] = await Promise.all([
+  const [product, tPdp, tBreadcrumbs] = await Promise.all([
     getProduct(slug),
     getTranslations("pdp"),
     getTranslations("breadcrumbs"),
-    getTranslations("checkout"),
   ]);
   if (product === null) notFound();
 
@@ -87,11 +95,15 @@ async function ProductDetails({ params, searchParams }: PageProps) {
     // The current crumb: never a link, but present in the BreadcrumbList with its URL.
     { name: product.name, href: product.url },
   ];
-  // The buy box's fallback shows what a visitor without `?variant=` sees: the price range.
+  // The price island's fallback shows what a visitor without `?variant=` sees: the price range.
   const fallbackPrice =
     product.priceRange.max === null
       ? product.priceRange.min
       : tPdp("priceFrom", { price: product.priceRange.min });
+  // Direction A: a plain link to the product's category under the name (§2 of the brief).
+  const category = product.breadcrumbs.at(-1);
+  // "Төстэй бараа": the category crumb's href is `/categories/<slug>`; no category, no row.
+  const similarCategorySlug = category?.href.split("/").filter(Boolean).at(-1);
 
   return (
     <>
@@ -121,6 +133,7 @@ async function ProductDetails({ params, searchParams }: PageProps) {
               <ProductGalleryFallback
                 image={defaultImages[0] ?? null}
                 imageCount={defaultImages.length}
+                productName={product.name}
               />
             }
           >
@@ -129,15 +142,28 @@ async function ProductDetails({ params, searchParams }: PageProps) {
         </div>
 
         <div className={PDP_LAYOUT.infoColumn}>
-          <ProductEyebrow category={product.breadcrumbs.at(-1)?.name} />
-          <h1 className="order-2 text-balance text-h1">{product.name}</h1>
           <Suspense
             fallback={
-              <BuyBoxFallback
-                price={fallbackPrice}
-                selectVariantLabel={tPdp("selectVariant")}
-                secureCheckoutLabel={tCheckout("secureCheckout")}
-              />
+              <p className="order-1 text-3xl font-bold tabular-nums text-foreground md:text-5xl">
+                {fallbackPrice}
+              </p>
+            }
+          >
+            <ProductPrice product={product} searchParams={searchParams} />
+          </Suspense>
+          <h1 className="order-2 text-balance text-xl font-semibold md:text-3xl">{product.name}</h1>
+          {category !== undefined && (
+            // A 44 px target (`min-h-11`) that sits as close to the name as plain text (`-my-3`).
+            <Link
+              href={category.href}
+              className="order-3 -my-3 inline-flex min-h-11 items-center self-start text-sm text-muted-foreground underline decoration-2 underline-offset-4 hover:text-foreground"
+            >
+              {category.name}
+            </Link>
+          )}
+          <Suspense
+            fallback={
+              <BuyBoxFallback selectVariantLabel={tPdp("selectVariant")} price={fallbackPrice} />
             }
           >
             <BuyBox product={product} searchParams={searchParams} />
@@ -150,8 +176,32 @@ async function ProductDetails({ params, searchParams }: PageProps) {
           className={PDP_LAYOUT.attributesGalleryBlock}
         />
       </div>
+
+      {similarCategorySlug !== undefined && (
+        <Suspense fallback={<SimilarProductsSkeleton />}>
+          <SimilarProductsIsland
+            categorySlug={similarCategorySlug}
+            productId={product.id}
+            heading={tPdp("similarTitle")}
+          />
+        </Suspense>
+      )}
     </>
   );
+}
+
+/** The similar-products island: the category's other products, at most ten, newest first. */
+async function SimilarProductsIsland({
+  categorySlug,
+  productId,
+  heading,
+}: {
+  categorySlug: string;
+  productId: string;
+  heading: string;
+}) {
+  const items = await getSimilarProducts(categorySlug, productId);
+  return <SimilarProducts heading={heading} items={items} />;
 }
 
 /** The gallery island: `?variant=` decides whether the selected variant's media comes first. */
@@ -168,8 +218,8 @@ async function VariantGallery({
   return <ProductGallery images={images} productName={product.name} />;
 }
 
-/** The buy box island: the variant list, the selected price and stock, the add-to-cart form. */
-async function BuyBox({
+/** The price island: the selected variant's price, or the range; the largest text on the page. */
+async function ProductPrice({
   product,
   searchParams,
 }: {
@@ -178,6 +228,32 @@ async function BuyBox({
 }) {
   const [search, tPdp] = await Promise.all([searchParams, getTranslations("pdp")]);
   const selected = resolveSelectedVariant(product, variantParam(search));
+  const price =
+    selected === null
+      ? product.priceRange.max === null
+        ? product.priceRange.min
+        : tPdp("priceFrom", { price: product.priceRange.min })
+      : selected.price;
+
+  return (
+    <p className="order-1 text-3xl font-bold tabular-nums text-foreground md:text-5xl">{price}</p>
+  );
+}
+
+/** The buy box island: the facts box, the variant list, the add-to-cart form. */
+async function BuyBox({
+  product,
+  searchParams,
+}: {
+  product: ProductView;
+  searchParams: Promise<RawSearchParams>;
+}) {
+  const [search, tPdp, delivery] = await Promise.all([
+    searchParams,
+    getTranslations("pdp"),
+    getDeliveryPrice(),
+  ]);
+  const selected = resolveSelectedVariant(product, variantParam(search));
   const buttonState = addToCartState(selected);
   const price =
     selected === null
@@ -185,27 +261,21 @@ async function BuyBox({
         ? product.priceRange.min
         : tPdp("priceFrom", { price: product.priceRange.min })
       : selected.price;
-  // The sticky bar follows a buyable selection (Paper: it hides while the ATC is disabled).
-  const stickyShow = selected !== null && selected.stock !== "outOfStock";
 
   return (
-    <form className="order-3 mt-4 space-y-6">
+    <form className="order-4 mt-2 flex flex-col gap-6">
+      <ProductFacts
+        delivery={delivery}
+        stock={selected === null ? null : { state: selected.stock, quantity: selected.quantity }}
+      />
       <NonMatrixBuyBox
         variants={product.variants}
         selectedVariantId={selected?.id ?? null}
         productSlug={product.slug}
       />
-      <AddToCart
+      <AddToCart buttonState={buttonState} variantId={selected?.id ?? null} addAction={addToCart} />
+      <BuyBar
         price={price}
-        stock={selected === null ? null : { state: selected.stock, quantity: selected.quantity }}
-        buttonState={buttonState}
-        variantId={selected?.id ?? null}
-        addAction={addToCart}
-      />
-      <StickyBar
-        productName={product.name}
-        price={price}
-        show={stickyShow}
         buttonState={buttonState}
         variantId={selected?.id ?? null}
         addAction={addToCart}

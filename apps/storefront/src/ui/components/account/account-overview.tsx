@@ -9,7 +9,7 @@ import { AddressCard } from "@/ui/components/address/address-card";
 import { OrderRow } from "./order-row";
 
 const linkClassName =
-  "inline-flex items-center gap-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground";
+  "inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary underline-offset-4 transition-colors hover:underline";
 
 function DefaultAddress({ title, address }: { title: string; address: AddressView | null }) {
   const t = useTranslations("account.overview");

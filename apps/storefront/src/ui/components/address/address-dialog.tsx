@@ -6,6 +6,7 @@
 import { Pencil, Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useActionState, useCallback, useEffect, useId, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 import type {
   AddressAction,
   AddressView,
@@ -13,7 +14,6 @@ import type {
   SimpleAction,
   SimpleActionState,
 } from "@/lib/account/types";
-import { Button } from "@/ui/components/ui/button";
 import { AddressForm } from "./address-form";
 import { FormMessage } from "./form-field";
 
@@ -44,15 +44,15 @@ function DeleteAddress({
         <form action={formAction} className="flex flex-wrap items-center gap-3">
           <input type="hidden" name="id" value={addressId} />
           <p className="text-sm font-medium">{t("deleteConfirm")}</p>
-          <Button type="submit" variant="destructive" size="sm" disabled={pending}>
+          <Button type="submit" variant="destructive" disabled={pending}>
             {pending ? t("deleting") : t("deleteYes")}
           </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={() => setConfirming(false)}>
+          <Button type="button" variant="ghost" onClick={() => setConfirming(false)}>
             {t("cancel")}
           </Button>
         </form>
       ) : (
-        <Button type="button" variant="ghost" size="sm" onClick={() => setConfirming(true)}>
+        <Button type="button" variant="ghost" onClick={() => setConfirming(true)}>
           {t("delete")}
         </Button>
       )}
@@ -103,16 +103,16 @@ export function AddressDialog({
         <Button
           type="button"
           variant="ghost"
-          size="sm"
+          className="min-w-11"
           onClick={show}
           aria-label={t("editAria", { name })}
         >
-          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+          <Pencil className="size-3.5" aria-hidden="true" />
           <span className="sr-only sm:not-sr-only">{t("edit")}</span>
         </Button>
       ) : (
-        <Button type="button" variant="outline-solid" size="sm" onClick={show}>
-          <Plus className="h-4 w-4" aria-hidden="true" />
+        <Button type="button" variant="outline" onClick={show}>
+          <Plus aria-hidden="true" />
           {t("add")}
         </Button>
       )}
@@ -131,7 +131,7 @@ export function AddressDialog({
                 type="button"
                 onClick={close}
                 aria-label={t("close")}
-                className="flex h-10 w-10 items-center justify-center rounded-md transition-colors hover:bg-accent"
+                className="flex size-11 items-center justify-center rounded-button transition-colors hover:bg-accent"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { addToCart } from "@/lib/cart/actions";
 import { getCollection } from "@/lib/catalog/collections";
@@ -15,8 +14,11 @@ import {
 import { getEnv } from "@/lib/env";
 import { descriptionOrUndefined } from "@/lib/seo/description";
 import { getCollectionDescription } from "@/lib/seo/descriptions-data";
-import { CategoryHero } from "@/ui/components/plp/category-hero";
-import { PlpHeaderSkeleton, PlpListingSkeleton } from "@/ui/components/plp/plp-page-loading";
+import {
+  CategoryPageHeader,
+  CategoryPageHeaderSkeleton,
+} from "@/ui/components/plp/category-page-header";
+import { PlpListingSkeleton } from "@/ui/components/plp/plp-page-loading";
 import { PlpResults } from "@/ui/components/plp/plp-results";
 
 // One collection's products. Same shape as the category page: a synchronous shell, the islands
@@ -44,7 +46,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default function CollectionPage({ params, searchParams }: PageProps) {
   return (
     <>
-      <Suspense fallback={<PlpHeaderSkeleton />}>
+      <Suspense fallback={<CategoryPageHeaderSkeleton back={null} />}>
         <CollectionHeader params={params} />
       </Suspense>
       <Suspense fallback={<PlpListingSkeleton />}>
@@ -54,13 +56,15 @@ export default function CollectionPage({ params, searchParams }: PageProps) {
   );
 }
 
-/** The hero: the collection's name (the count is in the filter bar, as on Paper). */
+/** The collection's name; no phone back link, the bottom bar already has Нүүр. */
 async function CollectionHeader({ params }: Pick<PageProps, "params">) {
   const { slug } = await params;
   const collection = await getCollection(slug);
   if (collection === null) notFound();
 
-  return <CategoryHero title={collection.name} />;
+  return (
+    <CategoryPageHeader name={collection.name} ancestors={[]} subcategories={[]} back={null} />
+  );
 }
 
 /** The results, scoped to the collection: the collection select is hidden, the category one kept. */

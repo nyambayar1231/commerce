@@ -1,6 +1,6 @@
 # ADR-0008: Storefront = Next.js App Router; Saleor Storefront UI adapted under FSL
 
-Status: Accepted (2026-11-06), amended 2026-11-19 (see "Amendment") and 2026-11-27 ("Our own look")
+Status: Accepted (2026-11-06), amended 2026-11-19 (see "Amendment"), 2026-11-27 ("Our own look") and 2026-12-09 ("shadcn/ui on Tailwind 4")
 
 ## Context
 `../saleor-storefront` ("Paper") is licensed FSL-1.1-ALv2 (Functional Source License), not BSD. It
@@ -67,3 +67,19 @@ compare visual details against, so design review becomes the lead's screenshot r
 - − Part of `apps/storefront` is FSL-licensed, not freely relicensable, until each file's
   Apache-2.0 date. The repo is public, so the license text and headers must be kept.
 - − Server components/Server Actions are an additional mental model to learn.
+
+## Amendment (2026-12-09, owner decision): shadcn/ui on Tailwind 4
+The owner chose direction A for Homely (`docs/design/brand.md`) and asked whether to rewrite the
+storefront's components with shadcn/ui and Tailwind. Decided:
+
+- **Tailwind 4.** Configuration lives in CSS (the `@theme` block in `src/app/globals.css`); the
+  tokens stay in `src/styles/brand.css`.
+- **shadcn/ui is the source of UI primitives** (button, input, sheet, dialog and the like, on
+  Radix), in shadcn's standard folder `src/components/ui/` (alias `@/components/ui`). Its CLI
+  copies the code there; the code is then ours to edit. No licence notice is kept for it (owner,
+  2026-12-09).
+- **Rebuilt area by area, not in one go** (PLAN M17.3–M17.7: navigation, home, product list and
+  card, product page, cart, checkout and account looks). Data, cart, checkout and auth logic stay as
+  they are; the e2e golden paths stay green after every step.
+- **Headers:** unchanged from 2026-11-27. shadcn/ui components and files written new have no
+  header; a Paper-derived file that is only restyled keeps its FSL header.

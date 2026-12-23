@@ -53,6 +53,16 @@ builder.objectField(ShopType, "countries", (t) =>
   }),
 );
 
+// Saleor's Shop.availableShippingMethods: every active method, readable without permission (the
+// storefront's delivery strip, M17.4).
+builder.objectField(ShopType, "availableShippingMethods", (t) =>
+  t.field({
+    type: [ShippingMethodType],
+    description: "Shipping methods that are available for the shop.",
+    resolve: (_parent, _args, ctx) => listActiveShippingMethods(ctx.db),
+  }),
+);
+
 // ---------------------------------------------------------------------------------------------
 // Shipping methods
 

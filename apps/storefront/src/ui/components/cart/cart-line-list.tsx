@@ -14,8 +14,8 @@ import type {
   UpdateLineAction,
 } from "@/lib/cart/types";
 import { cn } from "@/lib/utils";
-import { ProductImage } from "@/ui/atoms/product-image";
 import { useCartUI } from "./cart-context";
+import { LineThumbnail } from "./line-thumbnail";
 import { QuantityControl } from "./quantity-control";
 
 interface CartLineListProps {
@@ -47,12 +47,12 @@ function RemoveButton({ line, removeLine }: { line: CartLineView; removeLine: Re
         onClick={remove}
         disabled={pending}
         aria-describedby={messageId}
-        className="-mr-2 -mt-1 flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
+        className="-mr-2 -mt-1 flex size-11 items-center justify-center rounded-button text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
       >
-        <Trash2 className="h-4 w-4" aria-hidden="true" />
+        <Trash2 className="size-5" aria-hidden="true" />
         <span className="sr-only">{t("remove", { name: line.productName })}</span>
       </button>
-      <p id={messageId} role="status" aria-live="polite" className="text-xs text-destructive">
+      <p id={messageId} role="status" aria-live="polite" className="text-sm text-destructive">
         {error === null ? null : t(`errors.${error}`)}
       </p>
     </div>
@@ -77,16 +77,12 @@ export function CartLineList({ lines, updateLine, removeLine, variant }: CartLin
             onClick={close}
             tabIndex={-1}
             aria-hidden="true"
-            className={cn(
-              "block shrink-0 overflow-hidden rounded-lg bg-secondary",
-              page ? "h-32 w-24 sm:h-40 sm:w-32" : "h-24 w-20",
-            )}
+            className="block shrink-0"
           >
-            <ProductImage
+            <LineThumbnail
               image={line.image}
-              sizes={page ? "128px" : "80px"}
-              width={page ? 128 : 80}
-              height={page ? 160 : 96}
+              productName={line.productName}
+              className={page ? "size-24 sm:size-32" : "size-20"}
             />
           </Link>
           <div className="min-w-0 flex-1">
@@ -95,19 +91,17 @@ export function CartLineList({ lines, updateLine, removeLine, variant }: CartLin
                 <Link
                   href={line.href}
                   onClick={close}
-                  className="line-clamp-2 text-sm font-medium hover:underline"
+                  className="line-clamp-2 text-sm font-medium text-foreground hover:text-primary"
                 >
                   {line.productName}
                 </Link>
                 {line.variantName !== "" && (
-                  <p className="mt-1 text-xs text-muted-foreground">
+                  <p className="mt-1 text-sm text-muted-foreground">
                     {t("variant", { name: line.variantName })}
                   </p>
                 )}
                 {page && (
-                  <p className="mt-1 text-xs tabular-nums text-muted-foreground">
-                    {line.unitPrice}
-                  </p>
+                  <p className="mt-1 text-sm tabular-nums text-foreground">{line.unitPrice}</p>
                 )}
               </div>
               <RemoveButton line={line} removeLine={removeLine} />
@@ -120,7 +114,9 @@ export function CartLineList({ lines, updateLine, removeLine, variant }: CartLin
                 maxQuantity={line.maxQuantity}
                 updateLine={updateLine}
               />
-              <span className="pt-2 text-sm font-medium tabular-nums">{line.totalPrice}</span>
+              <span className="pt-2 text-sm font-bold tabular-nums text-foreground">
+                {line.totalPrice}
+              </span>
             </div>
           </div>
         </li>

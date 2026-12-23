@@ -196,3 +196,12 @@ under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
 CONDITIONS OF ANY KIND, either express or implied. See the License for the
 specific language governing permissions and limitations under the License.
 ```
+
+## Roboto Flex — https://github.com/TypeNetwork/Roboto-Flex
+
+Copyright 2017 The Roboto Flex Project Authors. SIL Open Font License 1.1; full text in
+`apps/storefront/src/styles/fonts/OFL.txt`. The storefront ships a subset of it.
+
+## three.js — https://github.com/mrdoob/three.js
+
+Copyright © 2010-2025 three.js authors. MIT License; installed from npm.

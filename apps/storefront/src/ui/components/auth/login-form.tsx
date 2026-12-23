@@ -14,6 +14,7 @@ import {
   fieldError,
   linkClassName,
   SubmitButton,
+  standaloneLinkClassName,
 } from "./auth-form-parts";
 
 const idle: AuthActionState = { status: "idle" };
@@ -60,10 +61,7 @@ export function LoginForm({ action, next }: { action: AuthAction; next?: string 
           error={fieldError(state, "password")}
         />
         <div className="flex justify-end">
-          <Link
-            href="/reset-password"
-            className="text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground hover:no-underline"
-          >
+          <Link href="/reset-password" className={standaloneLinkClassName}>
             {t("login.forgotPassword")}
           </Link>
         </div>

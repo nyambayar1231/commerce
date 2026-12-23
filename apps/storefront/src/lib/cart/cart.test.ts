@@ -62,7 +62,7 @@ describe("getCart", () => {
     sessionQuery.mockResolvedValue({ ok: true, data: { checkout } });
     const cart = await getCart();
     expect(sessionQuery.mock.calls[0]?.[1]).toEqual({ variables: { id: `gid:${TOKEN}` } });
-    expect(cart).toMatchObject({ token: TOKEN, quantity: 2, subtotal: "₮ 2,000" });
+    expect(cart).toMatchObject({ token: TOKEN, quantity: 2, subtotal: "2,000₮" });
   });
 
   it("is unavailable, not empty, when the API fails", async () => {

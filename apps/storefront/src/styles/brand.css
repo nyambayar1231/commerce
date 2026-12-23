@@ -2,11 +2,11 @@
 /* See THIRD_PARTY_LICENSES.md */
 /**
  * ========================================
- * SALEOR STOREFRONT - DESIGN TOKENS
+ * HOMELY DESIGN TOKENS: direction A, "price first" (docs/design/brand.md)
  * ========================================
  *
  * Single source of truth for visual design. Edit this file to rebrand.
- * Tailwind consumes these via tailwind.config.ts.
+ * Tailwind consumes these via the @theme block in src/app/globals.css.
  *
  * Color format: OKLCH (perceptually uniform, good for programmatic tweaks)
  *
@@ -16,67 +16,64 @@
  * Light theme (only)
  * ============================================ */
 :root {
-  /* --- Color tokens — BARE OKLCH CHANNELS (no oklch() wrapper) ---
-	 * IMPORTANT: these hold raw `L C H` components, NOT a finished color. Tailwind wraps
-	 * them as `oklch(var(--token) / <alpha-value>)` (see tailwind.config.ts), which is what
-	 * makes opacity modifiers work everywhere — `bg-foreground/40`, `text-background/80`,
-	 * gradient scrims, etc. (A bare `var(--background)` color silently drops the `/NN`.)
+  /* --- Color tokens: full OKLCH colours ---
+	 * Tailwind reads them through `@theme inline` in src/app/globals.css (`bg-primary` is
+	 * `background-color: var(--primary)`) and applies opacity modifiers with color-mix(), so
+	 * `bg-foreground/40` works. shadcn/ui components use the same names and also read them
+	 * directly (`var(--secondary)`); in CSS and inline styles use `var(--token)` too.
+	 * (Until 2026-12-09 these were bare `L C H` channels for Tailwind 3's <alpha-value>.)
 	 *
-	 * Consequence: never use `var(--token)` directly as a color in CSS/SVG/inline styles —
-	 * it isn't a color on its own. Wrap it: `color: oklch(var(--foreground))`. In JSX prefer
-	 * a Tailwind utility (`text-foreground`) over inline `var()`.
-	 *
-	 * Cool, neutral palette: crisp near-white page with soft grey panels. */
-  --background: 0.99 0 0; /* Page background - crisp near-white */
-  --card: 1 0 0; /* Cards, dropdowns, modals */
-  --popover: 1 0 0;
-  --secondary: 0.965 0 0; /* Soft grey panels (hero/editorial image tiles) */
-  --muted: 0.95 0 0;
-  --accent: 0.95 0 0;
+	 * "Weightless" (2026-12-23): Sentry's palette, at the owner's request. Light grey page, ink text,
+	 * violet for actions, near-black purple for the dock and footer. Pink is a small accent only,
+	 * never text on grey (2.7:1). Lilac stands behind drawn objects. */
+  --night: oklch(0.2 0.04 300); /* #181225 */
+  --pink: oklch(0.7 0.24 345); /* #ff4bc1 */
+  --lilac: oklch(0.91 0.035 295); /* #e2dcf8 */
+  --background: oklch(0.953 0 0); /* #efefef: the page */
+  --card: oklch(1 0 0); /* white: cards, dropdowns, modals */
+  --popover: oklch(1 0 0);
+  --secondary: oklch(0.905 0.008 295); /* quiet panels, buttons */
+  --muted: oklch(0.905 0.008 295);
+  --accent: oklch(0.905 0.008 295); /* hover fill (shadcn's accent) */
 
   /* --- Foregrounds (text on light surfaces) --- */
-  --foreground: 0.12 0 0;
-  --card-foreground: 0.12 0 0;
-  --popover-foreground: 0.12 0 0;
-  --secondary-foreground: 0.12 0 0;
-  --muted-foreground: 0.45 0 0;
-  --accent-foreground: 0.12 0 0;
+  --foreground: oklch(0.215 0 0); /* #191919 */
+  --card-foreground: oklch(0.215 0 0); /* #191919 */
+  --popover-foreground: oklch(0.215 0 0); /* #191919 */
+  --secondary-foreground: oklch(0.215 0 0); /* #191919 */
+  --muted-foreground: oklch(0.44 0.02 295); /* 6.5:1 on the page */
+  --accent-foreground: oklch(0.215 0 0); /* #191919 */
 
-  /* --- Primary (CTAs, key actions) --- */
-  --primary: 0.12 0 0;
-  --primary-foreground: 0.98 0 0;
+  /* --- Primary (actions, links, selected states) --- */
+  --primary: oklch(0.52 0.24 285); /* violet: actions, links, selected states; white on it 5.9:1 */
+  --primary-foreground: oklch(1 0 0);
 
   /* --- Semantic --- */
-  --destructive: 0.55 0.2 25;
-  --destructive-foreground: 0.98 0 0;
-  --success: 0.55 0.15 145;
-  --success-foreground: 0.98 0 0;
-  --bestseller: 0.56 0.084 68; /* Bronze outline (~#8B6B3D) — bestseller badge */
+  --destructive: oklch(0.55 0.2 25);
+  --destructive-foreground: oklch(0.98 0 0);
+  --success: oklch(0.48 0.13 150);
+  --success-foreground: oklch(0.98 0 0);
+  --bestseller: oklch(0.56 0.084 68); /* Bronze outline (~#8B6B3D) — bestseller badge */
 
   /* --- Interactive --- */
-  --border: 0.915 0 0;
-  --input: 0.915 0 0;
-  --ring: 0.12 0 0;
-
-  /* --- Inverse surfaces (dark bands: bg-foreground text-background) --- */
-  --inverse: 0.82 0 0;
-  --inverse-subtle: 0.65 0 0;
-  --inverse-muted: 0.62 0 0;
-  --border-inverse: 0.28 0 0;
+  --border: oklch(0.86 0.008 295); /* dividers (decorative) */
+  /* #8e939a: field borders, 3.1:1 on white (WCAG 1.4.11); 2.8:1 on secondary */
+  --input: oklch(0.6 0.015 295); /* field borders, 3.3:1 on the page (WCAG 1.4.11) */
+  --ring: oklch(0.52 0.24 285); /* focus ring: the violet */
 
   /* --- Typography: fluid type scale (rem + clamp) ---
 	 * Sized in rem so it respects the user's browser font size (a11y).
 	 * clamp() scales smoothly between mobile and desktop — no breakpoint jumps.
 	 * Weight / tracking / line-height are baked into the Tailwind fontSize tokens
-	 * (see tailwind.config.ts → theme.extend.fontSize): text-display/h1/h2/h3/lead.
+	 * (see the @theme block in globals.css: --text-*): text-display/h1/h2/h3/lead.
 	 *
-	 * --font-display: heading family (Geist). */
-  --font-display: var(--font-geist-sans), system-ui, sans-serif;
-  --text-display: clamp(2.75rem, 1.9rem + 4.2vw, 4.5rem); /* 44 → 72px */
-  --text-h1: clamp(2rem, 1.5rem + 2.4vw, 3rem); /* 32 → 48px */
-  --text-h2: clamp(1.5rem, 1.25rem + 1.2vw, 2.25rem); /* 24 → 36px */
-  --text-h3: clamp(1.125rem, 1.05rem + 0.4vw, 1.5rem); /* 18 → 24px */
-  --text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); /* 17 → 20px */
+	 * --font-display: headings, Roboto Flex at weight 1000 with a width axis (src/lib/fonts.ts). */
+  --font-display: var(--font-flex), var(--font-onest), system-ui, sans-serif;
+  --text-display: clamp(2.5rem, 1.7rem + 3.2vw, 4.75rem); /* 40 → 76px, the home headline only */
+  --text-h1: clamp(1.625rem, 1.35rem + 1.1vw, 2.25rem); /* 26 → 36px */
+  --text-h2: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem); /* 20 → 26px */
+  --text-h3: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); /* 17 → 20px */
+  --text-lead: clamp(1rem, 0.95rem + 0.25vw, 1.125rem); /* 16 → 18px */
   --text-eyebrow: 0.75rem; /* 12px fixed — overlines, brand labels */
 
   /* --- Layout / shape ---
@@ -84,9 +81,9 @@
 	 * To experiment with a different look in dev, change these here — every button,
 	 * input, card and tile follows. E.g. set --radius-button: 9999px for pill buttons
 	 * site-wide, or --radius-card: 0 for hard-edged tiles. No component edits needed. */
-  --radius: 0.5rem; /* base scale → rounded-sm/md/lg/xl */
-  --radius-button: calc(var(--radius) - 2px); /* buttons + token-backed link CTAs */
-  --radius-card: calc(var(--radius) + 4px); /* cards, tiles, image panels */
+  --radius: 1rem; /* 16px base: fields, menus, sheets → rounded-sm/md/lg/xl */
+  --radius-button: 1.5rem; /* 24px: a pill at button height, a soft block when text wraps */
+  --radius-card: 1.25rem; /* 20px: cards, image wells, panels */
 
   /* --- Container widths ---
 	 * Named page-width tokens. `content` is the canonical storefront body width
@@ -117,6 +114,10 @@
 	 * MAX chrome (bar present), so a dismissed/absent bar only leaves harmless extra
 	 * space — it can never clip content. See `gallery-layout.ts`, `main-chrome.tsx`. */
   --header-height: 4rem; /* matches header h-16 */
+  --nav-row-height: 2.8125rem; /* lg nav row: h-11 + 1px border */
+  /* Phones (below md): the floating dock (Нүүр, Ангилал, Сагс, Миний), 64px with 8px of air
+	 * around it, plus the iPhone home-indicator inset. Content below md ends above it. */
+  --bottom-bar-height: calc(5rem + env(safe-area-inset-bottom));
   --announcement-bar-height: 2.5rem; /* single-line announcement bar */
   --chrome-offset: calc(var(--header-height) + var(--announcement-bar-height));
   /* PDP-local vertical budget above/below the immersive image (breadcrumb, page
@@ -131,9 +132,9 @@
   --section-space-lg: clamp(5rem, 3rem + 7vw, 9rem); /* 80 → 144px */
 
   /* --- Elevation (use shadow-card / shadow-elevated / shadow-overlay) --- */
-  --shadow-card: 0 1px 2px 0 oklch(0.12 0 0 / 0.05);
-  --shadow-elevated: 0 4px 16px -2px oklch(0.12 0 0 / 0.1);
-  --shadow-overlay: 0 12px 40px -4px oklch(0.12 0 0 / 0.18);
+  --shadow-card: 0 1px 2px 0 oklch(0.204 0.007 258.4 / 0.05);
+  --shadow-elevated: 0 4px 16px -2px oklch(0.204 0.007 258.4 / 0.1);
+  --shadow-overlay: 0 12px 40px -4px oklch(0.204 0.007 258.4 / 0.18);
 
   /* --- Motion ---
 	 * Standard durations / easings (use duration-fast|base|slow, ease-standard|emphasized).

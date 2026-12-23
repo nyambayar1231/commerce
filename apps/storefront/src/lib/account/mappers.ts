@@ -3,7 +3,7 @@ import type {
   AccountOrderDetailFragment,
   AccountOrderSummaryFragment,
 } from "@/gql/graphql";
-import { formatDate, formatMoney } from "@/lib/format";
+import { countryName, formatDate, formatMoney } from "@/lib/format";
 import { toMoney } from "@/lib/money";
 import type {
   AddressView,
@@ -33,7 +33,7 @@ export function toAddressView(address: AccountAddressFragment): AddressView {
     postalCode: address.postalCode,
     countryArea: address.countryArea,
     countryCode: address.country.code,
-    countryName: address.country.country,
+    countryName: countryName(address.country.code, address.country.country),
     phone: address.phone ?? "",
     isDefaultShipping: address.isDefaultShippingAddress === true,
     isDefaultBilling: address.isDefaultBillingAddress === true,

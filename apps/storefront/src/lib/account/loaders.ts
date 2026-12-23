@@ -8,6 +8,7 @@ import {
 } from "@/gql/graphql";
 import { ApiError, type ApiResult, sessionQuery } from "@/lib/api";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { countryName } from "@/lib/format";
 import { toAddressView, toOrderDetail, toOrderSummary } from "./mappers";
 import type {
   AccountOverviewView,
@@ -117,7 +118,9 @@ export async function getAddressBook(): Promise<ApiResult<AddressBookView>> {
       me
         ? {
             addresses: me.addresses.map(toAddressView).filter((address) => address.id !== ""),
-            countries: shop.countries.map(({ code, country }) => ({ code, name: country })),
+            countries: shop.countries
+              .map(({ code, country }) => ({ code, name: countryName(code, country) }))
+              .sort((a, b) => a.name.localeCompare(b.name, "mn")),
           }
         : null,
     ) ?? signedOut

@@ -11,8 +11,11 @@ import {
   type RawSearchParams,
 } from "@/lib/catalog/listing-params";
 import { getEnv } from "@/lib/env";
-import { CategoryHero } from "@/ui/components/plp/category-hero";
-import { PlpHeaderSkeleton, PlpListingSkeleton } from "@/ui/components/plp/plp-page-loading";
+import {
+  CategoryPageHeader,
+  CategoryPageHeaderSkeleton,
+} from "@/ui/components/plp/category-page-header";
+import { PlpListingSkeleton } from "@/ui/components/plp/plp-page-loading";
 import { PlpResults } from "@/ui/components/plp/plp-results";
 
 // All products, one grid. A synchronous shell (so it prerenders); the header and the results
@@ -34,7 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function ProductsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
-      <Suspense fallback={<PlpHeaderSkeleton />}>
+      <Suspense fallback={<CategoryPageHeaderSkeleton back={null} />}>
         <ProductsHeader />
       </Suspense>
       <Suspense fallback={<PlpListingSkeleton />}>
@@ -44,14 +47,10 @@ export default function ProductsPage({ searchParams }: { searchParams: SearchPar
   );
 }
 
-/** The hero: the page's name and Paper's subtitle (the count is in the filter bar). */
+/** The page's name; no phone back link, the bottom bar already has Нүүр. */
 async function ProductsHeader() {
   const t = await getTranslations("plp");
-  return (
-    <CategoryHero title={t("title")}>
-      <p className="text-lead text-muted-foreground">{t("description")}</p>
-    </CategoryHero>
-  );
+  return <CategoryPageHeader name={t("title")} ancestors={[]} subcategories={[]} back={null} />;
 }
 
 /** The filter bar, the grid and the pagination for the current URL state. */

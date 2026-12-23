@@ -6,13 +6,13 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
+import { Button } from "@/components/ui/button";
 import type { ProductViewImage } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
 import { ProductImage } from "@/ui/atoms/product-image";
-import { Button } from "@/ui/components/ui/button";
+import { EmptyStage } from "./empty-stage";
 import {
   galleryImageFrameClass,
-  PDP_GALLERY_EMPTY_IMAGE_FRAME_CLASS,
   PDP_GALLERY_IMAGE_CLIP_CLASS,
   PDP_GALLERY_IMAGE_FOCUS_CLASS,
   PDP_GALLERY_IMAGE_FOCUS_OVERLAY_CLASS,
@@ -54,11 +54,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
     useProductImageViewer(imagesKey);
 
   if (images.length === 0) {
-    return (
-      <div className={PDP_GALLERY_EMPTY_IMAGE_FRAME_CLASS}>
-        <span className="text-muted-foreground">{t("noImage")}</span>
-      </div>
-    );
+    return <EmptyStage productName={productName} />;
   }
 
   const index = Math.min(selectedIndex, images.length - 1);
@@ -71,7 +67,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
       <div className="flex flex-col gap-4 md:flex-row md:items-start">
         {hasMultiple ? (
           // The thumbnail column, beside the stage on desktop; mobile shows dots instead.
-          <div className="hidden max-h-[40rem] gap-2 overflow-y-auto px-1 py-1 [scrollbar-width:none] md:flex md:flex-col">
+          <div className="hidden max-h-160 gap-2 overflow-y-auto px-1 py-1 scrollbar-none md:flex md:flex-col">
             {images.map((thumb, thumbIndex) => (
               <button
                 key={thumb.id}
@@ -111,7 +107,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
         ) : null}
 
         <div className="min-w-0 flex-1">
-          <div className={galleryImageFrameClass("group aspect-[4/5] w-full")}>
+          <div className={galleryImageFrameClass("group aspect-square w-full")}>
             <button
               type="button"
               onClick={() => openViewer(index)}
@@ -125,6 +121,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
                   width={PDP_MAIN_IMAGE_WIDTH}
                   height={PDP_MAIN_IMAGE_HEIGHT}
                   priority={index === 0}
+                  className="object-contain"
                 />
               </span>
               <span className={PDP_GALLERY_IMAGE_FOCUS_OVERLAY_CLASS} aria-hidden="true" />
@@ -145,7 +142,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
                     "hidden disabled:opacity-0 md:flex",
                   )}
                 >
-                  <ChevronLeft className="h-5 w-5" />
+                  <ChevronLeft />
                 </Button>
                 <Button
                   type="button"
@@ -161,7 +158,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
                     "hidden disabled:opacity-0 md:flex",
                   )}
                 >
-                  <ChevronRight className="h-5 w-5" />
+                  <ChevronRight />
                 </Button>
               </>
             )}

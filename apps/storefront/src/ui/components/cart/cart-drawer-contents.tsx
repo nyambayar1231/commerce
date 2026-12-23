@@ -6,13 +6,13 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
 import {
   type CartLoad,
   isCartUnavailable,
   type RemoveLineAction,
   type UpdateLineAction,
 } from "@/lib/cart/types";
-import { buttonClassName } from "@/ui/components/ui/button";
 import { useCartUI } from "./cart-context";
 import { CartMessage } from "./cart-empty";
 import { CartLineList } from "./cart-line-list";
@@ -50,36 +50,23 @@ export function CartDrawerContents({ cart, updateLine, removeLine }: CartDrawerC
       <div className="border-t border-border bg-background">
         <div className="flex items-center justify-between px-6 py-4 text-base font-semibold">
           <span>{t("subtotal")}</span>
-          <span className="tabular-nums">{cart.subtotal}</span>
+          <span className="font-bold tabular-nums text-foreground">{cart.subtotal}</span>
         </div>
         <div className="space-y-3 px-6 pb-6">
-          <Link
-            href="/checkout"
-            onClick={close}
-            className={buttonClassName({
-              asLink: true,
-              size: "lg",
-              className: "group h-12 w-full",
-            })}
-          >
-            <span>{t("checkout")}</span>
-            <ArrowRight
-              className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1"
-              aria-hidden="true"
-            />
-          </Link>
-          <Link
-            href="/cart"
-            onClick={close}
-            className={buttonClassName({
-              asLink: true,
-              variant: "outline-solid",
-              size: "lg",
-              className: "h-12 w-full",
-            })}
-          >
-            {t("viewCart")}
-          </Link>
+          <Button asChild size="lg" className="group w-full">
+            <Link href="/checkout" onClick={close}>
+              <span>{t("checkout")}</span>
+              <ArrowRight
+                className="size-4 shrink-0 transition-transform group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </Link>
+          </Button>
+          <Button asChild variant="outline" size="lg" className="w-full">
+            <Link href="/cart" onClick={close}>
+              {t("viewCart")}
+            </Link>
+          </Button>
         </div>
       </div>
     </>

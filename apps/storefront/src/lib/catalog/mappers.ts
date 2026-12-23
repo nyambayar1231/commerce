@@ -1,5 +1,6 @@
 import type {
   CategoryBySlugQuery,
+  CategoryTreeQuery,
   CollectionBySlugQuery,
   FilterOptionsQuery,
   ProductCardFragment,
@@ -7,7 +8,9 @@ import type {
 } from "@/gql/graphql";
 import { formatMoney } from "@/lib/format";
 import { toMoney } from "@/lib/money";
+import { flattenCategoryTree } from "./category-nav";
 import type {
+  CategoryNavNode,
   CategoryView,
   CollectionView,
   FilterOptionsView,
@@ -28,7 +31,6 @@ export function toProductCard(node: ProductCardFragment): ProductCardView {
     id: node.id,
     name: node.name,
     href: `/products/${node.slug}`,
-    categoryName: node.category?.name ?? null,
     image:
       node.small === null
         ? null
@@ -66,8 +68,57 @@ export function toCategory(category: NonNullable<CategoryBySlugQuery["category"]
     id: category.id,
     name: category.name,
     slug: category.slug,
-    children: category.children?.edges.map((edge) => edge.node) ?? [],
+    // The API lists ancestors root first, without the category itself.
+    ancestors: (category.ancestors?.edges ?? []).map((edge) => ({
+      name: edge.node.name,
+      href: `/categories/${edge.node.slug}`,
+    })),
+    children: toNavList(category.children?.edges.map((edge) => edge.node) ?? []),
   };
+}
+
+/** One node of the category tree query, at any of its three levels (the deepest has no children). */
+type TreeSource = {
+  name: string;
+  slug: string;
+  products: { totalCount: number | null } | null;
+  children?: { edges: { node: TreeSource }[] } | null;
+};
+
+function sortNav(nodes: CategoryNavNode[]): CategoryNavNode[] {
+  return nodes.sort(
+    (a, b) => b.productCount - a.productCount || a.name.localeCompare(b.name, "mn"),
+  );
+}
+
+function toNavNode(node: TreeSource): CategoryNavNode | null {
+  const productCount = node.products?.totalCount;
+  // No published products in the subtree (or no products field): the category is not navigation.
+  if (!productCount) return null;
+  const children = node.children?.edges.map((edge) => toNavNode(edge.node)) ?? [];
+  return {
+    name: node.name,
+    slug: node.slug,
+    href: `/categories/${node.slug}`,
+    productCount,
+    children: sortNav(children.filter((child): child is CategoryNavNode => child !== null)),
+  };
+}
+
+/**
+ * The navigation rule, shared by the tree and a category page's children: empty categories
+ * dropped, the list sorted by product count desc then name.
+ */
+function toNavList(nodes: TreeSource[]): CategoryNavNode[] {
+  return sortNav(nodes.map(toNavNode).filter((node): node is CategoryNavNode => node !== null));
+}
+
+/**
+ * The published category tree as navigation (ARCHITECTURE §10.3, §10.7): empty categories dropped,
+ * every level sorted by product count desc then name, each node with its link and product count.
+ */
+export function toCategoryTree(data: CategoryTreeQuery): CategoryNavNode[] {
+  return toNavList(data.categories?.edges.map((edge) => edge.node) ?? []);
 }
 
 export function toCollection(
@@ -76,10 +127,16 @@ export function toCollection(
   return { id: collection.id, name: collection.name, slug: collection.slug };
 }
 
-/** The filter bar's options: all categories (indentation is by `level`) and all collections. */
-export function toFilterOptions(data: FilterOptionsQuery): FilterOptionsView {
+/**
+ * The filter bar's options: the published category tree flattened depth-first (nothing empty, the
+ * tree's order and indentation) and the collections from the options query.
+ */
+export function toFilterOptions(
+  tree: CategoryNavNode[],
+  data: FilterOptionsQuery,
+): FilterOptionsView {
   return {
-    categories: data.categories?.edges.map((edge) => edge.node) ?? [],
+    categories: flattenCategoryTree(tree),
     collections: data.collections?.edges.map((edge) => edge.node) ?? [],
   };
 }

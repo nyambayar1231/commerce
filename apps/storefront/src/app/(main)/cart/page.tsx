@@ -28,7 +28,9 @@ async function CartContent() {
 
 export default function CartPage() {
   return (
-    <section className="container-content py-8">
+    // At least one screen tall, in the skeleton and the content alike, so the footer never moves
+    // (M17.8b: a 0.13 layout shift on `/cart` with an empty cart).
+    <section className="container-content py-8 min-h-[calc(100svh-var(--header-height))]">
       <Suspense fallback={<CartPageSkeleton />}>
         <CartContent />
       </Suspense>

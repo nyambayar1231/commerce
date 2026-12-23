@@ -8,14 +8,16 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { removeLine, updateLine } from "@/lib/cart/actions";
 import { getCart } from "@/lib/cart/cart";
 import { isCartUnavailable } from "@/lib/cart/types";
+import { getCategoryTree } from "@/lib/catalog/categories";
 import { getMenu } from "@/lib/content/menus";
 import { getShop } from "@/lib/content/shop";
-import type { MenuItemView } from "@/lib/content/types";
+import { Logo } from "@/ui/brand/logo";
+import artwork from "@/ui/brand/logo.json";
 import { CartButton } from "@/ui/components/cart/cart-button";
 import { CartDrawer } from "@/ui/components/cart/cart-drawer";
 import { CartDrawerContents } from "@/ui/components/cart/cart-drawer-contents";
 import { FooterMenuColumns } from "@/ui/components/footer";
-import { MobileMenu } from "@/ui/components/nav/mobile-menu";
+import { BottomBarLink } from "@/ui/components/nav/bottom-bar";
 import { NavLinksDesktop } from "@/ui/components/nav/nav-links-desktop";
 import { UserMenu } from "@/ui/components/nav/user-menu/user-menu";
 import { UserMenuLoginLink } from "@/ui/components/nav/user-menu/user-menu-login-link";
@@ -25,44 +27,26 @@ import { UserMenuUnavailable } from "@/ui/components/nav/user-menu/user-menu-una
 // src/ui receive them as slots (ARCHITECTURE §10.3). Each one reads runtime data, so it is always
 // rendered inside `<Suspense>` with a fallback of the same size.
 
-/**
- * The navbar menu's items with Paper's "All products" link first. The navbar menu is empty
- * for now, so this is the one fallback link "Бүх бүтээгдэхүүн" → `/products`; once the owner
- * fills the menu it stays as the first link (Paper's first nav entry).
- */
-async function navbarItems(): Promise<MenuItemView[]> {
-  const [items, t] = await Promise.all([getMenu("navbar"), getTranslations("nav")]);
-  return [
-    {
-      id: "all-products",
-      name: t("allProducts"),
-      href: "/products",
-      external: false,
-      children: [],
-    },
-    ...items,
-  ];
-}
-
-/** The shop's name from the API (cached). */
+/** The logo, or the shop's name as text when the API gives a name the logo doesn't spell. */
 export async function ShopNameSlot() {
   const shop = await getShop();
-  return shop.name;
+  return shop.name === artwork.shopName ? (
+    <Logo name={shop.name} className="h-[1.8em]" />
+  ) : (
+    shop.name
+  );
 }
 
 /** Skeleton for `ShopNameSlot`: reserves the line's height and about one name's width. */
 export function ShopNameSkeleton() {
   return (
-    <span
-      aria-hidden="true"
-      className="inline-block h-[1em] w-32 animate-pulse rounded bg-muted align-middle"
-    />
+    <span aria-hidden="true" className="block h-[1.8em] w-[7.1em] animate-pulse rounded bg-muted" />
   );
 }
 
-/** The desktop nav: the navbar menu's links and dropdowns (cached). */
+/** The desktop nav: "Бүх бүтээгдэхүүн" and the published category tree (cached). */
 export async function NavSlot() {
-  return <NavLinksDesktop items={await navbarItems()} />;
+  return <NavLinksDesktop categories={await getCategoryTree()} />;
 }
 
 /** Skeleton for `NavSlot`: a row of link-sized pulses inside the desktop nav's width. */
@@ -76,15 +60,34 @@ export function NavSlotSkeleton() {
   );
 }
 
-/** The mobile menu button and its dialog: the same tree, plus the search form (cached). */
-export async function MobileMenuSlot() {
-  return <MobileMenu items={await navbarItems()} />;
+/** The bottom bar's Нүүр tab: a link to the home page. */
+export function BottomBarHomeSlot() {
+  return <BottomBarLink tab="home" />;
 }
 
-/** Skeleton for `MobileMenuSlot`: the menu button's square, hidden at `lg` like the button. */
-export function MobileMenuSlotSkeleton() {
+/** The bottom bar's Сагс tab with the item count, from the checkout cookie. */
+export async function BottomBarCartSlot() {
+  const cart = await getCart();
+  const count = cart === null || isCartUnavailable(cart) ? 0 : cart.quantity;
+  return <BottomBarLink tab="cart" count={count} />;
+}
+
+/** The bottom bar's Миний tab: the account when signed in, else sign-in (as `UserMenuSlot`). */
+export async function BottomBarAccountSlot() {
+  const current = await getCurrentUser();
+  return <BottomBarLink tab="account" signedIn={current.status === "authenticated"} />;
+}
+
+/** Skeleton for a bottom-bar slot that waits: the icon and label placeholders at the tab's size. */
+export function BottomBarTabSkeleton() {
   return (
-    <div aria-hidden="true" className="h-10 w-10 animate-pulse rounded-md bg-muted lg:hidden" />
+    <div
+      aria-hidden="true"
+      className="flex h-full w-full flex-col items-center justify-center gap-1"
+    >
+      <span className="size-6 animate-pulse rounded bg-muted" />
+      <span className="h-3 w-8 animate-pulse rounded bg-muted" />
+    </div>
   );
 }
 
@@ -100,9 +103,9 @@ export function FooterMenuSkeleton() {
     <>
       {[0, 1, 2].map((column) => (
         <div key={column} aria-hidden="true">
-          <div className="mb-4 h-4 w-20 animate-pulse rounded bg-inverse-muted/40" />
-          <div className="h-4 w-24 animate-pulse rounded bg-inverse-muted/40" />
-          <div className="mt-3 h-4 w-16 animate-pulse rounded bg-inverse-muted/40" />
+          <div className="mb-4 h-4 w-20 animate-pulse rounded bg-muted" />
+          <div className="h-4 w-24 animate-pulse rounded bg-muted" />
+          <div className="mt-3 h-4 w-16 animate-pulse rounded bg-muted" />
         </div>
       ))}
     </>
