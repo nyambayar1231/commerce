@@ -4,12 +4,12 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Tabs } from "radix-ui";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { CategoryNavNode } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
 
-// The shop's category screen (direction A, the owner's mockup): a grey rail of the tree's groups
+// The shop's category screen (direction A, the owner's mockup): a rail of the tree's groups
 // and, beside it, the selected group's "Бүгдийг үзэх" row first (research finding 7), then its
 // subcategories with their product counts. Radix Tabs gives the rail its arrow-key roving focus
 // and the panel its ARIA wiring; the selected group lives in the URL hash, so Back from a
@@ -20,16 +20,23 @@ const ROW_CLASS =
   "flex min-h-13 items-center gap-3 border-b border-border py-2 text-base transition-colors duration-fast hover:text-primary outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
 
 /**
- * One rail item: the group's full name, wrapping, green and bold when selected. Phones: a white
- * item on the grey rail, joined to the white panel (the mockup). From `md` the rail is a plain
- * list and the selected item sits on grey, so it never blends into the white page.
+ * One rail item: the group's full name, wrapping; the selected one is violet on a white (from `md`
+ * grey) rounded shape. The weight never changes, so selecting can't rewrap a name and move the rest.
  */
 const TRIGGER_CLASS =
-  "flex min-h-15 items-center px-3 py-2 text-left text-sm font-medium text-muted-foreground break-words transition-colors duration-fast hover:text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-[state=active]:bg-background data-[state=active]:font-semibold data-[state=active]:text-primary md:min-h-11 md:rounded-button md:data-[state=active]:bg-secondary";
+  "flex min-h-13 items-center rounded-button px-3 py-2 text-left text-sm font-medium text-muted-foreground break-words transition-colors duration-base hover:text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-[state=active]:bg-card data-[state=active]:text-primary in-data-pointer:focus-visible:ring-0 md:min-h-11 md:data-[state=active]:bg-secondary";
 
-/** The rail: a grey column flush with the screen edge on phones, a plain list from `md`. */
-const RAIL_CLASS =
-  "flex w-30 shrink-0 flex-col bg-secondary md:w-64 md:gap-1 md:self-start md:bg-transparent";
+/**
+ * Phones: the screen is at least one viewport tall whatever the group holds, so choosing a group
+ * never moves the footer into view or changes the rail's line.
+ */
+const FRAME_CLASS = "flex min-h-svh md:min-h-0 md:container-content md:gap-6";
+
+/** The rail's column: only a thin line on phones, as tall as the frame; nothing from `md`. */
+const RAIL_COLUMN_CLASS = "w-32 shrink-0 border-r border-border px-1 md:w-64 md:border-r-0 md:px-0";
+
+/** The rail itself stays in view while a long group scrolls. */
+const RAIL_CLASS = "sticky top-0 flex flex-col gap-1 py-2 md:static md:py-0";
 
 /**
  * The group's slug in `location.hash`, or null when there is none, it is not one of the groups,
@@ -56,6 +63,7 @@ export function CategoryBrowser({ groups }: { groups: CategoryNavNode[] }) {
   const t = useTranslations("nav");
   const categories = useTranslations("categories");
   const [active, setActive] = useState<string>(groups[0]?.slug ?? "");
+  const frame = useRef<HTMLDivElement>(null);
 
   // The hash is only readable on the client; a group named there wins over the first one.
   useEffect(() => {
@@ -66,6 +74,10 @@ export function CategoryBrowser({ groups }: { groups: CategoryNavNode[] }) {
   function select(slug: string) {
     setActive(slug);
     window.history.replaceState(null, "", `#${slug}`);
+    // The rail follows a long list down; the next group must still open at its heading.
+    if (frame.current && frame.current.getBoundingClientRect().top < 0) {
+      frame.current.scrollIntoView({ block: "start" });
+    }
   }
 
   if (groups.length === 0) {
@@ -84,15 +96,26 @@ export function CategoryBrowser({ groups }: { groups: CategoryNavNode[] }) {
       value={active}
       onValueChange={select}
       orientation="vertical"
-      className="flex md:container-content md:gap-6"
+      className={FRAME_CLASS}
+      ref={frame}
+      // Radix focuses the tapped tab itself, which the browser then takes for keyboard focus and
+      // outlines. `data-pointer` hides the ring until a key is pressed.
+      onPointerDownCapture={(event) => {
+        event.currentTarget.dataset.pointer = "";
+      }}
+      onKeyDownCapture={(event) => {
+        delete event.currentTarget.dataset.pointer;
+      }}
     >
-      <Tabs.List aria-label={categories("railLabel")} className={RAIL_CLASS}>
-        {groups.map((group) => (
-          <Tabs.Trigger key={group.slug} value={group.slug} className={TRIGGER_CLASS}>
-            {group.name}
-          </Tabs.Trigger>
-        ))}
-      </Tabs.List>
+      <div className={RAIL_COLUMN_CLASS}>
+        <Tabs.List aria-label={categories("railLabel")} className={RAIL_CLASS}>
+          {groups.map((group) => (
+            <Tabs.Trigger key={group.slug} value={group.slug} className={TRIGGER_CLASS}>
+              {group.name}
+            </Tabs.Trigger>
+          ))}
+        </Tabs.List>
+      </div>
       {groups.map((group) => (
         <Tabs.Content
           key={group.slug}
@@ -133,22 +156,21 @@ export function CategoryBrowser({ groups }: { groups: CategoryNavNode[] }) {
 }
 
 /**
- * The category screen's placeholder: the same frame at the same widths (the grey rail with five
+ * The category screen's placeholder: the same frame at the same widths (the rail with five
  * rows, the panel's heading and six rows), so the data swaps in without a layout shift. The delay
  * (`animate-skeleton-delayed`) keeps a fast, cached load from flashing it.
  */
 export function CategoryBrowserSkeleton() {
   return (
-    <div
-      aria-hidden="true"
-      className="flex animate-skeleton-delayed opacity-0 md:container-content md:gap-6"
-    >
-      <div className={RAIL_CLASS}>
-        {[0, 1, 2, 3, 4].map((row) => (
-          <div key={row} className="min-h-15 px-3 py-2 md:min-h-11">
-            <div className="h-4 w-full animate-pulse rounded bg-muted" />
-          </div>
-        ))}
+    <div aria-hidden="true" className={cn(FRAME_CLASS, "animate-skeleton-delayed opacity-0")}>
+      <div className={RAIL_COLUMN_CLASS}>
+        <div className={RAIL_CLASS}>
+          {[0, 1, 2, 3, 4].map((row) => (
+            <div key={row} className="min-h-13 px-3 py-2 md:min-h-11">
+              <div className="h-4 w-full animate-pulse rounded bg-muted" />
+            </div>
+          ))}
+        </div>
       </div>
       <div className="min-w-0 flex-1 px-4 pb-6 md:px-0">
         <div className="pt-3 md:pt-0">
