@@ -1,202 +1,183 @@
-// Adapted from saleor-storefront: src/ui/components/plp/filter-bar.tsx and the category, price and
-// sort parts of use-product-filters.ts (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 import { SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import type { FilterBarView, ListingParams, PriceRangeText } from "@/lib/catalog/types";
-import { cn } from "@/lib/utils";
+import type {
+  FilterBarView,
+  FilterGroupView,
+  ListingParams,
+  PriceRangeText,
+} from "@/lib/catalog/types";
 import { CountBadge, type FilterChoice, FilterChoiceList, FilterPill } from "./filter-pill";
+import { STICKY_BAND_CLASS } from "./sticky-band";
+
+const SHEET_ID = "plp-filter-sheet";
+
+/** Whether anything narrows the listing down; the order and the page do not. */
+export function hasListingFilters({
+  category,
+  collection,
+  minPrice,
+  maxPrice,
+}: ListingParams): boolean {
+  return [category, collection, minPrice, maxPrice].some((value) => value !== undefined);
+}
+
+/** A group with its words: what its button says, its heading and its options. */
+interface WordedGroup {
+  id: string;
+  label: string;
+  heading: string;
+  count: number;
+  choices: FilterChoice[];
+}
+
+const GROUP_WORDS = {
+  category: { heading: "filterCategory", all: "allCategories" },
+  collection: { heading: "filterCollection", all: "allCollections" },
+  price: { heading: "filterPrice", all: "allPrices" },
+} as const satisfies Record<FilterGroupView["id"], { heading: string; all: string }>;
+
+type PlpWords = ReturnType<typeof useTranslations<"plp">>;
+
+function priceWords(t: PlpWords, { min, max }: PriceRangeText): string {
+  if (min !== undefined && max !== undefined) return t("priceBetween", { min, max });
+  if (max !== undefined) return t("priceUpTo", { max });
+  if (min !== undefined) return t("priceFromUp", { min });
+  return t("allPrices");
+}
+
+function wordGroup(t: PlpWords, group: FilterGroupView): WordedGroup {
+  const words = GROUP_WORDS[group.id];
+  const heading = t(words.heading);
+  return {
+    id: `plp-filter-${group.id}`,
+    // A price typed into the address is none of the options, so the button itself names it.
+    label: group.customPrice ? priceWords(t, group.customPrice) : heading,
+    heading,
+    count: group.count,
+    choices: group.choices.map(({ key, kind, label, price, href, selected, level }) => ({
+      key,
+      href,
+      selected,
+      level,
+      label:
+        kind === "all"
+          ? t(words.all)
+          : kind === "price"
+            ? priceWords(t, price ?? {})
+            : (label ?? ""),
+    })),
+  };
+}
 
 interface FilterBarProps {
-  /** Every option, with its URL built by `buildFilterBarView`. */
   view: FilterBarView;
-  /** `true` when any filter (not the sort) is set. */
   filtered: boolean;
-  /** A URL that clears the filters but keeps the sort, built by the page island. */
+  /** Drops the filters and keeps the order. */
   clearHref: string;
-  /** The products matching the filters; `null` when the API gave no count. */
+  /** Null when the API gave no number. */
   totalCount: number | null;
 }
 
-/** `true` when any filter (not the sort) is set: the "clear filters" link and the filtered
- * empty state both key off it. */
-export function hasListingFilters(params: ListingParams): boolean {
-  return (
-    params.category !== undefined ||
-    params.collection !== undefined ||
-    params.minPrice !== undefined ||
-    params.maxPrice !== undefined
-  );
-}
-
 /**
- * The listing's filter bar as Paper's pills (Ангилал, Коллекц, Үнэ), the product count and a sort
- * pill; on phones one "Шүүлтүүр" button opens a sheet with every filter. A server component
- * with no client JavaScript: pills and the sheet are native `popover`s, every option is a `<Link>`
- * to the listing URL with that one parameter changed (cursors dropped), so a choice applies at once.
- * The bar is keyed by the URL so a navigation remounts it and the open panel closes.
+ * Filters on the left, the order on the right. Everything opens as a native popover and every
+ * option is a link, so the bar needs no JavaScript in the browser. Its key is the address: a choice
+ * makes a new bar, which closes the panel the choice was made in.
  */
 export function FilterBar({ view, filtered, clearHref, totalCount }: FilterBarProps) {
   const t = useTranslations("plp");
-
-  const priceLabel = (range: PriceRangeText): string => {
-    if (range.min !== undefined && range.max !== undefined) {
-      return t("priceBetween", { min: range.min, max: range.max });
-    }
-    if (range.max !== undefined) return t("priceUpTo", { max: range.max });
-    if (range.min !== undefined) return t("priceFromUp", { min: range.min });
-    return t("allPrices");
-  };
-
-  const groups = view.groups.map((group) => {
-    const name = t(
-      group.id === "category"
-        ? "filterCategory"
-        : group.id === "collection"
-          ? "filterCollection"
-          : "filterPrice",
-    );
-    const allLabel = t(
-      group.id === "category"
-        ? "allCategories"
-        : group.id === "collection"
-          ? "allCollections"
-          : "allPrices",
-    );
-    const choices: FilterChoice[] = group.choices.map((choice) => ({
-      key: choice.key,
-      label:
-        choice.kind === "all"
-          ? allLabel
-          : choice.kind === "price"
-            ? priceLabel(choice.price ?? {})
-            : (choice.label ?? ""),
-      href: choice.href,
-      selected: choice.selected,
-      ...(choice.level !== undefined ? { level: choice.level } : {}),
-    }));
-    return {
-      id: `plp-filter-${group.id}`,
-      // A hand-typed price still filters; its pill then shows the range.
-      label: group.customPrice ? priceLabel(group.customPrice) : name,
-      heading: name,
-      count: group.count,
-      choices,
-    };
-  });
-
-  const sortChoices: FilterChoice[] = view.sortChoices.map((choice) => ({
-    key: choice.sort,
-    label: t(`sortOptions.${choice.sort}`),
-    href: choice.href,
-    selected: choice.selected,
-  }));
-
-  const activeCount = groups.reduce((sum, group) => sum + group.count, 0);
-
+  const groups = view.groups.map((group) => wordGroup(t, group));
+  const active = groups.reduce((sum, group) => sum + group.count, 0);
   return (
-    <div
-      key={view.key}
-      className="sticky top-0 z-30 border-b border-border bg-background md:top-(--header-height) lg:top-[calc(var(--header-height)+var(--nav-row-height))]"
-    >
-      <nav aria-label={t("filters")} className="container-wide py-4">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            {/* Phones: one button, the sheet lists every filter. */}
-            <Button
-              type="button"
-              variant="outline"
-              className="shrink-0 lg:hidden"
-              popoverTarget="plp-filter-sheet"
+    <div key={view.key} className={STICKY_BAND_CLASS}>
+      <nav
+        aria-label={t("filters")}
+        className="container-wide flex items-center justify-between gap-4 py-4"
+      >
+        <div className="flex items-center gap-2">
+          <Button type="button" variant="outline" popoverTarget={SHEET_ID} className="lg:hidden">
+            <SlidersHorizontal aria-hidden="true" />
+            {t("filters")}
+            {active > 0 && <CountBadge count={active} />}
+          </Button>
+          {groups.map((group) => (
+            <FilterPill key={group.id} {...group} className="hidden lg:block" />
+          ))}
+          {filtered && (
+            <Link
+              href={clearHref}
+              className="hidden min-h-11 items-center px-1 text-sm text-primary underline underline-offset-4 hover:text-primary/90 lg:inline-flex"
             >
-              <SlidersHorizontal aria-hidden="true" />
-              {t("filters")}
-              {activeCount > 0 && <CountBadge count={activeCount} />}
-            </Button>
-
-            {/* Desktop: one pill per filter. */}
-            {groups.map((group) => (
-              <FilterPill
-                key={group.id}
-                id={group.id}
-                label={group.label}
-                count={group.count}
-                heading={group.heading}
-                choices={group.choices}
-                className="hidden lg:block"
-              />
-            ))}
-
-            {filtered && (
-              <Link
-                href={clearHref}
-                className="hidden min-h-11 items-center whitespace-nowrap px-1 text-sm text-primary underline underline-offset-4 hover:text-primary/90 lg:inline-flex"
-              >
-                {t("clearFilters")}
-              </Link>
-            )}
-          </div>
-
-          <div className="flex items-center gap-3">
-            {totalCount !== null && (
-              <p className="hidden whitespace-nowrap text-sm text-muted-foreground sm:block">
-                {t("productCount", { count: totalCount })}
-              </p>
-            )}
-            <FilterPill
-              id="plp-filter-sort"
-              label={t("sortLabel")}
-              count={0}
-              heading={t("sortLabel")}
-              choices={sortChoices}
-              className="shrink-0"
-            />
-          </div>
+              {t("clearFilters")}
+            </Link>
+          )}
+        </div>
+        <div className="flex items-center gap-3">
+          {totalCount !== null && (
+            <p className="hidden text-sm whitespace-nowrap text-muted-foreground sm:block">
+              {t("productCount", { count: totalCount })}
+            </p>
+          )}
+          <FilterPill
+            id="plp-filter-sort"
+            label={t("sortLabel")}
+            heading={t("sortLabel")}
+            count={0}
+            choices={view.sortChoices.map(({ sort, href, selected }) => ({
+              key: sort,
+              label: t(`sortOptions.${sort}`),
+              href,
+              selected,
+            }))}
+            className="shrink-0"
+          />
         </div>
       </nav>
+      <FilterSheet groups={groups} clearHref={filtered ? clearHref : null} />
+    </div>
+  );
+}
 
-      <div
-        id="plp-filter-sheet"
-        popover="auto"
-        role="dialog"
-        aria-label={t("filters")}
-        className={cn(
-          "m-0 h-dvh max-h-none w-[280px] max-w-[85vw] flex-col rounded-r-card border-0 bg-background p-0 text-foreground shadow-overlay",
-          "inset-[0_auto_0_0] backdrop:bg-foreground/50 open:flex lg:hidden",
-        )}
-      >
-        <div className="flex items-center justify-between border-b border-border px-4 py-4">
-          <h2 className="text-h3">{t("filters")}</h2>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            popoverTarget="plp-filter-sheet"
-            popoverTargetAction="hide"
-            aria-label={t("closeFilters")}
-          >
-            <X aria-hidden="true" />
-          </Button>
-        </div>
-        <div className="flex-1 divide-y divide-border overflow-y-auto">
-          {groups.map((group) => (
-            <section key={group.id} className="px-2 py-4">
-              <h3 className="mb-2 px-2 text-sm font-semibold text-foreground">{group.heading}</h3>
-              <FilterChoiceList choices={group.choices} />
-            </section>
-          ))}
-        </div>
-        {filtered && (
-          <div className="border-t border-border p-4">
-            <Button asChild variant="outline" className="w-full">
-              <Link href={clearHref}>{t("clearFilters")}</Link>
-            </Button>
-          </div>
-        )}
+/** All the filters in a drawer on the left, where the separate buttons do not fit. */
+function FilterSheet({ groups, clearHref }: { groups: WordedGroup[]; clearHref: string | null }) {
+  const t = useTranslations("plp");
+  return (
+    <div
+      id={SHEET_ID}
+      popover="auto"
+      role="dialog"
+      aria-label={t("filters")}
+      className="m-0 h-dvh max-h-dvh w-70 max-w-[85vw] flex-col rounded-r-card border-0 bg-background p-0 text-foreground shadow-overlay backdrop:bg-foreground/50 open:flex lg:hidden"
+    >
+      <header className="flex items-center justify-between border-b border-border p-4">
+        <h2 className="text-h3">{t("filters")}</h2>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          popoverTarget={SHEET_ID}
+          popoverTargetAction="hide"
+          aria-label={t("closeFilters")}
+        >
+          <X aria-hidden="true" />
+        </Button>
+      </header>
+      <div className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
+        {groups.map((group) => (
+          <section key={group.id} className="px-2 py-4">
+            <h3 className="mb-2 px-2 text-sm font-semibold text-foreground">{group.heading}</h3>
+            <FilterChoiceList choices={group.choices} />
+          </section>
+        ))}
       </div>
+      {clearHref !== null && (
+        <footer className="border-t border-border p-4">
+          <Button asChild variant="outline" className="w-full">
+            <Link href={clearHref}>{t("clearFilters")}</Link>
+          </Button>
+        </footer>
+      )}
     </div>
   );
 }

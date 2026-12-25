@@ -196,7 +196,7 @@ export type FilterChoiceView = {
 
 export type FilterGroupView = {
   id: "category" | "collection" | "price";
-  /** Paper's badge: how many values of this filter are set. */
+  /** The badge: how many values of this filter are set. */
   count: number;
   /** A hand-typed price range the presets don't know: the price pill shows it as its label. */
   customPrice?: PriceRangeText;

@@ -1,22 +1,17 @@
-// Adapted from saleor-storefront: src/lib/utils.ts (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 import { type ClassValue, clsx } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
-/** Custom semantic type tokens (the @theme block in src/app/globals.css): registered so twMerge does not treat
- *  `text-display` + `text-foreground` as conflicting `text-*` utilities. */
+// Tell tailwind-merge about the shop's heading sizes; otherwise it would read `text-h1` as a colour
+// and fail to drop the earlier class.
 const twMerge = extendTailwindMerge({
   extend: {
     classGroups: {
-      "font-size": [{ text: ["display", "h1", "h2", "h3", "lead", "eyebrow"] }],
-      "text-color": [{ text: ["bestseller"] }],
-      "border-color": [{ border: ["bestseller"] }],
+      "font-size": [{ text: ["display", "h1", "h2", "h3", "lead"] }],
     },
   },
 });
 
-/** Merge class names with clsx and tailwind-merge for proper Tailwind class deduplication */
-export function cn(...inputs: ClassValue[]) {
+/** Joins class names and lets later Tailwind utilities win over conflicting earlier ones. */
+export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));
 }

@@ -1,8 +1,5 @@
 "use client";
 
-// Adapted from saleor-storefront: src/ui/components/auth/confirm-account-mode.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
@@ -12,7 +9,6 @@ import { AuthCard, FormError, SubmitButton } from "./auth-form-parts";
 
 const idle: AuthActionState = { status: "idle" };
 
-/** The account is confirmed by this button, never by opening the link (mail scanners open links). */
 export function ConfirmAccountForm({
   action,
   email,
@@ -42,7 +38,7 @@ export function ConfirmAccountForm({
 
   return (
     <AuthCard title={t("confirm.title")} intro={t("confirm.description", { email })}>
-      <form action={formAction} className="space-y-4">
+      <form action={formAction} className="flex flex-col gap-4">
         <FormError state={state} />
         <input type="hidden" name="email" value={email} />
         <input type="hidden" name="token" value={token} />

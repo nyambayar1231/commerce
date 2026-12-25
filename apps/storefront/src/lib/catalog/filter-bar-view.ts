@@ -18,7 +18,7 @@ import type {
 /** A preset price range, in whole MNT; a missing end is open. */
 export type PriceRange = { min?: number; max?: number };
 
-/** The price pill's presets (Paper offers ranges too): the first has no minimum, the last no
+/** The price pill's presets: the first has no minimum, the last no
  * maximum. */
 export const PRICE_RANGES: readonly PriceRange[] = [
   { max: 50_000 },

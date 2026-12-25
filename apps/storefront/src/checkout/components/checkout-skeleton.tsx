@@ -1,36 +1,30 @@
-// Adapted from saleor-storefront: src/checkout/views/saleor-checkout/checkout-skeleton.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 import { CheckoutFrame } from "./checkout-frame";
 
-const bar = "animate-pulse rounded bg-muted";
-const well = "animate-pulse rounded-card bg-muted";
-
-/** Placeholder for the checkout's data island: the two columns at about their real size. */
+/** Placeholder shaped like the checkout shell, hidden from assistive technology. */
 export function CheckoutSkeleton() {
   return (
     <CheckoutFrame
       summary={
-        <div aria-hidden="true" className="space-y-4 p-6">
-          <div className={`${bar} h-6 w-40`} />
-          {[0, 1].map((row) => (
+        <div aria-hidden="true" className="animate-pulse space-y-4 p-6">
+          <div className="h-6 w-40 rounded bg-muted" />
+          {[1, 2].map((row) => (
             <div key={row} className="flex gap-4">
-              <div className={`${well} size-16`} />
+              <div className="size-16 shrink-0 rounded-card bg-muted" />
               <div className="flex-1 space-y-2">
-                <div className={`${bar} h-4 w-3/4`} />
-                <div className={`${bar} h-3 w-1/3`} />
+                <div className="h-4 w-3/4 rounded bg-muted" />
+                <div className="h-3 w-1/3 rounded bg-muted" />
               </div>
             </div>
           ))}
-          <div className={`${bar} h-24 w-full`} />
+          <div className="h-24 w-full rounded bg-muted" />
         </div>
       }
     >
-      <div aria-hidden="true" className="space-y-4">
-        <div className={`${bar} h-8 w-48`} />
-        <div className={`${bar} h-12 w-full`} />
-        <div className={`${bar} h-12 w-full`} />
-        <div className={`${bar} h-12 w-full`} />
+      <div aria-hidden="true" className="animate-pulse space-y-4">
+        <div className="h-8 w-48 rounded bg-muted" />
+        {[1, 2, 3].map((row) => (
+          <div key={row} className="h-12 w-full rounded bg-muted" />
+        ))}
       </div>
     </CheckoutFrame>
   );

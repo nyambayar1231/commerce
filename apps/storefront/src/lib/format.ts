@@ -32,7 +32,7 @@ export function formatMoney(money: Money): string {
   return `${number}${symbol}`;
 }
 
-// Mongolian country names for display (M17.8c2): the API sends Saleor's English names, and the
+// Mongolian country names for display (M17.8c2): the API sends English names, and the
 // shop is Mongolian only, so a country card must not say "Mongolia". The API's name is the
 // fallback when ICU has no name for the code (or only echoes the code back). Server-side, like
 // the other formatters (§10.11).

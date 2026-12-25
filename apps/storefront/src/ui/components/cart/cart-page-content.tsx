@@ -1,6 +1,3 @@
-// Adapted from saleor-storefront: src/app/(storefront)/[locale]/[channel]/(main)/cart/page.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -19,16 +16,16 @@ interface CartPageContentProps {
   removeLine: RemoveLineAction;
 }
 
-/** The `/cart` page body (Paper's layout): the lines, the subtotal, the checkout button. */
 export function CartPageContent({ cart, updateLine, removeLine }: CartPageContentProps) {
   const t = useTranslations("cart");
+  const title = <h1 className="mt-8 text-h1 text-balance text-foreground">{t("title")}</h1>;
 
-  if (cart === null || isCartUnavailable(cart) || cart.lines.length === 0) {
+  if (isCartUnavailable(cart) || !cart?.lines.length) {
     return (
       <>
-        <h1 className="mt-8 text-balance text-h1 text-foreground">{t("title")}</h1>
+        {title}
         <div className="mt-8 min-h-64">
-          <CartMessage kind={cart !== null && isCartUnavailable(cart) ? "unavailable" : "empty"} />
+          <CartMessage kind={isCartUnavailable(cart) ? "unavailable" : "empty"} />
         </div>
       </>
     );
@@ -36,30 +33,26 @@ export function CartPageContent({ cart, updateLine, removeLine }: CartPageConten
 
   return (
     <>
-      <h1 className="mt-8 text-balance text-h1 text-foreground">{t("title")}</h1>
+      {title}
       <div className="mt-12">
         <CartLineList
+          variant="page"
           lines={cart.lines}
           updateLine={updateLine}
           removeLine={removeLine}
-          variant="page"
         />
-        <div className="mt-12">
-          <div className="rounded-card border border-border bg-muted px-4 py-2">
-            <div className="flex items-center justify-between gap-2 py-2">
-              <div>
-                <p className="font-semibold text-foreground">{t("subtotal")}</p>
-                <p className="mt-1 text-sm text-muted-foreground">{t("shippingNote")}</p>
-              </div>
-              <div className="font-bold tabular-nums text-foreground">{cart.subtotal}</div>
-            </div>
-          </div>
-          <div className="mt-10 text-center">
-            <Button asChild size="lg" className="w-full sm:w-1/3">
-              <Link href="/checkout">{t("checkout")}</Link>
-            </Button>
-          </div>
+      </div>
+      <div className="mt-12 flex items-center justify-between gap-2 rounded-card border border-border bg-muted px-4 py-4">
+        <div>
+          <p className="font-semibold text-foreground">{t("subtotal")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t("shippingNote")}</p>
         </div>
+        <p className="font-bold text-foreground tabular-nums">{cart.subtotal}</p>
+      </div>
+      <div className="mt-10 text-center">
+        <Button asChild size="lg" className="w-full sm:w-1/3">
+          <Link href="/checkout">{t("checkout")}</Link>
+        </Button>
       </div>
     </>
   );

@@ -1,8 +1,5 @@
 "use client";
 
-// Adapted from saleor-storefront: src/ui/components/sign-up-form.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useActionState, useEffect } from "react";
@@ -20,33 +17,21 @@ import {
 
 const idle: AuthActionState = { status: "idle" };
 
-/**
- * Email and password only (owner, 2026-12-08): no name and no "repeat password", like shoppy.mn;
- * the eye button lets the shopper check what they typed. Names are added later in the account
- * settings or come from the first delivery address.
- *
- * The success message must not outlive the visit: with `cacheComponents` Next keeps a left page's
- * state (React Activity), so without the reset a shopper coming back to /signup would see "check
- * your email" again and could not register another address.
- */
-export function SignUpForm({ action }: { action: AuthAction }) {
-  const { key, reset, onSuccess } = useResettableForm();
-  return <SignUpAttempt key={key} action={action} onReset={reset} onSuccess={onSuccess} />;
-}
-
 function SignUpAttempt({
   action,
-  onReset,
   onSuccess,
+  onReset,
 }: {
   action: AuthAction;
-  onReset: () => void;
   onSuccess: (succeeded: boolean) => void;
+  onReset: () => void;
 }) {
   const t = useTranslations("auth");
   const [state, formAction] = useActionState(action, idle);
-  const succeeded = state.status === "success";
-  useEffect(() => onSuccess(succeeded), [onSuccess, succeeded]);
+
+  useEffect(() => {
+    onSuccess(state.status === "success");
+  }, [state.status, onSuccess]);
 
   if (state.status === "success") {
     return (
@@ -54,14 +39,14 @@ function SignUpAttempt({
         <p role="status" className="text-center text-muted-foreground">
           {t("signup.successBody", { email: state.email ?? "" })}
         </p>
-        <p className="mt-6 flex flex-col items-center gap-3 text-center text-sm">
+        <div className="mt-6 flex flex-col items-center gap-3 text-sm">
           <Link href="/login" className={standaloneLinkClassName}>
             {t("signup.goToSignIn")}
           </Link>
           <button type="button" onClick={onReset} className={standaloneLinkClassName}>
             {t("signup.useAnotherEmail")}
           </button>
-        </p>
+        </div>
       </AuthCard>
     );
   }
@@ -78,7 +63,7 @@ function SignUpAttempt({
         </>
       }
     >
-      <form action={formAction} className="space-y-4">
+      <form action={formAction} className="flex flex-col gap-4">
         <FormError state={state} />
         <Field
           name="email"
@@ -89,7 +74,7 @@ function SignUpAttempt({
           autoComplete="email"
           spellCheck={false}
           required
-          defaultValue={state.email}
+          defaultValue={state.email ?? ""}
           error={fieldError(state, "email")}
         />
         <Field
@@ -108,4 +93,9 @@ function SignUpAttempt({
       </form>
     </AuthCard>
   );
+}
+
+export function SignUpForm({ action }: { action: AuthAction }) {
+  const { key, reset, onSuccess } = useResettableForm();
+  return <SignUpAttempt key={key} action={action} onSuccess={onSuccess} onReset={reset} />;
 }

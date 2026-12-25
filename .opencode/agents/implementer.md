@@ -142,9 +142,8 @@ Binding conventions:
 - Dashboard: match `../saleor-dashboard` (read-only) in layout and behaviour, wired to our real API.
   Copied or closely adapted files start with the BSD-3-Clause header from `CLAUDE.md`. Any
   simplification of Saleor's UI must already be in the brief.
-- Storefront: adapt the UI of `../saleor-storefront` (read-only) closely; each adapted file starts
-  with the FSL header from `CLAUDE.md`. Data, auth, cart and checkout logic follow ADR-0015 and the
-  brief, never Paper's Saleor-specific code. The storefront calls the API only from server code.
+- Storefront: it is our own code (ADR-0008); never read or copy Saleor's storefront for it. Data,
+  auth, cart and checkout logic follow ADR-0015 and the brief. The storefront calls the API only from server code.
 - Tests with Vitest; API tests on the real `commerce_test` database (no DB mocks for domain
   logic). Never weaken or skip a test to make it pass.
 - Small, explicit code. No new abstraction, package or dependency unless the brief names it.

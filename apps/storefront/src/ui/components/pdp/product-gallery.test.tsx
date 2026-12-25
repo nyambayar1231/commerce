@@ -63,7 +63,7 @@ describe("ProductGallery", () => {
     expect(screen.getByText("2 / 2")).not.toBeNull();
     expect(dialog.querySelector("img")?.getAttribute("src")).toBe("https://img/m2/2048.webp");
 
-    // At the last image the arrows wrap, like Paper's viewer.
+    // At the last image the arrows wrap.
     fireEvent.keyDown(window, { key: "ArrowRight" });
     expect(screen.getByText("1 / 2")).not.toBeNull();
 

@@ -30,8 +30,7 @@ The team layout, roles and lifecycle are documented in `docs/ai-workflow/README.
    `docs/**`, `.opencode/**`, `.claude/**`, `scripts/ai/**`.
 8. The sibling repos `../saleor-*` are read-only references. Code adapted from
    `../saleor-dashboard` or `../saleor-core` carries the BSD-3-Clause header from `CLAUDE.md`.
-   From `../saleor-storefront` only UI may be adapted, with the FSL header (ADR-0008); never its
-   data, auth, cart or checkout logic, and never Paper's name or logo.
+   `apps/storefront` is our own code (ADR-0008): never read or copy Saleor's storefront for it.
 9. Touch `apps/storefront` only when the brief names it (Phase 4 approved 2026-11-19). It follows
    ADR-0015: only server code calls the API; tokens stay in HttpOnly cookies.
 10. API tests share one `commerce_test` database. Run them only when the brief says so, and

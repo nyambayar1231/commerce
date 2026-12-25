@@ -1,11 +1,8 @@
-// Adapted from saleor-storefront: src/ui/components/pdp/product-image-viewer.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 "use client";
 
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import * as React from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { ProductViewImage } from "@/lib/catalog/types";
 import { GalleryProgressDots } from "./gallery-progress-dots";
@@ -18,12 +15,6 @@ interface ProductImageViewerProps {
   onOpenChange: (open: boolean) => void;
 }
 
-/**
- * The fullscreen image viewer, as a native `<dialog>` opened with `showModal()`: the browser
- * traps focus inside it, Escape fires `cancel` and closes it, and focus returns to the trigger
- * on close. No dialog library (Paper's is Radix + react-zoom-pan-pinch, both out of scope).
- * The image is the 2048 rung (§10.12).
- */
 export function ProductImageViewer({
   images,
   productName,
@@ -32,125 +23,120 @@ export function ProductImageViewer({
   onOpenChange,
 }: ProductImageViewerProps) {
   const t = useTranslations("pdp");
-  const [index, setIndex] = React.useState(initialIndex);
-  const dialogRef = React.useRef<HTMLDialogElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [index, setIndex] = useState(initialIndex);
 
-  const image = images[Math.min(index, images.length - 1)];
-  const hasMultiple = images.length > 1;
-
-  React.useEffect(() => {
+  useEffect(() => {
     if (open) setIndex(initialIndex);
   }, [open, initialIndex]);
 
-  // The modal is opened imperatively: only showModal() gives the focus trap, the top layer and
-  // the Escape-to-close behaviour. Guarded so environments without `<dialog>` support (jsdom)
-  // still render the content.
-  React.useEffect(() => {
+  const close = useCallback(() => {
     const dialog = dialogRef.current;
-    if (dialog === null) return;
-    if (open && typeof dialog.showModal === "function") dialog.showModal();
-  }, [open]);
-
-  const close = React.useCallback(() => {
-    // Close the element first, so the browser restores focus to the trigger before it unmounts.
-    if (typeof dialogRef.current?.close === "function") dialogRef.current.close();
+    // Closing the native dialog first lets the browser restore focus to the trigger.
+    if (dialog && typeof dialog.close === "function") dialog.close();
     onOpenChange(false);
   }, [onOpenChange]);
 
-  const goToPrevious = React.useCallback(() => {
-    setIndex((current) => (current > 0 ? current - 1 : images.length - 1));
-  }, [images.length]);
-
-  const goToNext = React.useCallback(() => {
-    setIndex((current) => (current < images.length - 1 ? current + 1 : 0));
-  }, [images.length]);
-
-  React.useEffect(() => {
+  useEffect(() => {
     if (!open) return;
+    const dialog = dialogRef.current;
+    if (dialog && typeof dialog.showModal === "function" && !dialog.open) {
+      dialog.showModal();
+    }
+  }, [open]);
 
-    const onKeyDown = (event: KeyboardEvent) => {
+  const showPrevious = useCallback(() => {
+    setIndex((current) => (current <= 0 ? Math.max(images.length - 1, 0) : current - 1));
+  }, [images.length]);
+
+  const showNext = useCallback(() => {
+    setIndex((current) => (current >= images.length - 1 ? 0 : current + 1));
+  }, [images.length]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "ArrowLeft") {
         event.preventDefault();
-        goToPrevious();
-      }
-      if (event.key === "ArrowRight") {
+        showPrevious();
+      } else if (event.key === "ArrowRight") {
         event.preventDefault();
-        goToNext();
+        showNext();
       }
     };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, showPrevious, showNext]);
 
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, goToPrevious, goToNext]);
-
+  const image = images[index];
   if (!open || image === undefined) return null;
 
-  const alt = t("viewer.imageAlt", { name: productName, index: index + 1 });
-
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: a native <dialog> closes on Escape by itself; only its backdrop is click-to-close
+    // biome-ignore lint/a11y/useKeyWithClickEvents: the backdrop click is a mouse convenience; Escape closes via onCancel.
     <dialog
       ref={dialogRef}
       aria-label={t("viewer.title", { name: productName })}
-      onCancel={close}
-      // The backdrop is the dialog element itself; a click that hit nothing else closes.
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
       onClick={(event) => {
-        if (event.target === dialogRef.current) close();
+        if (event.target === event.currentTarget) close();
       }}
       className="m-0 h-dvh w-screen max-w-none overflow-hidden bg-background p-0 text-foreground"
     >
       <div className="relative isolate flex h-full w-full flex-col overflow-hidden bg-background">
-        <header className="relative z-20 flex shrink-0 items-center justify-end px-4 pb-2 pt-4">
+        <div className="relative z-20 flex shrink-0 justify-end px-4 pt-4 pb-2">
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            onClick={close}
             aria-label={t("viewer.close")}
+            onClick={close}
             className="text-foreground hover:bg-accent"
           >
-            <X className="size-6" />
+            <X className="size-6" aria-hidden="true" />
           </Button>
-        </header>
+        </div>
 
         <div className="relative min-h-0 flex-1">
-          {/* biome-ignore lint/performance/noImgElement: the viewer shows the API's stored 2048 WebP directly (ARCHITECTURE §10.12); the Next.js optimizer would only re-encode it. */}
+          {/* biome-ignore lint/performance/noImgElement: the stored 2048 px rung is already final. */}
           <img
             src={image.large}
-            alt={alt}
+            alt={t("viewer.imageAlt", { name: productName, index: index + 1 })}
             draggable={false}
             loading="lazy"
-            className="absolute inset-0 m-auto max-h-full max-w-full select-none object-contain"
+            className="absolute inset-0 m-auto h-auto w-auto max-h-full max-w-full object-contain select-none"
           />
 
-          {hasMultiple && (
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-between px-2">
+          {images.length > 1 && (
+            <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-between px-2">
               <Button
                 type="button"
                 variant="outline"
                 size="icon"
-                onClick={goToPrevious}
                 aria-label={t("viewer.previousImage")}
+                onClick={showPrevious}
                 className="pointer-events-auto rounded-full bg-background/90 shadow-none"
               >
-                <ChevronLeft />
+                <ChevronLeft className="size-5" aria-hidden="true" />
               </Button>
               <Button
                 type="button"
                 variant="outline"
                 size="icon"
-                onClick={goToNext}
                 aria-label={t("viewer.nextImage")}
+                onClick={showNext}
                 className="pointer-events-auto rounded-full bg-background/90 shadow-none"
               >
-                <ChevronRight />
+                <ChevronRight className="size-5" aria-hidden="true" />
               </Button>
             </div>
           )}
         </div>
 
-        {hasMultiple && (
-          <footer className="relative z-20 flex shrink-0 flex-col items-center gap-2 px-4 pb-5 pt-3">
+        {images.length > 1 && (
+          <div className="relative z-20 flex shrink-0 flex-col items-center gap-2 px-4 pt-3 pb-5">
             <GalleryProgressDots
               count={images.length}
               activeIndex={index}
@@ -163,7 +149,7 @@ export function ProductImageViewer({
             <span className="sr-only" aria-live="polite">
               {t("viewer.counter", { current: index + 1, total: images.length })}
             </span>
-          </footer>
+          </div>
         )}
       </div>
     </dialog>

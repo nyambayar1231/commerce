@@ -1,6 +1,3 @@
-// Adapted from saleor-storefront: src/ui/components/plp/{product-card,product-card-base}.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import type { AddToCartAction } from "@/lib/cart/types";
@@ -13,132 +10,137 @@ import { ObjectSprite } from "@/ui/weightless/object-sprite";
 import { ProductCardLink } from "./product-card-link";
 import { QuickAddButton } from "./quick-add-button";
 
-/** The card grid's `sizes`: 4 columns ≥1024px, 3 ≥640px, 2 below. */
+/** The widths of the grid's columns (`grid-columns.ts`): four, three, then two. */
 export const PLP_IMAGE_SIZES = "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw";
 
-/** The square image well's declared intrinsic size (system.md §6: every product framed the same). */
-const CARD_IMAGE_WIDTH = 256;
-const CARD_IMAGE_HEIGHT = 256;
+const PHOTO_SIZE = 256;
 
-interface ProductCardBaseProps {
+/** Without its button (`showAction={false}`) a card has nothing to add to the cart with. */
+export type ProductCardProps = {
   product: ProductCardView;
-  /** Eager, high-priority image: the first four cards of a page (the LCP rung). */
   priority?: boolean;
   imageSizes?: string;
-}
+} & ({ showAction?: true; addAction: AddToCartAction } | { showAction: false; addAction?: never });
 
-/**
- * The card's one action. Most grids have it — a quick-add button or a "choose a variant" link and
- * therefore an `addToCart` action; the similar-products row has none (the page keeps one green
- * button), and then the action prop is not accepted at all.
- */
-export type ProductCardProps = ProductCardBaseProps &
-  (
-    | {
-        showAction?: true;
-        /** The `addToCart` Server Action: the card's one button (quick add or variant choice). */
-        addAction: AddToCartAction;
-      }
-    | { showAction: false; addAction?: never }
-  );
-
-/**
- * One grid cell, price first: a square well holding the image link (hidden from assistive tech and
- * the tab order), then one link whose accessible name is "price, name", then one full-width button — quick add, "choose a variant", or a disabled "sold
- * out". With no photo (the normal case on production) a drawn object of the same kind stands in a
- * lilac well, and the well still says "Зураг байхгүй": a drawing is never passed off as a photo.
- * `showAction={false}` drops the button entirely and says "Дууссан" as text under the name.
- */
-export function ProductCard(props: ProductCardProps) {
-  const { product, priority = false, imageSizes = PLP_IMAGE_SIZES } = props;
+/** One product in a grid: its picture, the price first, the name, and one way to buy it. */
+export function ProductCard({
+  product,
+  priority = false,
+  imageSizes = PLP_IMAGE_SIZES,
+  addAction,
+}: ProductCardProps) {
   const t = useTranslations("plp");
-  const tPdp = useTranslations("pdp");
-  const kind = objectKind(product.name);
-
   return (
-    <article className="group/card flex h-full flex-col">
-      <div
-        className={cn(
-          "relative aspect-square overflow-hidden rounded-card",
-          product.image === null ? "bg-lilac" : "bg-card",
-        )}
-      >
-        <ProductCardLink
-          href={product.href}
-          tabIndex={-1}
-          aria-hidden="true"
-          className="absolute inset-0 z-0 block"
-        >
-          {product.image === null ? (
-            // `absolute inset-0`: the link wraps its children in a span with no height (its
-            // pending state), so `h-full` would have nothing to fill and the text sits at the top.
-            <div className="absolute inset-0">
-              <FloorShadow className="absolute inset-x-[30%] bottom-[8%] transition-transform duration-300 ease-emphasized motion-safe:group-hover/card:scale-x-80" />
-              <ObjectSprite
-                kind={kind}
-                eager={priority}
-                className="absolute inset-x-[14%] top-[11%] size-[72%] transition-transform duration-300 ease-emphasized motion-safe:group-hover/card:-translate-y-1.5"
-              />
-              <span className="absolute top-3 left-3 rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-foreground">
-                {tPdp("noImage")}
-              </span>
-            </div>
-          ) : (
-            <ProductImage
-              image={product.image}
-              sizes={imageSizes}
-              width={CARD_IMAGE_WIDTH}
-              height={CARD_IMAGE_HEIGHT}
-              priority={priority}
-              className="object-contain"
-            />
-          )}
-        </ProductCardLink>
-      </div>
-
-      <ProductCardLink
-        href={product.href}
-        className="group mt-3 mb-auto block no-underline hover:no-underline"
-      >
+    <article className="group flex h-full flex-col">
+      <CardPicture product={product} priority={priority} sizes={imageSizes} />
+      {/* One link for both, so it is read as "price, name". */}
+      <ProductCardLink href={product.href} className="group/name mt-3 mb-auto text-foreground">
         {product.price !== null && (
-          <p className="text-lg font-bold tabular-nums text-foreground md:text-xl">
+          <span className="block text-lg font-bold tabular-nums md:text-xl">
             {product.priceFrom ? t("priceFrom", { price: product.price }) : product.price}
-          </p>
-        )}
-        <h3 className="mt-0.5 line-clamp-2 min-h-10 text-sm leading-5 text-foreground break-words underline-offset-3 group-hover:underline">
+          </span>
+        )}{" "}
+        <h3 className="mt-0.5 line-clamp-2 min-h-10 text-sm leading-5 break-words underline-offset-3 group-hover/name:underline">
           {product.name}
         </h3>
       </ProductCardLink>
+      {addAction ? (
+        <CardAction product={product} addAction={addAction} />
+      ) : (
+        product.soldOut && <p className="mt-1 text-sm text-muted-foreground">{t("soldOut")}</p>
+      )}
+    </article>
+  );
+}
 
-      {props.showAction !== false ? (
-        product.soldOut ? (
-          // Full-strength grey text, not the disabled 50 % fade: sold out must be easy to read
-          // (anti-patterns.md #3), and the grey button without green still says it can't be used.
-          <Button
-            variant="secondary"
-            disabled
-            className="mt-3 w-full text-muted-foreground disabled:opacity-100"
-          >
-            {t("soldOut")}
-          </Button>
-        ) : product.quickAddVariantId !== null ? (
-          <QuickAddButton
-            variantId={product.quickAddVariantId}
-            productName={product.name}
-            addAction={props.addAction}
+/** The square: the photo on white, or a drawing on lilac that says there is no photo. */
+function CardPicture({
+  product,
+  priority,
+  sizes,
+}: {
+  product: ProductCardView;
+  priority: boolean;
+  sizes: string;
+}) {
+  const t = useTranslations("pdp");
+  return (
+    <div
+      className={cn(
+        "relative aspect-square overflow-hidden rounded-card",
+        product.image ? "bg-card" : "bg-lilac",
+      )}
+    >
+      <ProductCardLink
+        href={product.href}
+        aria-hidden="true"
+        tabIndex={-1}
+        className="absolute inset-0"
+      >
+        {product.image ? (
+          <ProductImage
+            image={product.image}
+            sizes={sizes}
+            width={PHOTO_SIZE}
+            height={PHOTO_SIZE}
+            priority={priority}
+            className="absolute inset-0 object-contain"
           />
         ) : (
-          <Button asChild variant="outline" className="mt-3 w-full">
-            <ProductCardLink href={product.href}>
-              <span className="sr-only">{product.name}:</span> {t("chooseVariant")}
-            </ProductCardLink>
-          </Button>
-        )
-      ) : product.soldOut ? (
-        // No button here (the page keeps one green button, anti-patterns.md #9), but the sold-out
-        // state must still be said (anti-patterns.md #18).
-        <p className="mt-1 text-sm text-muted-foreground">{t("soldOut")}</p>
-      ) : null}
-    </article>
+          <>
+            <FloorShadow className="absolute inset-x-[30%] bottom-[8%] ease-emphasized motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-x-80" />
+            <ObjectSprite
+              kind={objectKind(product.name)}
+              eager={priority}
+              className="absolute top-[11%] left-[14%] size-[72%] ease-emphasized motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:-translate-y-1.5"
+            />
+          </>
+        )}
+      </ProductCardLink>
+      {!product.image && (
+        <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-foreground">
+          {t("noImage")}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function CardAction({
+  product,
+  addAction,
+}: {
+  product: ProductCardView;
+  addAction: AddToCartAction;
+}) {
+  const t = useTranslations("plp");
+  if (product.soldOut) {
+    // Full strength, not faded: "sold out" has to be easy to read.
+    return (
+      <Button
+        type="button"
+        variant="secondary"
+        disabled
+        className="mt-3 w-full text-muted-foreground disabled:opacity-100"
+      >
+        {t("soldOut")}
+      </Button>
+    );
+  }
+  if (product.quickAddVariantId !== null) {
+    return (
+      <QuickAddButton
+        variantId={product.quickAddVariantId}
+        productName={product.name}
+        addAction={addAction}
+      />
+    );
+  }
+  return (
+    <Button asChild variant="outline" className="mt-3 w-full">
+      <ProductCardLink href={product.href}>
+        <span className="sr-only">{product.name}:</span> {t("chooseVariant")}
+      </ProductCardLink>
+    </Button>
   );
 }

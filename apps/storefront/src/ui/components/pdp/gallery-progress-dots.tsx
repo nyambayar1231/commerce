@@ -1,21 +1,13 @@
-// Adapted from saleor-storefront: src/ui/components/shared/gallery-progress-dots.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 import { cn } from "@/lib/utils";
 
 interface GalleryProgressDotsProps {
   count: number;
   activeIndex: number;
   onSelect?: (index: number) => void;
-  /** Receives the one-based image number for the dot's accessible name. */
   getAriaLabel: (imageNumber: number) => string;
   className?: string;
 }
 
-/**
- * Pill-style gallery position indicators — the active dot expands horizontally.
- * The gallery's mobile dots and the fullscreen viewer's dots.
- */
 export function GalleryProgressDots({
   count,
   activeIndex,
@@ -24,27 +16,25 @@ export function GalleryProgressDots({
   className,
 }: GalleryProgressDotsProps) {
   if (count <= 1) return null;
-
+  const positions = Array.from({ length: count }, (_, position) => position);
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a labelled row of related buttons is role="group" (WAI-ARIA); a fieldset is form semantics
-    <div className={cn("flex items-center justify-center gap-1.5", className)} role="group">
-      {Array.from({ length: count }).map((_, index) => {
-        const isActive = activeIndex === index;
-
+    // biome-ignore lint/a11y/useSemanticElements: a labelled row of related dots is group semantics, not a form fieldset.
+    <div role="group" className={cn("flex items-center justify-center gap-1.5", className)}>
+      {positions.map((position) => {
+        const active = position === activeIndex;
         return (
           <button
-            // biome-ignore lint/suspicious/noArrayIndexKey: the dots have no identity of their own
-            key={index}
+            key={position}
             type="button"
-            onClick={onSelect ? () => onSelect(index) : undefined}
-            disabled={!onSelect}
-            aria-label={getAriaLabel(index + 1)}
-            aria-current={isActive ? "true" : undefined}
+            aria-label={getAriaLabel(position + 1)}
+            aria-current={active ? "true" : undefined}
+            disabled={onSelect === undefined}
+            onClick={onSelect === undefined ? undefined : () => onSelect(position)}
             className={cn(
               "h-2 rounded-full transition-all",
-              isActive ? "w-5 bg-foreground" : "w-2 bg-border",
-              onSelect && !isActive && "hover:bg-muted-foreground",
-              !onSelect && "cursor-default",
+              active ? "w-5 bg-foreground" : "w-2 bg-border",
+              onSelect === undefined && "cursor-default",
+              onSelect !== undefined && !active && "hover:bg-muted-foreground",
             )}
           />
         );

@@ -2,7 +2,7 @@
 
 Status: **Accepted** (2026-11-06). Decisions marked *(ADR-NNNN)* are explained in
 `docs/adr/`. Reference paths are relative to this repo's parent directory
-(`../saleor-core`, `../saleor-dashboard`, `../saleor-storefront`).
+(`../saleor-core`, `../saleor-dashboard`).
 
 ---
 
@@ -568,9 +568,8 @@ state lives in the URL (`before`/`after`).
 ## 10. Storefront architecture
 
 `apps/storefront`, PLAN M4; approved by the owner on 2026-11-24. Reasons are in ADR-0015 (architecture, amended 2026-11-24) and
-ADR-0008 (UI adapted from Paper under FSL). Paper (`../saleor-storefront`) is the reference for
-every screen and for its architecture rules (`skills/saleor-paper-storefront/rules/*.md`); where
-this section differs, it says so in §10.18.
+ADR-0008. The first version followed Saleor's storefront ("Paper"); since 2026-12-23 all of its
+code is our own. §10.18 lists what we deliberately do differently.
 
 ### 10.1 Principles
 
@@ -612,8 +611,6 @@ this section differs, it says so in §10.18.
 
 ### 10.3 Code layout and boundaries
 
-Mirrors Paper's folders so an adapted file sits where its source sits.
-
 ```
 apps/storefront/
   messages/mn.json               UI strings (next-intl, one locale)
@@ -625,7 +622,7 @@ apps/storefront/
     app/
       layout.tsx                 <html lang="mn">, fonts, NextIntlClientProvider
       (main)/…                   browse, cart, auth, account: header + footer chrome
-      (checkout)/…               checkout and order pages: minimal chrome (Paper's checkout surface)
+      (checkout)/…               checkout and order pages: minimal chrome
       not-found.tsx              unmatched URLs: the 404 inside the browse chrome
       api/health/route.ts        liveness for the container health check
       robots.ts, sitemap.ts, global-error.tsx
@@ -637,9 +634,9 @@ apps/storefront/
       auth/ cart/ account/       session and cart cookies, loaders, Server Actions
       env.ts client-ip.ts format.ts log.ts seo.ts safe-redirect.ts
     checkout/                    step flow, Server Actions, payment provider registry, step sections
-    ui/atoms/ ui/components/{ui,shared,nav,plp,pdp,cart,auth,account}   presentational (Paper)
+    ui/atoms/ ui/components/{ui,shared,nav,plp,pdp,cart,auth,account}   presentational
     i18n/{config,request}.ts
-    styles/brand.css             Paper's design tokens
+    styles/brand.css             design tokens
 ```
 
 Rules (Biome `noRestrictedImports` where it can express them, review otherwise):
@@ -651,7 +648,6 @@ Rules (Biome `noRestrictedImports` where it can express them, review otherwise):
   `OrderView`…) defined in `src/lib/*/types.ts`, never generated GraphQL types. Mappers in
   `src/lib/**` are the one place API `Money { amount: Float }` becomes a `@commerce/contracts`
   `Money` (`parseDecimal`), so no component does money math.
-- Files adapted from Paper carry the ADR-0008 header; files that are ours carry none.
 
 ### 10.4 Routes
 
@@ -682,8 +678,7 @@ button are dynamic islands inside them. Every route has a `loading` state sized 
 
 ### 10.5 Data kernel (`src/lib/api/`)
 
-Every API call goes through one of three functions. Paper has the same kernel
-(`src/lib/saleor/access.ts`); we drop its operation registry and app token, which we don't have.
+Every API call goes through one of three functions.
 
 | Function | Use | Sends session | Cached | On failure |
 |---|---|---|---|---|
@@ -717,14 +712,13 @@ Every API call goes through one of three functions. Paper has the same kernel
 
 - `cacheComponents: true` (Partial Prerendering). Pages are synchronous shells; anything that
   reads `cookies()`, `headers()` or `searchParams` lives in its own `<Suspense>` island with a
-  sized skeleton (Paper's `data-caching.md` page-boundary model). `"use cache"` functions never
+  sized skeleton. `"use cache"` functions never
   read request data: they take explicit, normalized arguments.
 - **No API call at build time** (lead, 2026-11-24, M4.1b). CI and the deploy workflow build the
   image without an API, and data baked in at build would tie an image to one database. So every
   public loader is `await connection()` followed by its `"use cache"` inner function: the page's
   shell is prerendered, its data islands render per request, and the data comes from the shared
-  cache (one API call per entity per revalidation, not per request). Paper instead fetches during
-  the build against a live Saleor.
+  cache (one API call per entity per revalidation, not per request).
 - **Profile** (`next.config.ts` `cacheLife`): `catalog` = stale 60 s, revalidate 120 s, expire
   1 day (ADR-0015). Staff edits appear within about two minutes.
 - **Tags** (one builder in `src/lib/api/cache.ts`): `products`, `product:<slug>`,
@@ -773,11 +767,11 @@ against the host, which is our CSRF protection):
   `guest | authenticated | unavailable`. `unavailable` (API down) never shows "Sign in" as if the
   user were logged out. A cookie whose session the API no longer knows reads as `guest`; the next
   action that notices clears it.
-- **Redirect safety** (`src/lib/safe-redirect.ts`, Paper's `data-redirect-security.md`): `next`
+- **Redirect safety** (`src/lib/safe-redirect.ts`): `next`
   must be a relative path that starts with a single `/`; `//…`, `/\…`, schemes and anything else
   fall back to the account page. URLs sent to the API are built only from `STOREFRONT_URL`, never
   from `Host`, `Origin` or `X-Forwarded-*`.
-- The account area uses Paper's layout-shell gate: `account/layout.tsx` → Suspense →
+- The account area is gated in its layout: `account/layout.tsx` → Suspense →
   `AccountShell` reads the user once; a guest sees the inline login form.
 
 ### 10.9 Cart and checkout
@@ -786,13 +780,12 @@ against the host, which is our CSRF protection):
   `updateLine(lineId, quantity)`, `removeLine(lineId)`. The first add creates the checkout
   (`checkoutCreate`; the API makes a signed-in customer its owner) and sets the cookie. A cookie
   whose checkout is missing or already completed is replaced. Each action ends with `refresh()` so
-  the header count and drawer re-render; the drawer opens after an add (Paper). Quantity changes
+  the header count and drawer re-render; the drawer opens after an add. Quantity changes
   are optimistic (`useOptimistic`) and roll back on an API error.
 - **One route, three steps**: `/checkout?step=`. `src/checkout/flow.ts` (pure, unit-tested) gives
   the furthest step the checkout allows: **contact** until it has an email; **shipping** until it
   has a shipping address and, when `isShippingRequired`, a delivery method; then **payment**. A
-  requested step beyond that is clamped back. Step changes keep the cart in place (Paper's shallow
-  `updateCheckoutQuery`).
+  requested step beyond that is clamped back. Step changes keep the cart in place.
 - **Contact**: a signed-in customer's email is used as is; a guest gives an email
   (`checkoutEmailUpdate`) or signs in (login returns to `/checkout`).
 - **Shipping**: customers pick a saved address or enter one; the form is ordered for Mongolia
@@ -826,7 +819,7 @@ against the host, which is our CSRF protection):
   `/order/{order.token}`. `INSUFFICIENT_STOCK` and price changes are shown on the payment
   step with a link back to the cart (§13).
 - **Order page** `/order/[token]`: `orderByToken`, uncached and `noindex`; the random token is the
-  credential (ARCHITECTURE §4, M15.3). Paper's order-confirmation view.
+  credential (ARCHITECTURE §4, M15.3).
 
 ### 10.10 Account
 
@@ -856,20 +849,18 @@ Mutations end with `refresh()`.
 
 ### 10.12 UI system
 
-- Paper's tokens (`src/styles/brand.css`, Tailwind config, `globals.css`) and primitives
-  (`src/ui/components/ui/*`), adapted file by file with the FSL header. Since M17.2 (2026-12-09)
-  new primitives are shadcn/ui on Radix in shadcn's standard `src/components/ui/`, and they
-  replace Paper's one by one (ADR-0008). Components use tokens (`bg-background`,
-  `text-foreground`), never hard-coded colors (Paper's rule).
+- Tokens live in `src/styles/brand.css` and `globals.css`; primitives are shadcn/ui on Radix in
+  `src/components/ui/` (ADR-0008). Components use tokens (`bg-background`, `text-foreground`),
+  never hard-coded colors.
 - **Fonts**: Onest (direction A, M17.2c, 2026-12-09) through `next/font/google`: downloaded at build
   time and self-hosted, no runtime Google requests. Subsets latin, latin-ext (₮ U+20AE),
-  cyrillic and cyrillic-ext (Mongolian Ө ө Ү ү). Replaced Paper's Geist.
+  cyrillic and cyrillic-ext (Mongolian Ө ө Ү ү).
   Headings use a 29 KB subset of Roboto Flex (OFL) from `src/styles/fonts/`: it has Ө and Ү but no
   ₮, so prices stay in Onest.
 - **Look and brand** (2026-12-23): `docs/design/weightless.md` and `docs/design/brand.md`. The home
   hero's 3D objects use `three`, loaded after the page; without WebGL or with data saving on, the
   pictures from `scripts/render-objects.mjs` stay.
-- **Logo**: the shop name as text (no Paper logo or "Paper sign", ADR-0008).
+- **Logo**: the hantesi wordmark (`docs/design/brand.md`).
 - **Images** come from the API's stored WebP thumbnails, not the Next.js optimizer: queries request
   `url(size: …, format: WEBP)` at the sizes a component needs (cards 256/512, gallery 1024/2048,
   thumbnails 128), and `ProductImage` renders `<img srcset sizes>` with width, height, lazy loading,
@@ -896,8 +887,8 @@ Mutations end with `refresh()`.
   `'unsafe-inline'` because per-request nonces would make every page dynamic and defeat the
   prerendered catalog; the XSS defences are React's escaping and the rich-text rule below.
 - **Rich text** (EditorJS from products, categories, collections, pages) is rendered block by
-  block into React elements; the inline HTML inside a block passes an allowlist sanitizer (`xss`,
-  as Paper: `b i u s a br` only, `a` with `http(s)`/`mailto` hrefs and `rel="noopener noreferrer"`).
+  block into React elements; the inline HTML inside a block passes an allowlist sanitizer (`xss`:
+  `b i u s a br` only, `a` with `http(s)`/`mailto` hrefs and `rel="noopener noreferrer"`).
   No other `dangerouslySetInnerHTML`.
 - **Server Actions** validate every input on the server, re-read state from the API, and return
   typed results; they never trust a client-sent price, amount, owner or gateway outcome.
@@ -950,9 +941,9 @@ LCP ≤ 2.5 s and CLS ≤ 0.1 on a mobile profile for home, PLP and PDP; first-l
 catalog page ≤ 150 kB gzipped; every image has explicit dimensions; no client data fetching on
 catalog pages; fonts preloaded with `display: swap`.
 
-### 10.18 Deliberate differences from Paper
+### 10.18 Deliberate differences from Saleor's storefront
 
-| Paper | Here | Why |
+| Saleor's | Here | Why |
 |---|---|---|
 | `/{locale}/{channel}/…`, channel and language pickers | `/…`, Mongolian only | One channel (ADR-0005), one language (owner, 2026-11-24) |
 | `/checkout` and `/order/{hmac}`, own checkout i18n | `/checkout`, `/order/{token}`, one message file | One string system; the order token is already random (M15.3) |

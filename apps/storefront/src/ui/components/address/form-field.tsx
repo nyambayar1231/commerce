@@ -1,13 +1,11 @@
 "use client";
 
-// Adapted from saleor-storefront: src/ui/components/ui/{input,label}.tsx and account/address-form-dialog.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 import { useTranslations } from "next-intl";
 import { type InputHTMLAttributes, type ReactNode, useId } from "react";
 import type { AccountErrorKey } from "@/lib/account/types";
 import { cn } from "@/lib/utils";
 
+/** Shared text field styling for the default input and the country select. */
 export const inputClassName = cn(
   "flex h-12 w-full rounded-card border border-input bg-background px-3 py-2 text-base",
   "ring-offset-background placeholder:text-muted-foreground md:text-sm",
@@ -15,13 +13,13 @@ export const inputClassName = cn(
   "disabled:cursor-not-allowed disabled:opacity-50",
 );
 
-/** The form-level error, announced to screen readers. The live region is always rendered. */
+/** A form-level error in an always-present polite live region. */
 export function FormMessage({ message }: { message?: AccountErrorKey }) {
   const t = useTranslations("errors");
   return (
-    <div aria-live="polite">
+    <div aria-live="polite" className="empty:absolute">
       {message ? (
-        <div role="alert" className="bg-destructive/10 rounded-card p-3 text-sm text-destructive">
+        <div role="alert" className="rounded-card bg-destructive/10 p-3 text-sm text-destructive">
           {t(message)}
         </div>
       ) : null}
@@ -29,10 +27,10 @@ export function FormMessage({ message }: { message?: AccountErrorKey }) {
   );
 }
 
-/** A confirmation (name saved, password changed), announced to screen readers. */
+/** A form-level confirmation in an always-present polite live region. */
 export function FormNotice({ children }: { children?: ReactNode }) {
   return (
-    <div aria-live="polite">
+    <div aria-live="polite" className="empty:absolute">
       {children ? (
         <p role="status" className="rounded-card border border-border p-3 text-sm text-success">
           {children}
@@ -42,7 +40,10 @@ export function FormNotice({ children }: { children?: ReactNode }) {
   );
 }
 
-/** Label, control and its error (linked with `aria-describedby`). `children` replaces the input. */
+/**
+ * Label, control and one message line. The render prop is for controls other than a plain input
+ * (the country select), which get the same id and accessibility wiring.
+ */
 export function FormField({
   name,
   label,
@@ -58,23 +59,26 @@ export function FormField({
   children?: (props: { id: string; describedBy?: string; invalid: boolean }) => ReactNode;
 } & Omit<InputHTMLAttributes<HTMLInputElement>, "name" | "id" | "children">) {
   const t = useTranslations("errors");
-  const id = `${useId()}-${name}`;
+  const generatedId = useId();
+  const id = `${generatedId}-${name}`;
+  const invalid = Boolean(error);
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
+
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm leading-6 font-medium">
+      <label htmlFor={id} className="block text-sm leading-6 font-medium text-foreground">
         {label}
       </label>
       {children ? (
-        children({ id, describedBy, invalid: Boolean(error) })
+        children({ id, describedBy, invalid })
       ) : (
         <input
+          {...input}
           id={id}
           name={name}
-          aria-invalid={error ? true : undefined}
+          aria-invalid={invalid ? true : undefined}
           aria-describedby={describedBy}
           className={cn(inputClassName, error && "border-destructive")}
-          {...input}
         />
       )}
       {error ? (

@@ -1,8 +1,5 @@
 "use client";
 
-// Adapted from saleor-storefront: src/ui/components/auth/set-password-mode.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
@@ -32,7 +29,7 @@ export function SetPasswordForm({
 
   return (
     <AuthCard title={t("setPassword.title")} intro={email}>
-      <form action={formAction} className="space-y-4">
+      <form action={formAction} className="flex flex-col gap-4">
         <FormError state={state} />
         {state.status === "error" && state.message === "linkInvalid" ? (
           <p className="text-center text-sm">

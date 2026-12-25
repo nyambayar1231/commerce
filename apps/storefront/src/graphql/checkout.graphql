@@ -176,7 +176,7 @@ mutation TransactionInitialize(
   }
 }
 
-# Saleor's transactionProcess: the return page asks the API to read the payment at its gateway now.
+# The return page asks the API to read the payment at its gateway now.
 mutation TransactionProcess($token: UUID!) {
   transactionProcess(token: $token) {
     transaction {

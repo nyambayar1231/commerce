@@ -1,6 +1,7 @@
 # ADR-0008: Storefront = Next.js App Router; Saleor Storefront UI adapted under FSL
 
-Status: Accepted (2026-11-06), amended 2026-11-19 (see "Amendment"), 2026-11-27 ("Our own look") and 2026-12-09 ("shadcn/ui on Tailwind 4")
+Status: Accepted (2026-11-06), amended 2026-11-19 (see "Amendment"), 2026-11-27 ("Our own look") , 2026-12-09 ("shadcn/ui on Tailwind 4") and
+2026-12-23 ("our own code")
 
 ## Context
 `../saleor-storefront` ("Paper") is licensed FSL-1.1-ALv2 (Functional Source License), not BSD. It
@@ -83,3 +84,19 @@ storefront's components with shadcn/ui and Tailwind. Decided:
   they are; the e2e golden paths stay green after every step.
 - **Headers:** unchanged from 2026-11-27. shadcn/ui components and files written new have no
   header; a Paper-derived file that is only restyled keeps its FSL header.
+
+## Amendment (2026-12-23, owner decision): our own code
+The owner wants the storefront free of Saleor: it has its own look since "Weightless" and no longer
+follows Paper. This replaces the 2026-11-19 amendment and the "Headers" rules after it.
+
+- **Every Paper-derived file was rewritten.** Deleting the header alone would not have been enough:
+  the licence covers the code, not the comment. For the 102 files with an FSL header, what the page
+  shows and does was written down first; the new files were written from that description, without
+  copying the old ones. Pictures of every page before and after were compared.
+- **`apps/storefront` has no FSL code, headers or licence text any more**, and nothing may be copied
+  or adapted from Saleor's storefront again.
+- What remains is the API's own vocabulary (e.g. the gateway id `saleor.io.dummy-payment-app`). The
+  API and the dashboard are unaffected: their adapted files keep the BSD-3-Clause header.
+- Older commits still contain the FSL files, together with their headers and licence text.
+
+This is an engineering record, not legal advice.

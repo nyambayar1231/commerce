@@ -118,7 +118,7 @@ function SearchPrompt({ title, body }: { title: string; body: string }) {
   return <SearchMessage title={title} body={body} />;
 }
 
-/** A `q` with no matches: the message plus a link to browse everything (Paper's empty state). */
+/** A `q` with no matches: the message plus a link to browse everything. */
 function SearchEmpty({
   title,
   body,

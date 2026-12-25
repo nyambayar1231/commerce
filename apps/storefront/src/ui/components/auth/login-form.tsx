@@ -1,8 +1,5 @@
 "use client";
 
-// Adapted from saleor-storefront: src/ui/components/auth/login-mode.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
@@ -35,7 +32,7 @@ export function LoginForm({ action, next }: { action: AuthAction; next?: string 
         </>
       }
     >
-      <form action={formAction} className="space-y-4">
+      <form action={formAction} className="flex flex-col gap-4">
         <FormError state={state} />
         {next ? <input type="hidden" name="next" value={next} /> : null}
         <Field
@@ -47,7 +44,7 @@ export function LoginForm({ action, next }: { action: AuthAction; next?: string 
           autoComplete="email"
           spellCheck={false}
           required
-          defaultValue={state.email}
+          defaultValue={state.email ?? ""}
           error={fieldError(state, "email")}
         />
         <Field
@@ -60,7 +57,7 @@ export function LoginForm({ action, next }: { action: AuthAction; next?: string 
           required
           error={fieldError(state, "password")}
         />
-        <div className="flex justify-end">
+        <div className="text-right">
           <Link href="/reset-password" className={standaloneLinkClassName}>
             {t("login.forgotPassword")}
           </Link>

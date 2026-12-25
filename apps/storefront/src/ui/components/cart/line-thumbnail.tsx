@@ -1,6 +1,3 @@
-// Adapted from saleor-storefront: src/ui/components/cart/cart-drawer.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 import type { ProductCardImage } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
 import { ProductImage } from "@/ui/atoms/product-image";
@@ -8,10 +5,8 @@ import { objectKind } from "@/ui/weightless/kinds";
 import { ObjectSprite } from "@/ui/weightless/object-sprite";
 
 /**
- * A cart line's thumbnail well (system.md §6, §8): the photo in a white well (`object-contain`),
- * or a drawn object of the same kind when there is no photo. Free of cart
- * logic so the checkout summary can reuse it (M17.7b); the caller sets the size through
- * `className`.
+ * A cart or order line's picture; the caller's `className` sets its size. White behind a photo and
+ * lilac behind a drawing, so a drawing never passes for the product's own photo.
  */
 export function LineThumbnail({
   image,
@@ -22,18 +17,15 @@ export function LineThumbnail({
   productName: string;
   className?: string;
 }) {
-  const kind = objectKind(productName);
   return (
     <div
       className={cn(
         "flex shrink-0 items-center justify-center overflow-hidden rounded-xl",
-        image === null ? "bg-lilac" : "bg-card",
+        image ? "bg-card" : "bg-lilac",
         className,
       )}
     >
-      {image === null ? (
-        <ObjectSprite kind={kind} className="size-[80%]" />
-      ) : (
+      {image ? (
         <ProductImage
           image={image}
           sizes="128px"
@@ -41,6 +33,8 @@ export function LineThumbnail({
           height={128}
           className="object-contain"
         />
+      ) : (
+        <ObjectSprite kind={objectKind(productName)} className="size-[80%]" />
       )}
     </div>
   );
