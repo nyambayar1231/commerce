@@ -180,11 +180,21 @@ describe("low_stock", () => {
           {
             node: {
               name: "Kettle",
-              isPublished: true,
+              isPublished: false,
+              isWholesale: true,
+              category: { name: "Kitchen" },
               variants: [variant("red", 5, 2), variant("blue", 10, 0), variant("green", 1, 1)],
             },
           },
-          { node: { name: "Mug", isPublished: false, variants: [variant("one", 0, 0, false)] } },
+          {
+            node: {
+              name: "Mug",
+              isPublished: false,
+              isWholesale: false,
+              category: null,
+              variants: [variant("one", 0, 0, false)],
+            },
+          },
         ],
       },
     }));
@@ -192,8 +202,24 @@ describe("low_stock", () => {
       threshold: 3,
       count: 2,
       variants: [
-        { product: "Kettle", variant: "green", sku: "GREEN", published: true, available: 0 },
-        { product: "Kettle", variant: "red", sku: "RED", published: true, available: 3 },
+        {
+          product: "Kettle",
+          category: "Kitchen",
+          variant: "green",
+          sku: "GREEN",
+          online: false,
+          wholesale: true,
+          available: 0,
+        },
+        {
+          product: "Kettle",
+          category: "Kitchen",
+          variant: "red",
+          sku: "RED",
+          online: false,
+          wholesale: true,
+          available: 3,
+        },
       ],
       partial: false,
     });
@@ -205,16 +231,31 @@ describe("search_products", () => {
     const { calls, deps } = fakeApi(() => ({
       products: {
         pageInfo: { hasNextPage: false, endCursor: null },
-        edges: [{ node: { name: "Kettle", isPublished: true, variants: [variant("red", 5, 2)] } }],
+        edges: [
+          {
+            node: {
+              name: "Kettle",
+              isPublished: false,
+              isWholesale: true,
+              category: { name: "Kitchen" },
+              thumbnail: { url: "https://cdn.example/kettle.jpg" },
+              variants: [variant("red", 5, 2)],
+            },
+          },
+        ],
       },
     }));
     const result = await searchProducts.run({ query: "kettle" }, deps);
-    expect(calls[0]?.variables).toMatchObject({ first: 10, search: "kettle" });
+    expect(calls[0]?.variables).toMatchObject({ first: 100, search: "kettle" });
     expect(result).toMatchObject({
       count: 1,
       products: [
         {
           name: "Kettle",
+          category: "Kitchen",
+          online: false,
+          wholesale: true,
+          image: "https://cdn.example/kettle.jpg",
           variants: [
             {
               price: "12000 MNT",
@@ -224,6 +265,75 @@ describe("search_products", () => {
           ],
         },
       ],
+    });
+  });
+});
+
+describe("search_products filters", () => {
+  const product = (name: string, category: string | null, image: boolean, prices: number[]) => ({
+    name,
+    description: JSON.stringify({
+      blocks: [{ type: "paragraph", data: { text: `<b>${name}</b>` } }],
+    }),
+    isPublished: true,
+    isWholesale: false,
+    category: category ? { name: category } : null,
+    thumbnail: image ? { url: `https://cdn.example/${name}.png` } : null,
+    variants: prices.map((amount, i) => ({ ...variant(`v${i}`, 2, 0), price: money(amount) })),
+  });
+  const pages = [
+    [
+      product("Kettle A", "Ус буцалгагч", true, [30000, 25000]),
+      product("Mixer", "Миксер", true, [9000]),
+    ],
+    [
+      product("Kettle B", "ус буцалгагч", true, [15000]),
+      product("Kettle C", "Ус буцалгагч", false, [1]),
+    ],
+  ];
+
+  it("lists the whole catalogue, filtered by photo and category, across pages", async () => {
+    const { calls, deps } = fakeApi((call) => {
+      const index = call.variables.after === "p2" ? 1 : 0;
+      return {
+        products: {
+          pageInfo: { hasNextPage: index === 0, endCursor: index === 0 ? "p2" : null },
+          edges: (pages[index] ?? []).map((node) => ({ node })),
+        },
+      };
+    });
+    const result = await searchProducts.run(
+      { category: "УС БУЦАЛГАГЧ", withImage: true, limit: 1 },
+      deps,
+    );
+    expect(calls).toHaveLength(2);
+    expect(calls[0]?.variables).not.toHaveProperty("search");
+    expect(result).toMatchObject({
+      matched: 2,
+      offset: 0,
+      count: 1,
+      nextOffset: 1,
+      partial: false,
+      products: [
+        {
+          name: "Kettle A",
+          description: "Kettle A",
+          price: "25000 MNT – 30000 MNT",
+          available: 4,
+          image: "https://cdn.example/Kettle A.png",
+        },
+      ],
+    });
+    const next = await searchProducts.run(
+      { category: "ус буцалгагч", withImage: true, limit: 1, offset: 1 },
+      deps,
+    );
+    expect(next).toMatchObject({
+      matched: 2,
+      offset: 1,
+      count: 1,
+      nextOffset: null,
+      products: [{ name: "Kettle B", price: "15000 MNT" }],
     });
   });
 });

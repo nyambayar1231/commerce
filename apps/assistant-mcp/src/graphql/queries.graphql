@@ -86,7 +86,15 @@ query AssistantProducts($first: Int!, $after: String, $search: String) {
     edges {
       node {
         name
+        description
         isPublished
+        isWholesale
+        category {
+          name
+        }
+        thumbnail(size: 512) {
+          url
+        }
         variants {
           name
           sku

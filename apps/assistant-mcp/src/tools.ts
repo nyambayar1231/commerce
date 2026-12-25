@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Query } from "./client.ts";
 import { dayRange, localTime, todayInUlaanbaatar } from "./dates.ts";
+import { descriptionText } from "./description.ts";
 import {
   AssistantCustomerOrdersDocument,
   AssistantOrderDetailDocument,
@@ -183,16 +184,20 @@ export const lowStock = define({
   name: "low_stock",
   description:
     "Product variants whose available stock (in stock minus reserved for orders) is at or below " +
-    "a threshold (default 3), lowest first. Only variants that track inventory.",
+    "a threshold (default 3), lowest first. Only variants that track inventory. " +
+    "`online` and `wholesale` say where the product is sold: the online store, the physical " +
+    "wholesale store, both or neither.",
   input: {
     threshold: z.number().int().min(0).max(1000).optional().describe("Default 3."),
   },
   async run({ threshold = 3 }, deps) {
     const low: {
       product: string;
+      category: string | null;
       variant: string | null;
       sku: string | null;
-      published: boolean;
+      online: boolean;
+      wholesale: boolean;
       available: number;
     }[] = [];
     let after: string | null = null;
@@ -213,9 +218,11 @@ export const lowStock = define({
           if (available <= threshold) {
             low.push({
               product: product.name,
+              category: product.category?.name ?? null,
               variant: variant.name || null,
               sku: variant.sku ?? null,
-              published: product.isPublished,
+              online: product.isPublished,
+              wholesale: product.isWholesale,
               available,
             });
           }
@@ -233,25 +240,112 @@ export const lowStock = define({
   },
 });
 
+const SHOWN_MAX = 20;
+
 export const searchProducts = define({
   name: "search_products",
   description:
-    "Find products by name: price, available stock per warehouse, and whether each is shown on " +
-    "the online store. Up to 10 products.",
-  input: { query: z.string().trim().min(1).max(100).describe("Words from the product name.") },
-  async run({ query }, deps) {
-    const data = await deps.query(AssistantProductsDocument, { first: 10, search: query });
-    const products = (data.products?.edges ?? []).map(({ node }) => ({
-      name: node.name,
-      published: node.isPublished,
-      variants: node.variants.map((variant) => ({
-        name: variant.name || null,
-        sku: variant.sku ?? null,
-        price: show(fromApi(variant.price)),
-        ...(variant.trackInventory ? variantStock(variant) : { available: "not tracked" }),
-      })),
-    }));
-    return { query, count: products.length, products };
+    "Find or list products. Every filter is optional: words from the name, part of a category " +
+    "name, only products that have a photo. With no filters it lists the whole catalogue. Each " +
+    "product comes with its category, a short description, its price (a range when variants " +
+    "differ), available stock, where it is sold (`online`: the online store, `wholesale`: the " +
+    "physical wholesale store; both, one or neither), and the URL of its main photo (null if " +
+    "none). A product that is not online is not hidden when `wholesale` is true. `matched` is how " +
+    "many products fit; `limit` of them are returned from `offset` on, and `nextOffset` (null when " +
+    "none are left) fetches the next batch with the same filters. Use the returned category only; " +
+    "never guess one from the product name.",
+  input: {
+    query: z.string().trim().min(1).max(100).optional().describe("Words from the product name."),
+    category: z
+      .string()
+      .trim()
+      .min(1)
+      .max(100)
+      .optional()
+      .describe("Part of a category name, any case."),
+    withImage: z.boolean().optional().describe("true: only products that have a photo."),
+    limit: z
+      .number()
+      .int()
+      .min(1)
+      .max(SHOWN_MAX)
+      .optional()
+      .describe(`How many to return, default 10, at most ${SHOWN_MAX}.`),
+    offset: z
+      .number()
+      .int()
+      .min(0)
+      .max(READ_CAP)
+      .optional()
+      .describe("How many matching products to skip, default 0: the previous call's nextOffset."),
+  },
+  async run({ query, category, withImage, limit = 10, offset = 0 }, deps) {
+    const wanted = category?.toLocaleLowerCase();
+    const matches: NonNullable<AssistantProductsQuery["products"]>["edges"][number]["node"][] = [];
+    let after: string | null = null;
+    let read = 0;
+    let partial = false;
+    for (;;) {
+      const data: AssistantProductsQuery = await deps.query(AssistantProductsDocument, {
+        first: PAGE,
+        after,
+        ...(query ? { search: query } : {}),
+      });
+      const page = data.products;
+      if (!page) break;
+      for (const { node } of page.edges) {
+        read += 1;
+        if (withImage && !node.thumbnail) continue;
+        if (wanted && !node.category?.name.toLocaleLowerCase().includes(wanted)) continue;
+        matches.push(node);
+      }
+      if (!page.pageInfo.hasNextPage) break;
+      if (read >= READ_CAP) {
+        partial = true;
+        break;
+      }
+      after = page.pageInfo.endCursor ?? null;
+    }
+    const products = matches.slice(offset, offset + limit).map((node) => {
+      const prices = node.variants.map((variant) => fromApi(variant.price));
+      const amounts = prices.map((price) => price.amountMinor);
+      const low = prices[amounts.indexOf(Math.min(...amounts))];
+      const high = prices[amounts.indexOf(Math.max(...amounts))];
+      const tracked = node.variants.filter((variant) => variant.trackInventory);
+      return {
+        name: node.name,
+        category: node.category?.name ?? null,
+        description: descriptionText(node.description),
+        price:
+          !low || !high
+            ? null
+            : low.amountMinor === high.amountMinor
+              ? show(low)
+              : `${show(low)} – ${show(high)}`,
+        available:
+          tracked.length === 0
+            ? "not tracked"
+            : tracked.reduce((total, variant) => total + variantStock(variant).available, 0),
+        online: node.isPublished,
+        wholesale: node.isWholesale,
+        image: node.thumbnail?.url ?? null,
+        variants: node.variants.map((variant) => ({
+          name: variant.name || null,
+          sku: variant.sku ?? null,
+          price: show(fromApi(variant.price)),
+          ...(variant.trackInventory ? variantStock(variant) : { available: "not tracked" }),
+        })),
+      };
+    });
+    return {
+      filters: { query: query ?? null, category: category ?? null, withImage: withImage ?? false },
+      matched: matches.length,
+      offset,
+      count: products.length,
+      nextOffset: offset + products.length < matches.length ? offset + products.length : null,
+      products,
+      partial,
+    };
   },
 });
 
