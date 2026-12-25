@@ -49,6 +49,14 @@ const byTestId = <T extends Element>(id: string): T => {
 const nameInput = () => byTestId<HTMLInputElement>("product-name-input");
 const categoryInput = () => byTestId<HTMLInputElement>("product-category");
 const priceInput = () => byTestId<HTMLInputElement>("product-price-input");
+const onlineStoreCheckbox = () =>
+  byTestId<HTMLElement>("create-online-store").querySelector<HTMLButtonElement>(
+    '[role="checkbox"]',
+  ) as HTMLButtonElement;
+const wholesaleStoreCheckbox = () =>
+  byTestId<HTMLElement>("create-wholesale-store").querySelector<HTMLButtonElement>(
+    '[role="checkbox"]',
+  ) as HTMLButtonElement;
 const createButton = () => byTestId<HTMLButtonElement>("submit");
 
 const selectCategory = async () => {
@@ -64,13 +72,18 @@ describe("CreateProductDialog", () => {
     expect(screen.getByText("Create product")).toBeTruthy();
     expect(
       screen.getByText(
-        "New products are published at once, with one variant at this price. You can add more variants after creating it.",
+        "New products get one variant at this price. You can add more variants after creating it.",
       ),
     ).toBeTruthy();
     expect(screen.getByText("Name")).toBeTruthy();
     expect(screen.getByText("Category")).toBeTruthy();
     expect(screen.getByText("Price")).toBeTruthy();
     expect(screen.getByText("MNT")).toBeTruthy();
+    expect(screen.getByText("Sales channels")).toBeTruthy();
+    expect(screen.getByText("Online store")).toBeTruthy();
+    expect(screen.getByText("Wholesale store")).toBeTruthy();
+    expect(onlineStoreCheckbox().getAttribute("aria-checked")).toBe("false");
+    expect(wholesaleStoreCheckbox().getAttribute("aria-checked")).toBe("true");
   });
 
   it("keeps Create disabled until name, category and price are set", async () => {
@@ -103,6 +116,28 @@ describe("CreateProductDialog", () => {
       name: "Winter boots",
       category: "Q2F0ZWdvcnk6MQ==",
       price: "15000",
+      isPublished: false,
+      isWholesale: true,
+    });
+  });
+
+  it("sends the chosen online and wholesale stores", async () => {
+    const onSubmit = renderDialog();
+
+    fireEvent.change(nameInput(), { target: { value: "Boots" } });
+    fireEvent.change(priceInput(), { target: { value: "15000" } });
+    await selectCategory();
+    fireEvent.click(onlineStoreCheckbox());
+    fireEvent.click(wholesaleStoreCheckbox());
+    fireEvent.click(createButton());
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit).toHaveBeenCalledWith({
+      name: "Boots",
+      category: "Q2F0ZWdvcnk6MQ==",
+      price: "15000",
+      isPublished: true,
+      isWholesale: false,
     });
   });
 

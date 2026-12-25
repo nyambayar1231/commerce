@@ -409,11 +409,18 @@ type LinesPayload = {
   errors: { field: string | null; code: string; message: string; variants: string[] | null }[];
 };
 
+type VariantOptions = { published?: boolean; wholesale?: boolean };
+
 /** A product with one variant at `price` MNT; returns the variant's global ID and row id. */
-async function variant(name: string, price: number, published = true) {
+async function variant(name: string, price: number, options: VariantOptions = {}) {
   const [product] = await db
     .insert(schema.product)
-    .values({ name, slug: `p-${crypto.randomUUID()}`, isPublished: published })
+    .values({
+      name,
+      slug: `p-${crypto.randomUUID()}`,
+      isPublished: options.published ?? true,
+      isWholesale: options.wholesale ?? true,
+    })
     .returning();
   const [row] = await db
     .insert(schema.productVariant)
@@ -426,7 +433,11 @@ async function variant(name: string, price: number, published = true) {
     })
     .returning();
   if (!row) throw new Error("no variant");
-  return { id: toGlobalId("ProductVariant", row.id), rowId: row.id };
+  return {
+    id: toGlobalId("ProductVariant", row.id),
+    rowId: row.id,
+    productId: product?.id ?? "",
+  };
 }
 
 describe("draft order lines", () => {
@@ -518,6 +529,34 @@ describe("draft order lines", () => {
     ]);
   });
 
+  it("adds products sold online only or in the wholesale store only, refusing neither", async () => {
+    const staff = await createStaff(db, ["MANAGE_ORDERS"]);
+    const onlineOnly = await variant("Online", 1000, { wholesale: false });
+    await db
+      .update(schema.productVariant)
+      .set({ trackInventory: false })
+      .where(eq(schema.productVariant.id, onlineOnly.rowId));
+    const wholesaleOnly = await variant("Wholesale", 2000, { published: false });
+    const draft = await createDraft(staff.token);
+
+    const added = await gql<{ orderLinesCreate: LinesPayload }>(
+      LINES_CREATE,
+      {
+        id: draft.id,
+        input: [
+          { variantId: onlineOnly.id, quantity: 1 },
+          { variantId: wholesaleOnly.id, quantity: 1 },
+        ],
+      },
+      staff.token,
+    );
+    expect(added.orderLinesCreate.errors).toEqual([]);
+    expect(added.orderLinesCreate.orderLines?.map((line) => line.productName).sort()).toEqual([
+      "Online",
+      "Wholesale",
+    ]);
+  });
+
   it("changes and removes lines at the catalog's current price", async () => {
     const staff = await createStaff(db, ["MANAGE_ORDERS"]);
     const shirt = await variant("Shirt", 1000);
@@ -576,7 +615,7 @@ describe("draft order lines", () => {
   it("returns Saleor's errors", async () => {
     const staff = await createStaff(db, ["MANAGE_ORDERS"]);
     const shirt = await variant("Shirt", 1000);
-    const hidden = await variant("Hidden", 1000, false);
+    const hidden = await variant("Hidden", 1000, { published: false, wholesale: false });
     const draft = await createDraft(staff.token);
     const add = async (input: object[], id = draft.id) =>
       (await gql<{ orderLinesCreate: LinesPayload }>(LINES_CREATE, { id, input }, staff.token))
@@ -595,7 +634,7 @@ describe("draft order lines", () => {
         field: "lines",
         code: "PRODUCT_NOT_PUBLISHED",
         message:
-          "Can't add product variant that are not published in the channel associated with this draft order.",
+          "Can't add product variant that is not sold in any sales channel of this draft order.",
         variants: [hidden.id],
       },
     ]);
@@ -866,6 +905,50 @@ describe("draftOrderComplete", () => {
     });
   });
 
+  it("places a draft with a wholesale-only product, refuses one sold nowhere", async () => {
+    const staff = await createStaff(db, ["MANAGE_ORDERS"]);
+    const wholesaleOnly = await variant("Wholesale", 1000, { published: false });
+    await db
+      .update(schema.productVariant)
+      .set({ trackInventory: false })
+      .where(eq(schema.productVariant.id, wholesaleOnly.rowId));
+    const draft = await createDraft(staff.token, { userEmail: "buyer@example.com" });
+    const added = await gql<{ orderLinesCreate: LinesPayload }>(
+      LINES_CREATE,
+      { id: draft.id, input: [{ variantId: wholesaleOnly.id, quantity: 1 }] },
+      staff.token,
+    );
+    expect(added.orderLinesCreate.errors).toEqual([]);
+
+    await db
+      .update(schema.product)
+      .set({ isWholesale: false })
+      .where(eq(schema.product.id, wholesaleOnly.productId));
+    const refused = await complete(draft.id, staff.token);
+    expect(refused.errors).toEqual([
+      {
+        field: "lines",
+        code: "PRODUCT_NOT_PUBLISHED",
+        message: "Can't finalize draft with a product not sold in any sales channel.",
+        orderLines: null,
+        variants: null,
+      },
+    ]);
+    const [stillDraft] = await db.select().from(schema.order);
+    expect(stillDraft?.status).toBe("DRAFT");
+
+    await db
+      .update(schema.product)
+      .set({ isWholesale: true })
+      .where(eq(schema.product.id, wholesaleOnly.productId));
+    const placed = await complete(draft.id, staff.token);
+    expect(placed.errors).toEqual([]);
+    expect(placed.order).toMatchObject({
+      status: "UNFULFILLED",
+      total: { gross: { amount: 1000 } },
+    });
+  });
+
   it("refuses short stock and unpublished products, keeping the draft", async () => {
     const staff = await createStaff(db, ["MANAGE_ORDERS"]);
     const { draft, shirt, lineId } = await readyDraft(staff.token);
@@ -884,9 +967,16 @@ describe("draftOrderComplete", () => {
       },
     ]);
 
-    await db.update(schema.product).set({ isPublished: false });
+    await db
+      .update(schema.product)
+      .set({ isPublished: false, isWholesale: false })
+      .where(eq(schema.product.isPublished, true));
     expect((await complete(draft.id, staff.token)).errors).toEqual([
-      expect.objectContaining({ field: "lines", code: "PRODUCT_NOT_PUBLISHED" }),
+      expect.objectContaining({
+        field: "lines",
+        code: "PRODUCT_NOT_PUBLISHED",
+        message: "Can't finalize draft with a product not sold in any sales channel.",
+      }),
     ]);
     const [row] = await db.select().from(schema.order);
     expect(row?.status).toBe("DRAFT");

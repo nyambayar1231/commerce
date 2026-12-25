@@ -1,6 +1,6 @@
 import { type Db, schema } from "@commerce/db";
 import { eq, sql } from "drizzle-orm";
-import { isProductPublished, lockVariantsForKeyShare } from "../catalog/index.ts";
+import { isProductSellable, lockVariantsForKeyShare } from "../catalog/index.ts";
 import { getActiveUserIdByEmail } from "../identity/index.ts";
 import {
   allocateStocks,
@@ -34,7 +34,7 @@ const MESSAGES = {
   noEmail: "Can't finalize draft with no customer email.",
   shippingNotApplicable: "Shipping method is not applicable.",
   deletedVariant: "Could not create orders with non-existing products.",
-  notPublished: "Can't finalize draft with unpublished product.",
+  notPublished: "Can't finalize draft with a product not sold in any sales channel.",
   insufficientStock: "Insufficient product stock.",
 } as const;
 
@@ -80,7 +80,7 @@ export async function completeDraftOrder(
     const variants = new Map(
       (await lockVariantsForKeyShare(tx, variantIds)).map((row) => [row.variant.id, row]),
     );
-    if ([...variants.values()].some((row) => !isProductPublished(row.product))) {
+    if ([...variants.values()].some((row) => !isProductSellable(row.product))) {
       errors.push({
         field: "lines",
         code: "PRODUCT_NOT_PUBLISHED",

@@ -114,6 +114,11 @@ const elementToWhere = (element: FilterElement): ProductWhereInput | null => {
 
       return isPublished === null ? null : { isPublished };
     }
+    case "isWholesale": {
+      const isWholesale = booleanOf(value);
+
+      return isWholesale === null ? null : { isWholesale };
+    }
     case "hasCategory": {
       const hasCategory = booleanOf(value);
 

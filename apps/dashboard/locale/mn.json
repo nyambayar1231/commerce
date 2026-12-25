@@ -23,10 +23,6 @@
     "context": "detail page top bar, settings menu button tooltip",
     "string": "Бусад үйлдэл"
   },
-  "+VEhV8": {
-    "context": "product channels",
-    "string": "Боломжтой эсэх"
-  },
   "+ahkGr": {
     "context": "section header",
     "string": "Харилцагчийн мэдээлэл"
@@ -222,7 +218,7 @@
   },
   "471aPf": {
     "context": "create product dialog description",
-    "string": "Шинэ бүтээгдэхүүн энэ үнэтэй нэг хувилбартайгаар шууд нийтлэгдэнэ. Үүсгэсний дараа өөр хувилбаруудыг нэмж болно."
+    "string": "Шинэ бүтээгдэхүүн энэ үнэтэй нэг хувилбартайгаар бий болно. Үүсгэсний дараа өөр хувилбаруудыг нэмж болно."
   },
   "4IVdnm": {
     "context": "Empty state when the filter panel has no conditions",
@@ -578,7 +574,7 @@
   },
   "Cf7i/g": {
     "context": "Info box title when product is not published",
-    "string": "Нийтийн API-д харагдахгүй."
+    "string": "Вэб сайтад харагдахгүй."
   },
   "CiWUaq": {
     "string": "Токеноо хадгалахаа мартуузай, та үүнийг дахин харах боломжгүй."
@@ -1464,9 +1460,41 @@
   "ce5Hp1": {
     "string": "Самбарт хуулж чадсангүй"
   },
+  "channels.hiddenOnlineNote": {
+    "context": "Info box note when the product is hidden from the online store",
+    "string": "Энэ бүтээгдэхүүн вэб сайтад харагдахгүй."
+  },
+  "channels.notSoldAnywhere": {
+    "context": "Info box note when the product is in neither sales channel",
+    "string": "Хаана ч зарагдахгүй."
+  },
+  "channels.onlineStore": {
+    "context": "Label for online store toggle",
+    "string": "Онлайн дэлгүүр"
+  },
+  "channels.title": {
+    "context": "Sales channels card title",
+    "string": "Борлуулалтын суваг"
+  },
+  "channels.wholesaleStore": {
+    "context": "Label for wholesale store toggle",
+    "string": "Бөөний дэлгүүр"
+  },
   "cn2ZOU": {
     "context": "refund amount input label",
     "string": "Буцаан олгох дүн"
+  },
+  "createProduct.onlineStore": {
+    "context": "create product dialog online store checkbox",
+    "string": "Онлайн дэлгүүр"
+  },
+  "createProduct.salesChannels": {
+    "context": "create product dialog sales channels label",
+    "string": "Борлуулалтын суваг"
+  },
+  "createProduct.wholesaleStore": {
+    "context": "create product dialog wholesale store checkbox",
+    "string": "Бөөний дэлгүүр"
   },
   "cv1pnG": {
     "context": "staff details locale select label",
@@ -1541,6 +1569,9 @@
   "fdJjic": {
     "context": "dialog title for removing product from draft order",
     "string": "Бүтээгдэхүүн хасах"
+  },
+  "filter.isWholesale": {
+    "string": "Бөөний дэлгүүр"
   },
   "fjPWOA": {
     "context": "header",
@@ -1768,7 +1799,7 @@
     "string": "Байршуулах"
   },
   "mIRBuW": {
-    "string": "Нийтлэгдсэн эсэх"
+    "string": "Онлайн дэлгүүр"
   },
   "mJMHcO": {
     "context": "error notification when a variant grid cell holds a value that cannot be saved",
@@ -1884,6 +1915,26 @@
   "pmXN+Q": {
     "context": "TopNav destination link tooltip to products list",
     "string": "Бүх бүтээгдэхүүн"
+  },
+  "productList.notSold": {
+    "context": "Product availability status when not sold in any channel",
+    "string": "Зарагдахгүй"
+  },
+  "productList.onlineAndWholesale": {
+    "context": "Product availability status when sold online and in the wholesale store",
+    "string": "Онлайн, бөөний"
+  },
+  "productList.onlineOnly": {
+    "context": "Product availability status when sold only online",
+    "string": "Зөвхөн онлайн"
+  },
+  "productList.salesChannels": {
+    "context": "product list column",
+    "string": "Борлуулалтын суваг"
+  },
+  "productList.wholesaleOnly": {
+    "context": "Product availability status when sold only in the wholesale store",
+    "string": "Зөвхөн бөөний"
   },
   "pyiyxe": {
     "context": "button",

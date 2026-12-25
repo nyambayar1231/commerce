@@ -3643,6 +3643,9 @@ type Product implements Node {
   """Indicates if the product is published."""
   isPublished: Boolean!
 
+  """Indicates if the product is sold in the wholesale store."""
+  isWholesale: Boolean!
+
   """List of media for the product."""
   media: [ProductMedia!]!
 
@@ -3742,6 +3745,11 @@ input ProductCreateInput {
   """
   isPublished: Boolean
 
+  """
+  Determines if the product is sold in the wholesale store. Defaults to true.
+  """
+  isWholesale: Boolean
+
   """Product name."""
   name: String
 
@@ -3807,6 +3815,9 @@ input ProductInput {
 
   """Determines if object is visible to customers."""
   isPublished: Boolean
+
+  """Determines if the product is sold in the wholesale store."""
+  isWholesale: Boolean
 
   """Product name."""
   name: String
@@ -4124,6 +4135,9 @@ input ProductWhereInput {
 
   """Filter by public visibility."""
   isPublished: Boolean
+
+  """Filter by wholesale availability."""
+  isWholesale: Boolean
 
   """Filter by the lowest variant price after discounts."""
   minimalPrice: DecimalFilterInput

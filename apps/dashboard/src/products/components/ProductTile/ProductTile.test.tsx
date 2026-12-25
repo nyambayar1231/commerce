@@ -21,6 +21,7 @@ const product = (overrides: Partial<ProductListRowFragment> = {}): ProductListRo
   id: "p1",
   name: "Prod",
   isPublished: true,
+  isWholesale: true,
   publishedAt: null,
   minimalVariantPrice: null,
   category: null,
@@ -51,7 +52,7 @@ describe("ProductTile", () => {
     const img = screen.getByAltText("Prod") as HTMLImageElement;
 
     expect(img.getAttribute("src")).toBe(THUMBNAIL_URL);
-    expect(screen.getByText("Published")).toBeTruthy();
+    expect(screen.getByText("Online + wholesale")).toBeTruthy();
     expect(screen.getByText("Prod")).toBeTruthy();
   });
 
@@ -62,10 +63,12 @@ describe("ProductTile", () => {
     expect(screen.getByText("No image")).toBeTruthy();
   });
 
-  it("shows Saleor's hidden label and error dot status for an unpublished product", () => {
-    renderTile(product({ isPublished: false }));
-
-    expect(screen.getByText("Hidden")).toBeTruthy();
+  it("shows the wholesale-only and not-sold labels for unpublished products", () => {
+    renderTile(product({ id: "p3", isPublished: false, publishedAt: null }));
+    expect(screen.getByText("Wholesale only")).toBeTruthy();
+    cleanup();
+    renderTile(product({ isPublished: false, isWholesale: false }));
+    expect(screen.getByText("Not sold")).toBeTruthy();
   });
 
   it("fires onClick when the tile is clicked", () => {

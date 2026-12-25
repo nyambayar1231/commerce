@@ -4,7 +4,7 @@
 // picker and the "create a product type" empty state are replaced by a name, a category and a
 // price (M2 decision 5, PLAN M14): the price creates one default variant so the product can be
 // published at once. Saleor's separate variant creation is out of scope.
-import { Box, Input, Text } from "@saleor/macaw-ui";
+import { Box, Checkbox, Input, Text } from "@saleor/macaw-ui";
 import { useState } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 
@@ -31,6 +31,8 @@ export interface CreateProductFormData {
   name: string;
   category: string | null;
   price: string;
+  isPublished: boolean;
+  isWholesale: boolean;
 }
 
 interface CreateProductDialogProps {
@@ -53,6 +55,8 @@ export const CreateProductDialog = ({
   const intl = useIntl();
   const [category, setCategory] = useState<string | null>(null);
   const [categoryName, setCategoryName] = useState("");
+  const [isPublished, setIsPublished] = useState(false);
+  const [isWholesale, setIsWholesale] = useState(true);
   const [submitErrors, setSubmitErrors] = useState<ProductErrorFragment[]>([]);
   // Ignore Apollo's last mutation result until this open session submits again.
   const [showApiErrors, setShowApiErrors] = useState(false);
@@ -66,6 +70,8 @@ export const CreateProductDialog = ({
     setPrevOpen(open);
     setCategory(null);
     setCategoryName("");
+    setIsPublished(false);
+    setIsWholesale(true);
     setSubmitErrors([]);
     setShowApiErrors(false);
   }
@@ -87,6 +93,8 @@ export const CreateProductDialog = ({
               name: data.name.trim(),
               category,
               price: data.price.trim(),
+              isPublished,
+              isWholesale,
             });
 
             setSubmitErrors(errors ?? []);
@@ -144,6 +152,37 @@ export const CreateProductDialog = ({
                       }
                       data-test-id="product-price-input"
                     />
+                    <Box display="flex" flexDirection="column" gap={2}>
+                      <Text size={2} fontWeight="medium">
+                        <FormattedMessage {...messages.salesChannels} />
+                      </Text>
+                      <Box display="flex" alignItems="center" gap={3}>
+                        <Checkbox
+                          data-test-id="create-online-store"
+                          name="isPublished"
+                          checked={isPublished}
+                          disabled={disabled}
+                          onCheckedChange={(checked) => setIsPublished(checked === true)}
+                        >
+                          <Text>
+                            <FormattedMessage {...messages.onlineStore} />
+                          </Text>
+                        </Checkbox>
+                      </Box>
+                      <Box display="flex" alignItems="center" gap={3}>
+                        <Checkbox
+                          data-test-id="create-wholesale-store"
+                          name="isWholesale"
+                          checked={isWholesale}
+                          disabled={disabled}
+                          onCheckedChange={(checked) => setIsWholesale(checked === true)}
+                        >
+                          <Text>
+                            <FormattedMessage {...messages.wholesaleStore} />
+                          </Text>
+                        </Checkbox>
+                      </Box>
+                    </Box>
                   </Box>
                 </DashboardModal.Inset>
               </DashboardModal.Body>

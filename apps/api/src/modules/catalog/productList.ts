@@ -105,6 +105,7 @@ type RawProductRow = {
   descriptionPlaintext: string;
   categoryId: string | null;
   isPublished: boolean;
+  isWholesale: boolean;
   publishedAt: Date | string | null;
   createdAt: Date | string;
   updatedAt: Date | string;
@@ -169,6 +170,7 @@ export async function listProducts(db: Executor, args: ProductListArgs): Promise
         p.id, p.name, p.slug, p.description,
         p.description_plaintext AS "descriptionPlaintext",
         p.category_id AS "categoryId", p.is_published AS "isPublished",
+        p.is_wholesale AS "isWholesale",
         p.published_at AS "publishedAt", p.created_at AS "createdAt",
         p.updated_at AS "updatedAt",
         (extract(epoch FROM p.created_at) * 1000000)::bigint AS "createdAtMicros",
@@ -214,6 +216,7 @@ export async function listProducts(db: Executor, args: ProductListArgs): Promise
         descriptionPlaintext: row.descriptionPlaintext,
         categoryId: row.categoryId,
         isPublished: row.isPublished,
+        isWholesale: row.isWholesale,
         publishedAt: row.publishedAt === null ? null : new Date(row.publishedAt),
         createdAt: new Date(row.createdAt),
         updatedAt: new Date(row.updatedAt),

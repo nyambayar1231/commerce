@@ -38,6 +38,7 @@ type VariantOptions = {
   price?: number;
   trackInventory?: boolean;
   published?: boolean;
+  wholesale?: boolean;
   sku?: string | null;
 };
 
@@ -49,6 +50,7 @@ async function seedVariant(options: VariantOptions = {}) {
       name: "Boots",
       slug: `boots-${suffix}`,
       isPublished: options.published ?? true,
+      isWholesale: options.wholesale ?? true,
     })
     .returning();
   if (!product) throw new Error("no product");
@@ -196,6 +198,26 @@ describe("createCheckout", () => {
         },
       ],
     });
+  });
+
+  it("rejects a wholesale-only product's variant", async () => {
+    const variant = await seedVariant({ published: false, wholesale: true });
+    const result = await createCheckout(db, {
+      lines: [{ variantId: variant.id, quantity: 1 }],
+    });
+
+    expect(result).toMatchObject({
+      ok: false,
+      errors: [{ field: "lines", code: "PRODUCT_NOT_PUBLISHED", variants: [variant.id] }],
+    });
+  });
+
+  it("accepts an online-only product's variant", async () => {
+    const variant = await seedVariant({ published: true, wholesale: false });
+    const checkout = await mustCreate([{ variantId: variant.id, quantity: 1 }]);
+    expect((await getCheckoutLines(db, checkout.id)).map((line) => line.variantId)).toEqual([
+      variant.id,
+    ]);
   });
 
   it("rejects a quantity above the per-line limit", async () => {

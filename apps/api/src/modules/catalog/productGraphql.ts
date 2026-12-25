@@ -303,6 +303,9 @@ builder.node(ProductType, {
     isPublished: t.exposeBoolean("isPublished", {
       description: "Indicates if the product is published.",
     }),
+    isWholesale: t.exposeBoolean("isWholesale", {
+      description: "Indicates if the product is sold in the wholesale store.",
+    }),
     publishedAt: t.field({
       type: DateTime,
       nullable: true,
@@ -555,6 +558,7 @@ interface ProductWhereData {
   collection?: { eq?: string | null; oneOf?: readonly string[] | null } | null;
   hasCategory?: boolean | null;
   isPublished?: boolean | null;
+  isWholesale?: boolean | null;
   price?: DecimalFilterData | null;
   minimalPrice?: DecimalFilterData | null;
   stockAvailability?: "IN_STOCK" | "OUT_OF_STOCK" | null;
@@ -587,6 +591,7 @@ ProductWhereInput.implement({
     collection: t.field({ type: GlobalIDFilterInput, description: "Filter by collection." }),
     hasCategory: t.boolean({ description: "Filter by product with category assigned." }),
     isPublished: t.boolean({ description: "Filter by public visibility." }),
+    isWholesale: t.boolean({ description: "Filter by wholesale availability." }),
     price: t.field({ type: DecimalFilterInput, description: "Filter by product variant price." }),
     minimalPrice: t.field({
       type: DecimalFilterInput,
@@ -665,6 +670,7 @@ export function toProductWhere(where: ProductWhereData): ProductWhere {
   }
   if (where.hasCategory !== undefined) result.hasCategory = where.hasCategory;
   if (where.isPublished !== undefined) result.isPublished = where.isPublished;
+  if (where.isWholesale !== undefined) result.isWholesale = where.isWholesale;
   if (where.price !== undefined) {
     result.price = where.price === null ? null : toDecimalFilter(where.price);
   }

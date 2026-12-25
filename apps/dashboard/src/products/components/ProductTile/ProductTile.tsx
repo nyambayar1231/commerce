@@ -3,8 +3,8 @@
 // See THIRD_PARTY_LICENSES.md
 // Saleor's product tile: the square thumbnail (or its empty-image placeholder) over a status dot
 // with a small label, then the product name, with the hover highlight behind it. We have no product
-// types, so the small label is our single-channel availability ("Published"/"Hidden"); the dot uses
-// the same status rule.
+// types, so the small label is the sales-channel status ("Online + wholesale", "Not sold"…); the
+// dot uses the same rule.
 import { Box, Text, vars } from "@saleor/macaw-ui";
 import { Image } from "lucide-react";
 import { useIntl } from "react-intl";
@@ -12,7 +12,7 @@ import { useIntl } from "react-intl";
 import { iconSize, iconStrokeWidthBySize } from "../../../components/icons";
 import { StatusDot } from "../../../components/StatusDot/StatusDot";
 import type { ProductListRowFragment } from "../../../graphql/types.generated";
-import { messages } from "../ProductListDatagrid/messages";
+import { getProductChannels, productChannelsMessage } from "../ProductListDatagrid/datagrid";
 import { getTileStatus } from "./utils";
 
 interface ProductTileProps {
@@ -71,7 +71,7 @@ export const ProductTile = ({ product, onClick }: ProductTileProps) => {
           <StatusDot status={status} />
         </Box>
         <Text ellipsis color="default2" size={1} alignItems="center" paddingY={0.5}>
-          {intl.formatMessage(status === "success" ? messages.published : messages.hidden)}
+          {intl.formatMessage(productChannelsMessage[getProductChannels(product, Date.now())])}
         </Text>
       </Box>
       <Box display="flex" justifyContent="space-between" marginTop={0.5}>

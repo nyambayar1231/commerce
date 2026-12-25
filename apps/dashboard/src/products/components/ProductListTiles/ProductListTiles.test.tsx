@@ -24,6 +24,7 @@ const product = (overrides: Partial<ProductListRowFragment> = {}): ProductListRo
   id: "p1",
   name: "Prod",
   isPublished: true,
+  isWholesale: true,
   publishedAt: null,
   minimalVariantPrice: null,
   category: null,

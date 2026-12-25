@@ -404,7 +404,7 @@ const PRODUCT_QUERY = `query ($id: ID, $slug: String) {
   product(id: $id, slug: $slug) {
     id name slug description
     category { id name slug }
-    created updatedAt isPublished publishedAt
+    created updatedAt isPublished isWholesale publishedAt
     minimalVariantPrice { amount currency }
     defaultVariant {
       id name sku trackInventory price { amount currency }
@@ -432,6 +432,7 @@ type ProductData = {
   created: string;
   updatedAt: string;
   isPublished: boolean;
+  isWholesale: boolean;
   publishedAt: string | null;
   minimalVariantPrice: MoneyData | null;
   defaultVariant: VariantData | null;
@@ -497,6 +498,70 @@ describe("product", () => {
       "Prod 10",
     );
     expect((await product({ slug: "prod-11" }, admin.token))?.name).toBe("Prod 11");
+  });
+
+  it("hides wholesale-only products from anonymous readers and exposes online-only ones", async () => {
+    const id = (n: number) => ID(n);
+    const wholesaleOnly = id(20);
+    const onlineOnly = id(21);
+    await db.insert(schema.product).values([
+      {
+        id: wholesaleOnly,
+        name: "Wholesale Only",
+        slug: "wholesale-only",
+        isPublished: false,
+        isWholesale: true,
+      },
+      {
+        id: onlineOnly,
+        name: "Online Only",
+        slug: "online-only",
+        isPublished: true,
+        isWholesale: false,
+      },
+    ]);
+    const variantId = (productId: string) =>
+      db
+        .insert(schema.productVariant)
+        .values({
+          productId,
+          name: "M",
+          sku: `SKU-${productId.slice(-4)}`,
+          priceAmount: 1000,
+          currency: "MNT",
+        })
+        .returning({ id: schema.productVariant.id });
+
+    const [wholesaleVariant] = await variantId(wholesaleOnly);
+    const [onlineVariant] = await variantId(onlineOnly);
+    const wholesaleGlobal = toGlobalId("Product", wholesaleOnly);
+    const onlineGlobal = toGlobalId("Product", onlineOnly);
+
+    const anonymousList = await products({ first: 100 });
+    expect(anonymousList.totalCount).toBe(10);
+    expect(names(anonymousList)).toContain("Online Only");
+    expect(names(anonymousList)).not.toContain("Wholesale Only");
+
+    expect(await product({ id: wholesaleGlobal })).toBeNull();
+    expect(await product({ slug: "wholesale-only" })).toBeNull();
+    const online = await product({ id: onlineGlobal });
+    expect(online).toMatchObject({ name: "Online Only", isPublished: true, isWholesale: false });
+
+    const variantLookup = await client.gql(
+      `query($sku: String) {
+        productVariant(sku: $sku) { id product { id name isWholesale } }
+      }`,
+      { sku: `SKU-${wholesaleOnly.slice(-4)}` },
+    );
+    expect(variantLookup.body.errors).toBeUndefined();
+    expect(variantLookup.body.data).toEqual({ productVariant: null });
+    expect(wholesaleVariant?.id).toBeTruthy();
+    expect(onlineVariant?.id).toBeTruthy();
+
+    const admin = await createStaff(db, ["MANAGE_PRODUCTS"]);
+    expect((await product({ id: wholesaleGlobal }, admin.token))?.name).toBe("Wholesale Only");
+    const adminList = await products({ first: 100 }, admin.token);
+    expect(names(adminList)).toContain("Wholesale Only");
   });
 
   it("requires exactly one of id and slug and uses Saleor's ID errors", async () => {

@@ -7,6 +7,7 @@ import {
   createGetCellContent,
   getNameCellContent,
   getProductAvailability,
+  getProductChannels,
   productListStaticColumnsAdapter,
   selectedProductIds,
 } from "./datagrid";
@@ -19,6 +20,7 @@ const product = (overrides: Partial<ProductListRowFragment> = {}): ProductListRo
   id: "p1",
   name: "Prod",
   isPublished: true,
+  isWholesale: true,
   publishedAt: null,
   minimalVariantPrice: { __typename: "Money", amount: 15000, currency: "MNT" },
   category: { __typename: "Category", id: "c1", name: "Shoes" },
@@ -34,7 +36,7 @@ describe("product list datagrid", () => {
 
     expect(columns.map((c) => [c.id, c.title, c.width, c.icon])).toEqual([
       ["name", "Product", 280, undefined],
-      ["availability", "Availability", 200, undefined],
+      ["availability", "Sales channels", 200, undefined],
       ["price", "Price", 140, undefined],
       ["productCategory", "Category", 180, undefined],
       ["date", "Last updated", 200, "arrowDown"],
@@ -95,23 +97,37 @@ describe("product list datagrid", () => {
     expect(get([3, 0])).toMatchObject({ data: "" });
   });
 
-  it("shows Published / Hidden, hiding a publication date in the future", () => {
+  it("shows the four sales-channel labels, hiding a future online publication date", () => {
     const columns = productListStaticColumnsAdapter(intl);
     const get = createGetCellContent(
       [
-        product({ isPublished: true, publishedAt: null }),
-        product({ isPublished: false, publishedAt: null }),
-        product({ isPublished: true, publishedAt: "2026-11-10T11:00:00Z" }),
-        product({ isPublished: true, publishedAt: "2026-11-10T12:00:05Z" }),
+        product({ isPublished: true, isWholesale: true, publishedAt: null }),
+        product({ isPublished: true, isWholesale: false, publishedAt: null }),
+        product({ isPublished: false, isWholesale: true, publishedAt: null }),
+        product({ isPublished: false, isWholesale: false, publishedAt: null }),
+        product({
+          isPublished: true,
+          isWholesale: false,
+          publishedAt: "2026-11-10T12:00:05Z",
+        }),
       ],
       columns,
       { intl, dateNow: now },
     );
 
-    expect(get([1, 0])).toMatchObject({ data: "Published" });
-    expect(get([1, 1])).toMatchObject({ data: "Hidden" });
-    expect(get([1, 2])).toMatchObject({ data: "Published" });
-    expect(get([1, 3])).toMatchObject({ data: "Hidden" });
+    expect(get([1, 0])).toMatchObject({ data: "Online + wholesale" });
+    expect(get([1, 1])).toMatchObject({ data: "Online only" });
+    expect(get([1, 2])).toMatchObject({ data: "Wholesale only" });
+    expect(get([1, 3])).toMatchObject({ data: "Not sold" });
+    // A future online date counts as not online, so wholesale-only/not-sold labels apply.
+    expect(get([1, 4])).toMatchObject({ data: "Not sold" });
+
+    expect(
+      getProductChannels(
+        { isPublished: true, isWholesale: true, publishedAt: "2026-11-10T11:00:00Z" },
+        now,
+      ),
+    ).toBe("online-and-wholesale");
   });
 
   it("applies Saleor's two-second clock-skew tolerance to the publication date", () => {

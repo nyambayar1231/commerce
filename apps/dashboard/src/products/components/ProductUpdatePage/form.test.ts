@@ -12,6 +12,7 @@ const formData = (overrides: Partial<ProductUpdateFormData> = {}): ProductUpdate
   description: "Warm\n\nWaterproof",
   category: "Q2F0ZWdvcnk6MQ==",
   isPublished: true,
+  isWholesale: true,
   ...overrides,
 });
 
@@ -35,17 +36,26 @@ describe("product update form → productUpdate input", () => {
       },
       category: "Q2F0ZWdvcnk6MQ==",
       isPublished: true,
+      isWholesale: true,
     });
   });
 
   it("sends null for a blank description and a cleared category", () => {
     expect(
-      getProductUpdateData(formData({ description: "   ", category: null, isPublished: false })),
+      getProductUpdateData(
+        formData({
+          description: "   ",
+          category: null,
+          isPublished: false,
+          isWholesale: false,
+        }),
+      ),
     ).toEqual({
       name: "Winter boots",
       description: null,
       category: null,
       isPublished: false,
+      isWholesale: false,
     });
   });
 });
@@ -72,6 +82,15 @@ describe("product update error → field mapping", () => {
     });
   });
 
+  it("puts the wholesale error on the isWholesale field", () => {
+    const isWholesaleError = productError({ field: "isWholesale" });
+
+    expect(getProductUpdateFormErrors([isWholesaleError])).toEqual({
+      isWholesale: isWholesaleError,
+      other: [],
+    });
+  });
+
   it("reports null-field and unknown-field errors as notifications", () => {
     const nullFieldError = productError({
       field: null,
@@ -89,6 +108,7 @@ describe("product update error → field mapping", () => {
     expect(result.name).toBeUndefined();
     expect(result.category).toBeUndefined();
     expect(result.isPublished).toBeUndefined();
+    expect(result.isWholesale).toBeUndefined();
     expect(result.other).toEqual([nullFieldError, descriptionError]);
   });
 });

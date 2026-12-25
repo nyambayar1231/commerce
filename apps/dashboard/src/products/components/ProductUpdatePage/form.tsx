@@ -6,8 +6,8 @@
 // changes and a non-blank name, and a dirty form registers with the exit-form dialog. The page owns
 // the grid's change list (Saleor's `datagrid` + DatagridChangeStateContext), so a grid edit makes
 // the page dirty and Save sends the product and the variants together; a variant whose calls
-// succeed has its edits cleared here. Anything except name, category and isPublished is surfaced as
-// a notification by the page, not on an input.
+// succeed has its edits cleared here. Anything except name, category, isPublished and isWholesale
+// is surfaced as a notification by the page, not on an input.
 import type * as React from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { editorJsToPlainText, plainTextToEditorJs } from "../../../categories/description";
@@ -31,6 +31,7 @@ export interface ProductUpdateFormData {
   /** Global ID, or null when the product has no category. */
   category: string | null;
   isPublished: boolean;
+  isWholesale: boolean;
 }
 
 export type ProductDescription = ReturnType<typeof plainTextToEditorJs>;
@@ -40,6 +41,7 @@ export interface ProductUpdateData {
   description: ProductDescription;
   category: string | null;
   isPublished: boolean;
+  isWholesale: boolean;
 }
 
 /**
@@ -79,11 +81,12 @@ export interface ProductUpdateFormErrors {
   name?: ProductErrorFragment;
   category?: ProductErrorFragment;
   isPublished?: ProductErrorFragment;
+  isWholesale?: ProductErrorFragment;
   /** Errors with no input of their own: reported as notifications. */
   other: ProductErrorFragment[];
 }
 
-const FIELD_NAMES = ["name", "category", "isPublished"] as const;
+const FIELD_NAMES = ["name", "category", "isPublished", "isWholesale"] as const;
 
 type ProductUpdateFormField = (typeof FIELD_NAMES)[number];
 
@@ -113,6 +116,7 @@ export const getProductUpdateData = (data: ProductUpdateFormData): ProductUpdate
   description: plainTextToEditorJs(data.description),
   category: data.category,
   isPublished: data.isPublished,
+  isWholesale: data.isWholesale,
 });
 
 export interface UseProductUpdateFormResult {
@@ -120,6 +124,7 @@ export interface UseProductUpdateFormResult {
   change: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
   changeCategory: (category: string | null) => void;
   changeIsPublished: (isPublished: boolean) => void;
+  changeIsWholesale: (isWholesale: boolean) => void;
   /** The Variants grid's change list (DatagridChangeStateContext's value). */
   datagrid: UseDatagridChangeState;
   /** The grid changes not yet saved; a variant's edits leave it once its calls succeed. */
@@ -139,6 +144,7 @@ const getInitialData = (
   description: editorJsToPlainText(product?.description),
   category: product?.category?.id ?? null,
   isPublished: product?.isPublished ?? false,
+  isWholesale: product?.isWholesale ?? true,
 });
 
 export function useProductUpdateForm(
@@ -183,6 +189,10 @@ export function useProductUpdateForm(
     setData((current) => ({ ...current, isPublished }));
   };
 
+  const changeIsWholesale: UseProductUpdateFormResult["changeIsWholesale"] = (isWholesale) => {
+    setData((current) => ({ ...current, isWholesale }));
+  };
+
   const changeVariants: OnDatagridChange = useCallback(({ updates }) => {
     setVariantChanges(updates);
   }, []);
@@ -220,6 +230,7 @@ export function useProductUpdateForm(
     change,
     changeCategory,
     changeIsPublished,
+    changeIsWholesale,
     datagrid,
     variantChanges,
     changeVariants,

@@ -41,9 +41,9 @@ const messages = defineMessages({
     defaultMessage: "Visible now",
     description: "Status when product is currently visible on storefront",
   },
-  notVisibleToCustomers: {
+  hiddenFromWebsite: {
     id: "Cf7i/g",
-    defaultMessage: "Hidden from public API.",
+    defaultMessage: "Hidden from the website.",
     description: "Info box title when product is not published",
   },
   publicApiReturnsNull: {
@@ -133,7 +133,7 @@ export const ProductAvailabilityCard = ({
             </Box>
             <Text size={2} color="default2">
               <Text size={2} fontWeight="medium">
-                {intl.formatMessage(messages.notVisibleToCustomers)}
+                {intl.formatMessage(messages.hiddenFromWebsite)}
               </Text>{" "}
               {intl.formatMessage(hiddenDescription)}
             </Text>

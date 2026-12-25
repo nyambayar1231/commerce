@@ -23,10 +23,6 @@
     "context": "detail page top bar, settings menu button tooltip",
     "string": "More actions"
   },
-  "+VEhV8": {
-    "context": "product channels",
-    "string": "Availability"
-  },
   "+ahkGr": {
     "context": "section header",
     "string": "Customer details"
@@ -223,7 +219,7 @@
   },
   "471aPf": {
     "context": "create product dialog description",
-    "string": "New products are published at once, with one variant at this price. You can add more variants after creating it."
+    "string": "New products get one variant at this price. You can add more variants after creating it."
   },
   "4IVdnm": {
     "context": "Empty state when the filter panel has no conditions",
@@ -579,7 +575,7 @@
   },
   "Cf7i/g": {
     "context": "Info box title when product is not published",
-    "string": "Hidden from public API."
+    "string": "Hidden from the website."
   },
   "CiWUaq": {
     "string": "Make sure to save token, you won't be able to see it again."
@@ -1466,9 +1462,41 @@
   "ce5Hp1": {
     "string": "Failed to copy to clipboard"
   },
+  "channels.hiddenOnlineNote": {
+    "context": "Info box note when the product is hidden from the online store",
+    "string": "Customers can't see this product on the website."
+  },
+  "channels.notSoldAnywhere": {
+    "context": "Info box note when the product is in neither sales channel",
+    "string": "Not sold anywhere."
+  },
+  "channels.onlineStore": {
+    "context": "Label for online store toggle",
+    "string": "Online store"
+  },
+  "channels.title": {
+    "context": "Sales channels card title",
+    "string": "Sales channels"
+  },
+  "channels.wholesaleStore": {
+    "context": "Label for wholesale store toggle",
+    "string": "Wholesale store"
+  },
   "cn2ZOU": {
     "context": "refund amount input label",
     "string": "Amount to refund"
+  },
+  "createProduct.onlineStore": {
+    "context": "create product dialog online store checkbox",
+    "string": "Online store"
+  },
+  "createProduct.salesChannels": {
+    "context": "create product dialog sales channels label",
+    "string": "Sales channels"
+  },
+  "createProduct.wholesaleStore": {
+    "context": "create product dialog wholesale store checkbox",
+    "string": "Wholesale store"
   },
   "cv1pnG": {
     "context": "staff details locale select label",
@@ -1543,6 +1571,9 @@
   "fdJjic": {
     "context": "dialog title for removing product from draft order",
     "string": "Remove product"
+  },
+  "filter.isWholesale": {
+    "string": "Wholesale store"
   },
   "fjPWOA": {
     "context": "header",
@@ -1771,7 +1802,7 @@
     "string": "Upload"
   },
   "mIRBuW": {
-    "string": "Is published"
+    "string": "Online store"
   },
   "mJMHcO": {
     "context": "error notification when a variant grid cell holds a value that cannot be saved",
@@ -1888,6 +1919,26 @@
   "pmXN+Q": {
     "context": "TopNav destination link tooltip to products list",
     "string": "All products"
+  },
+  "productList.notSold": {
+    "context": "Product availability status when not sold in any channel",
+    "string": "Not sold"
+  },
+  "productList.onlineAndWholesale": {
+    "context": "Product availability status when sold online and in the wholesale store",
+    "string": "Online + wholesale"
+  },
+  "productList.onlineOnly": {
+    "context": "Product availability status when sold only online",
+    "string": "Online only"
+  },
+  "productList.salesChannels": {
+    "context": "product list column",
+    "string": "Sales channels"
+  },
+  "productList.wholesaleOnly": {
+    "context": "Product availability status when sold only in the wholesale store",
+    "string": "Wholesale only"
   },
   "pyiyxe": {
     "context": "button",

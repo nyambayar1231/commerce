@@ -318,6 +318,7 @@ export const ProductUpdate = () => {
           description: formData.description ? JSON.stringify(formData.description) : null,
           category: formData.category,
           isPublished: formData.isPublished,
+          isWholesale: formData.isWholesale,
         },
       },
     });

@@ -12,9 +12,9 @@ export const columnsMessages = defineMessages({
     defaultMessage: "Product",
   },
   availability: {
-    id: "+VEhV8",
-    defaultMessage: "Availability",
-    description: "product channels",
+    id: "productList.salesChannels",
+    defaultMessage: "Sales channels",
+    description: "product list column",
   },
   price: {
     id: "b810WJ",
@@ -43,14 +43,24 @@ export const messages = defineMessages({
     id: "Q1Uzbb",
     defaultMessage: "No products found",
   },
-  published: {
-    id: "sdA14A",
-    defaultMessage: "Published",
-    description: "Status label when object is published in a channel",
+  onlineAndWholesale: {
+    id: "productList.onlineAndWholesale",
+    defaultMessage: "Online + wholesale",
+    description: "Product availability status when sold online and in the wholesale store",
   },
-  hidden: {
-    id: "9KzuFr",
-    defaultMessage: "Hidden",
-    description: "Product availability status when not visible in a channel",
+  onlineOnly: {
+    id: "productList.onlineOnly",
+    defaultMessage: "Online only",
+    description: "Product availability status when sold only online",
+  },
+  wholesaleOnly: {
+    id: "productList.wholesaleOnly",
+    defaultMessage: "Wholesale only",
+    description: "Product availability status when sold only in the wholesale store",
+  },
+  notSold: {
+    id: "productList.notSold",
+    defaultMessage: "Not sold",
+    description: "Product availability status when not sold in any channel",
   },
 });
