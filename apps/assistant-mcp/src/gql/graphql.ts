@@ -80,7 +80,7 @@ export type AssistantProductsQueryVariables = Exact<{
 }>;
 
 
-export type AssistantProductsQuery = { products: { pageInfo: { hasNextPage: boolean, endCursor: string | null }, edges: Array<{ node: { name: string, isPublished: boolean, variants: Array<{ name: string, sku: string | null, trackInventory: boolean, price: { amount: number, currency: string }, stocks: Array<{ quantity: number, quantityAllocated: number, warehouse: { name: string } }> | null }> } }> } | null };
+export type AssistantProductsQuery = { products: { pageInfo: { hasNextPage: boolean, endCursor: string | null }, edges: Array<{ node: { name: string, description: string | null, isPublished: boolean, category: { name: string } | null, thumbnail: { url: string } | null, variants: Array<{ name: string, sku: string | null, trackInventory: boolean, price: { amount: number, currency: string }, stocks: Array<{ quantity: number, quantityAllocated: number, warehouse: { name: string } }> | null }> } }> } | null };
 
 export type AssistantCustomerOrdersQueryVariables = Exact<{
   search: string;
@@ -237,7 +237,14 @@ export const AssistantProductsDocument = new TypedDocumentString(`
     edges {
       node {
         name
+        description
         isPublished
+        category {
+          name
+        }
+        thumbnail(size: 512) {
+          url
+        }
         variants {
           name
           sku
