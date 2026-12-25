@@ -46,7 +46,7 @@ describe("ProductAvailabilityCard", () => {
   it("shows the hidden state and toggles the publish flag", () => {
     const onChange = renderCard({ isPublished: false, publishedAt: null });
 
-    expect(screen.getByText("Hidden from public API.")).toBeTruthy();
+    expect(screen.getByText("Hidden from the website.")).toBeTruthy();
     expect(screen.getByText(/Customers cannot find or view this product\./)).toBeTruthy();
     expect(toggle()?.getAttribute("aria-pressed")).toBe("false");
 

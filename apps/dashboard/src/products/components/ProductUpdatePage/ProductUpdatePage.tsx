@@ -34,7 +34,7 @@ import {
   productVariantAddUrl,
   productVariantEditUrl,
 } from "../../urls";
-import { ProductAvailabilityCard } from "../ProductAvailabilityCard/ProductAvailabilityCard";
+import { ProductChannelsCard } from "../ProductChannelsCard/ProductChannelsCard";
 import { ProductDetailsForm } from "../ProductDetailsForm/ProductDetailsForm";
 import { type ImagesUploadCompleteResult, ProductMedia } from "../ProductMedia/ProductMedia";
 import type { ReorderEvent } from "../ProductMedia/useProductMediaDrag";
@@ -83,6 +83,7 @@ export const ProductUpdatePage = ({
     change,
     changeCategory,
     changeIsPublished,
+    changeIsWholesale,
     datagrid,
     changeVariants,
     submit,
@@ -184,12 +185,14 @@ export const ProductUpdatePage = ({
                 errors={errors}
                 onCategoryChange={handleCategoryChange}
               />
-              <ProductAvailabilityCard
+              <ProductChannelsCard
                 isPublished={data.isPublished}
+                isWholesale={data.isWholesale}
                 publishedAt={product?.publishedAt}
                 disabled={disabled}
                 errors={errors}
-                onChange={changeIsPublished}
+                onChangeIsPublished={changeIsPublished}
+                onChangeIsWholesale={changeIsWholesale}
               />
             </Box>
           </DetailPageLayout.RightSidebar>

@@ -58,6 +58,9 @@ function valueFromToken(
       return values.length === 0 ? null : values;
     }
     case "isPublished":
+      return single(tokenValue, isBoolean);
+    case "isWholesale":
+      return single(tokenValue, isBoolean);
     case "hasCategory":
       return single(tokenValue, isBoolean);
     case "price":

@@ -14,8 +14,23 @@ export const messages = defineMessages({
   description: {
     id: "471aPf",
     defaultMessage:
-      "New products are published at once, with one variant at this price. You can add more variants after creating it.",
+      "New products get one variant at this price. You can add more variants after creating it.",
     description: "create product dialog description",
+  },
+  salesChannels: {
+    id: "createProduct.salesChannels",
+    defaultMessage: "Sales channels",
+    description: "create product dialog sales channels label",
+  },
+  onlineStore: {
+    id: "createProduct.onlineStore",
+    defaultMessage: "Online store",
+    description: "create product dialog online store checkbox",
+  },
+  wholesaleStore: {
+    id: "createProduct.wholesaleStore",
+    defaultMessage: "Wholesale store",
+    description: "create product dialog wholesale store checkbox",
   },
   name: {
     id: "HAlOn1",

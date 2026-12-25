@@ -12,6 +12,7 @@ export const productListRowFragment = gql`
     id
     name
     isPublished
+    isWholesale
     publishedAt
     minimalVariantPrice {
       amount
@@ -79,6 +80,7 @@ export const productDetailsFragment = gql`
       name
     }
     isPublished
+    isWholesale
     publishedAt
     updatedAt
     media {

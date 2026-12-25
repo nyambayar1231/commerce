@@ -40,6 +40,7 @@ type ProductData = {
   description: string | null;
   category: CategoryRef | null;
   isPublished: boolean;
+  isWholesale: boolean;
   publishedAt: string | null;
 };
 type VariantData = {
@@ -53,7 +54,7 @@ type ProductPayloadData = { product: ProductData | null; errors: ErrorData[] };
 type VariantPayloadData = { productVariant: VariantData | null; errors: ErrorData[] };
 
 const PRODUCT_FIELDS = `product {
-  id name slug description category { id } isPublished publishedAt
+  id name slug description category { id } isPublished isWholesale publishedAt
 }`;
 const VARIANT_FIELDS = `productVariant {
   id name sku trackInventory price { amount currency }
@@ -236,6 +237,7 @@ describe("product mutations", () => {
       slug: "winter-boots",
       category: { id: categoryId(category.category.id) },
       isPublished: false,
+      isWholesale: true,
       publishedAt: null,
     });
     expect(JSON.parse(created.description ?? "")).toEqual(description);
@@ -296,6 +298,30 @@ describe("product mutations", () => {
     expect(new Date(updated.product?.publishedAt ?? "").toISOString()).toBe(
       updated.product?.publishedAt,
     );
+  });
+
+  it("creates and updates the wholesale switch through GraphQL", async () => {
+    const admin = await createStaff(db, ["MANAGE_PRODUCTS"]);
+    const created = await client.gql(
+      PRODUCT_CREATE,
+      { input: { name: "Wholesale Box", isWholesale: false } },
+      admin.token,
+    );
+    expect(created.body.errors).toBeUndefined();
+    const product = payload<ProductPayloadData>(created, "productCreate").product;
+    expect(product).toMatchObject({ name: "Wholesale Box", isWholesale: false });
+
+    const updated = await client.gql(
+      PRODUCT_UPDATE,
+      { id: product?.id ?? "", input: { isWholesale: true } },
+      admin.token,
+    );
+    expect(updated.body.errors).toBeUndefined();
+    expect(payload<ProductPayloadData>(updated, "productUpdate").product).toMatchObject({
+      name: "Wholesale Box",
+      isWholesale: true,
+      isPublished: false,
+    });
   });
 
   it("returns the deleted product and its variants are gone", async () => {

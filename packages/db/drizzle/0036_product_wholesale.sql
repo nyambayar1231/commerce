@@ -1,0 +1,1 @@
+ALTER TABLE "product" ADD COLUMN "is_wholesale" boolean DEFAULT true NOT NULL;

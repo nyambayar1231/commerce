@@ -50,6 +50,7 @@ export interface ProductWhere {
   collection?: ValueFilter | null;
   hasCategory?: boolean | null;
   isPublished?: boolean | null;
+  isWholesale?: boolean | null;
   /** Matches when any variant's price satisfies the condition. */
   price?: ConditionFilter<number> | null;
   /** Matches when the lowest variant price satisfies the condition. */
@@ -200,6 +201,7 @@ export function productWhereToSql(where: ProductWhere, depth = 1): SQL {
     );
   }
   if (where.isPublished != null) conditions.push(sql`p.is_published = ${where.isPublished}`);
+  if (where.isWholesale != null) conditions.push(sql`p.is_wholesale = ${where.isWholesale}`);
   if (where.price != null) conditions.push(variantPrice(where.price));
   if (where.minimalPrice != null) conditions.push(minimalPrice(where.minimalPrice));
   if (where.stockAvailability != null) conditions.push(stockAvailability(where.stockAvailability));

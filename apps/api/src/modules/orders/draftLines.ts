@@ -1,7 +1,7 @@
 import { type CurrencyCode, multiplyMoney } from "@commerce/contracts";
 import { type Db, type Executor, schema } from "@commerce/db";
 import { and, asc, eq, inArray, isNotNull } from "drizzle-orm";
-import { isProductPublished, lockVariantsForKeyShare } from "../catalog/index.ts";
+import { isProductSellable, lockVariantsForKeyShare } from "../catalog/index.ts";
 import { lockDraftOrder, saveDraftTotals } from "./drafts.ts";
 import type { OrderError } from "./lifecycle.ts";
 import type { OrderLineRow, OrderRow } from "./orders.ts";
@@ -31,7 +31,7 @@ const MESSAGES = {
   lineNotFound: "Order line does not exist.",
   variantNotFound: "Product variant does not exist.",
   notPublished:
-    "Can't add product variant that are not published in the channel associated with this draft order.",
+    "Can't add product variant that is not sold in any sales channel of this draft order.",
   zeroQuantityCreate: "Variants quantity must be greater than 0.",
   zeroQuantityUpdate: "Ensure this value is greater than 0.",
   tooMany: `A line can hold at most ${MAX_DRAFT_LINE_QUANTITY} items.`,
@@ -170,7 +170,7 @@ export async function addDraftOrderLines(
         input.lines
           .filter((line) => {
             const row = variants.get(line.variantId);
-            return !row || !isProductPublished(row.product);
+            return !row || !isProductSellable(row.product);
           })
           .map((line) => line.variantId),
       ),

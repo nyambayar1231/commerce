@@ -180,10 +180,14 @@ export const orderDraftList = gql`
 `;
 
 // Saleor's SearchOrderVariant (src/searches/useOrderVariantSearch.ts) for the add-products dialog:
-// published products matching the search, with their variants' SKU and price (single channel).
+// products sold in either sales channel matching the search, with their variants' SKU and price.
 export const searchOrderVariant = gql`
   query SearchOrderVariant($first: Int!, $query: String!) {
-    products(first: $first, search: $query, where: { isPublished: true }) {
+    products(
+      first: $first
+      search: $query
+      where: { OR: [{ isPublished: true }, { isWholesale: true }] }
+    ) {
       edges {
         node {
           id

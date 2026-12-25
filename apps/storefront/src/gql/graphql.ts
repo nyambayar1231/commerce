@@ -474,6 +474,8 @@ export type ProductWhereInput = {
   ids?: Array<string | number> | null | undefined;
   /** Filter by public visibility. */
   isPublished?: boolean | null | undefined;
+  /** Filter by wholesale availability. */
+  isWholesale?: boolean | null | undefined;
   /** Filter by the lowest variant price after discounts. */
   minimalPrice?: DecimalFilterInput | null | undefined;
   /** Filter by product name. */

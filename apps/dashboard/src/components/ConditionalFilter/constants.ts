@@ -27,6 +27,7 @@ export const STATIC_CONDITIONS = {
     { type: "number.range", label: "between", value: "input-4" },
   ],
   isPublished: [{ type: "select", label: "is", value: "input-1" }],
+  isWholesale: [{ type: "select", label: "is", value: "input-1" }],
   hasCategory: [{ type: "select", label: "is", value: "input-1" }],
   updatedAt: [
     { type: "datetime", label: "lower", value: "input-1" },
@@ -44,9 +45,16 @@ export const STATIC_PRODUCT_OPTIONS: LeftOperand[] = [
   { value: "category", label: "Category", type: "category", slug: "category", maxOccurrences: 1 },
   {
     value: "isPublished",
-    label: "Is published",
+    label: "Online store",
     type: "isPublished",
     slug: "isPublished",
+    maxOccurrences: 1,
+  },
+  {
+    value: "isWholesale",
+    label: "Wholesale store",
+    type: "isWholesale",
+    slug: "isWholesale",
     maxOccurrences: 1,
   },
   {

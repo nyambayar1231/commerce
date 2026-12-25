@@ -56,6 +56,9 @@ export const product = pgTable(
     descriptionPlaintext: text("description_plaintext").notNull().default(""),
     isPublished: boolean("is_published").notNull().default(false),
     publishedAt: timestamp("published_at", { withTimezone: true }),
+    // Sold in the offline wholesale store. Independent of `isPublished` (the online store); a
+    // product can be sold in either, both or neither (sales channels, PLAN M19).
+    isWholesale: boolean("is_wholesale").notNull().default(true),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

@@ -11,7 +11,8 @@ import { defineMessages, type IntlShape } from "react-intl";
 export const leftOperatorsMessages = defineMessages({
   price: { id: "b1zuN9", defaultMessage: "Price" },
   category: { id: "ccXLVi", defaultMessage: "Category" },
-  isPublished: { id: "mIRBuW", defaultMessage: "Is published" },
+  isPublished: { id: "mIRBuW", defaultMessage: "Online store" },
+  isWholesale: { id: "filter.isWholesale", defaultMessage: "Wholesale store" },
   hasCategory: { id: "QHDtwH", defaultMessage: "Has category" },
   updatedAt: { id: "f3F7r5", defaultMessage: "Updated at", description: "filter field label" },
   status: { id: "tGpTam", defaultMessage: "Order Status", description: "filter field label" },

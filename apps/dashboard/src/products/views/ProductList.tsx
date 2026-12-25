@@ -212,15 +212,15 @@ const ProductListContent = () => {
         })}
         disabled={createProductOpts.loading}
         errors={createProductOpts.data?.productCreate.errors ?? []}
-        onSubmit={async ({ name, category, price }) => {
+        onSubmit={async ({ name, category, price, isPublished, isWholesale }) => {
           const result = await createProduct({
             variables: {
               input: {
                 name,
-                // With a price the API creates one default variant and, having a category,
-                // publishes the product at once (PLAN M14 decision 1); `isPublished` stays unset.
                 category,
                 price,
+                isPublished,
+                isWholesale,
               },
             },
           });

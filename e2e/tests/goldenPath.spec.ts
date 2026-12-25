@@ -55,6 +55,8 @@ test("staff creates a product with a category", async () => {
   await dialog.getByRole("combobox", { name: "Category" }).fill("Гутал");
   await page.getByRole("option", { name: "Гутал", exact: true }).click();
   await dialog.getByTestId("product-price-input").fill(String(PRICE));
+  // The create dialog defaults to wholesale-only; tick Online so the storefront can buy it.
+  await dialog.getByRole("checkbox", { name: "Online store" }).click();
   await page.getByRole("button", { name: "Create" }).click();
   await expect(page).toHaveURL(/\/products\/[^/?]+/);
   await expect(page.getByTestId("product-variants")).toBeVisible();
@@ -87,11 +89,14 @@ test("staff adds a variant with a price and stock", async () => {
 
 test("staff sees the product is already published", async () => {
   await page.goto(productUrl);
-  // Creating it with a category and a price published it; toggling Published here would unpublish.
+  // Creating it with a category, a price and Online ticked published it; toggling Online here
+  // would hide it from the website.
   const availability = page.getByTestId("availability-card");
-  await expect(availability).toContainText("Published");
+  await expect(availability).toContainText("Sales channels");
+  await expect(availability).toContainText("Online store");
+  await expect(availability).toContainText("Wholesale store");
   await expect(availability).toContainText("since");
-  await expect(availability).not.toContainText("Hidden from public API.");
+  await expect(availability).not.toContainText("Customers can't see this product on the website.");
 });
 
 test("a customer buys it through the API", async ({ request }) => {

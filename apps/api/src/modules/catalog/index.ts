@@ -106,6 +106,7 @@ export {
   getProductVariants,
   getProductVariantsByIds,
   isProductPublished,
+  isProductSellable,
   lockProductVariant,
   lockVariantsForKeyShare,
   ProductNotFoundError,

@@ -89,6 +89,33 @@ export const getProductAvailability = (
   return isScheduledForFuture ? "hidden" : "published";
 };
 
+export type ProductChannelsStatus =
+  | "online-and-wholesale"
+  | "online-only"
+  | "wholesale-only"
+  | "not-sold";
+
+/** The two sales channels in the list's four words; a future publication date is still hidden. */
+export const getProductChannels = (
+  product: { isPublished: boolean; isWholesale: boolean; publishedAt: unknown },
+  dateNow: number,
+): ProductChannelsStatus => {
+  const online = getProductAvailability(product, dateNow) === "published";
+
+  if (online) {
+    return product.isWholesale ? "online-and-wholesale" : "online-only";
+  }
+
+  return product.isWholesale ? "wholesale-only" : "not-sold";
+};
+
+export const productChannelsMessage = {
+  "online-and-wholesale": messages.onlineAndWholesale,
+  "online-only": messages.onlineOnly,
+  "wholesale-only": messages.wholesaleOnly,
+  "not-sold": messages.notSold,
+} as const;
+
 /** A price cell's text: the currency with no minor digits (MNT, ADR-0013). Shared with variants. */
 export const formatPrice = (
   intl: IntlShape,
@@ -156,11 +183,7 @@ export const createGetCellContent =
         return getNameCellContent(product);
       case "availability":
         return readonlyTextCell(
-          intl.formatMessage(
-            getProductAvailability(product, dateNow) === "published"
-              ? messages.published
-              : messages.hidden,
-          ),
+          intl.formatMessage(productChannelsMessage[getProductChannels(product, dateNow)]),
         );
       case "price":
         return readonlyTextCell(formatPrice(intl, product.minimalVariantPrice));

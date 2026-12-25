@@ -44,6 +44,9 @@ const productInput = (name: "ProductInput" | "ProductCreateInput", description: 
         description: `Product description.${RICH_CONTENT}`,
       }),
       isPublished: t.boolean({ description: "Determines if object is visible to customers." }),
+      isWholesale: t.boolean({
+        description: "Determines if the product is sold in the wholesale store.",
+      }),
       name: t.string({ description: "Product name." }),
       slug: t.string({ description: "Product slug." }),
     }),
@@ -62,6 +65,9 @@ const ProductCreateInput = builder.inputType("ProductCreateInput", {
       description:
         "Determines if object is visible to customers. Defaults to true when `price` and " +
         "`category` are given.",
+    }),
+    isWholesale: t.boolean({
+      description: "Determines if the product is sold in the wholesale store. Defaults to true.",
     }),
     name: t.string({ description: "Product name." }),
     slug: t.string({ description: "Product slug." }),
@@ -214,6 +220,7 @@ builder.mutationField("productCreate", (t) =>
           description: input.description,
           categoryId: categoryId(input.category) ?? undefined,
           isPublished: input.isPublished ?? undefined,
+          isWholesale: input.isWholesale ?? undefined,
           price: input.price,
         }),
       );
@@ -244,6 +251,7 @@ builder.mutationField("productUpdate", (t) =>
           description: input.description,
           categoryId: categoryId(input.category),
           isPublished: input.isPublished ?? undefined,
+          isWholesale: input.isWholesale ?? undefined,
         }),
       );
       return productPayload(result);

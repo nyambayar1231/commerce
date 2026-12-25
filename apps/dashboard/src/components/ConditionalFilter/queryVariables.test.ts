@@ -46,8 +46,10 @@ describe("ConditionalFilter / queryVariables / createProductQueryVariables", () 
 
   it("keeps a single filter at the top level", () => {
     expect(whereOfUrl("0[s0.isPublished]=false")).toEqual({ isPublished: false });
+    expect(whereOfUrl("0[s0.isWholesale]=false")).toEqual({ isWholesale: false });
     // A boolean only offers "is" (`s0`); another condition is ignored, as in Saleor.
     expect(whereOfUrl("0[s2.isPublished]=false")).toBeNull();
+    expect(whereOfUrl("0[s2.isWholesale]=false")).toBeNull();
     expect(whereOfUrl("0[s0.hasCategory]=true")).toEqual({ hasCategory: true });
   });
 

@@ -23,6 +23,11 @@ export function isProductPublished(product: ProductRow): boolean {
     (product.publishedAt === null || product.publishedAt.getTime() <= Date.now())
   );
 }
+
+/** A product staff can sell on a draft order: available online or in the wholesale store. */
+export function isProductSellable(product: ProductRow): boolean {
+  return isProductPublished(product) || product.isWholesale;
+}
 export type ProductVariantRow = typeof schema.productVariant.$inferSelect;
 
 /**
@@ -133,6 +138,7 @@ export type ProductCreateInput = {
   description?: unknown;
   categoryId?: string | null;
   isPublished?: boolean;
+  isWholesale?: boolean;
   /**
    * The default variant's price (ours, PLAN M14 decision 1): with it the product gets one
    * option-less variant at this price and is published when it has a category.
@@ -147,6 +153,7 @@ export type ProductUpdateInput = {
   /** `undefined` leaves the category unchanged; `null` unassigns it. */
   categoryId?: string | null;
   isPublished?: boolean;
+  isWholesale?: boolean;
 };
 
 export type ProductVariantCreateInput = {
@@ -406,6 +413,7 @@ export async function createProduct(
         categoryId,
         isPublished,
         publishedAt: isPublished ? sql`now()` : null,
+        isWholesale: input.isWholesale ?? true,
       })
       .returning();
     if (!product) throw new Error("product insert returned no row");
@@ -478,6 +486,7 @@ export async function updateProduct(
 
     const isPublished = input.isPublished ?? current.isPublished;
     if (input.isPublished !== undefined) values.isPublished = isPublished;
+    if (input.isWholesale !== undefined) values.isWholesale = input.isWholesale;
 
     // Saleor's publish rules run when the product is (or stays) published and a publish-relevant
     // field changes; a plain rename of a published product never fails them.

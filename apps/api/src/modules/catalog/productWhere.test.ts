@@ -31,6 +31,7 @@ interface Fixture {
   n: number;
   categoryId: string | null;
   published: boolean;
+  wholesale?: boolean;
   publishedAt: string | null;
   prices: number[];
 }
@@ -41,6 +42,7 @@ const PRODUCTS: Fixture[] = [
     n: 2,
     categoryId: WINTER,
     published: true,
+    wholesale: false,
     publishedAt: "2020-01-01T00:00:00.000Z",
     prices: [2000],
   },
@@ -70,6 +72,7 @@ async function seed(): Promise<void> {
       slug: `prod-${String(product.n).padStart(2, "0")}`,
       categoryId: product.categoryId,
       isPublished: product.published,
+      isWholesale: product.wholesale ?? true,
       publishedAt: product.publishedAt === null ? null : new Date(product.publishedAt),
       createdAt: new Date(Date.UTC(2024, 0, product.n)),
       updatedAt: updatedAt(product.n),
@@ -284,6 +287,14 @@ describe("products(where: ProductWhereInput)", () => {
     const admin = await createStaff(db, ["MANAGE_PRODUCTS"]);
     expect(await names({ isPublished: false }, admin.token)).toEqual(namesOf([6]));
     expect(await names({ isPublished: true }, admin.token)).toEqual(namesOf([1, 2, 3, 4, 5, 7]));
+  });
+
+  it("filters by isWholesale", async () => {
+    const admin = await createStaff(db, ["MANAGE_PRODUCTS"]);
+    expect(await names({ isWholesale: false }, admin.token)).toEqual(namesOf([2]));
+    expect(await names({ isWholesale: true }, admin.token)).toEqual(namesOf([1, 3, 4, 5, 6, 7]));
+    // Anonymous reads keep the online visibility rule on top.
+    expect(await names({ isWholesale: true })).toEqual(namesOf([1, 3, 4, 5]));
   });
 
   it("filters by any variant price and by the minimal price", async () => {

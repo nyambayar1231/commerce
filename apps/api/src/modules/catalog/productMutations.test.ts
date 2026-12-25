@@ -604,6 +604,29 @@ describe("simpler product creation (PLAN M14)", () => {
     expect(hidden.isPublished).toBe(false);
   });
 
+  it("defaults wholesale to true and lets the switches be turned on and off independently", async () => {
+    const product = await mustCreateProduct({ name: "Socks" });
+    expect(product).toMatchObject({ isPublished: false, isWholesale: true });
+
+    const wholesaleOnly = await updateProduct(db, product.id, { isWholesale: false });
+    expect(wholesaleOnly).toMatchObject({
+      ok: true,
+      product: { isPublished: false, isWholesale: false },
+    });
+
+    const createdWholesaleOff = await mustCreateProduct({
+      name: "Hat",
+      isWholesale: false,
+    });
+    expect(createdWholesaleOff).toMatchObject({ isPublished: false, isWholesale: false });
+
+    const turnedOff = await updateProduct(db, product.id, { isWholesale: true });
+    expect(turnedOff).toMatchObject({
+      ok: true,
+      product: { isPublished: false, isWholesale: true },
+    });
+  });
+
   it("rejects an invalid price without creating anything", async () => {
     const result = await createProduct(db, { name: "Boots", price: "-1" });
     expect(expectFailure(result)).toMatchObject([{ field: "price", code: "INVALID" }]);
