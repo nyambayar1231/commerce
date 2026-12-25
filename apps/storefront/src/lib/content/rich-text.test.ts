@@ -49,6 +49,12 @@ describe("sanitizeInline", () => {
 });
 
 describe("parseRichText", () => {
+  it("keeps single line breaks inside a paragraph", () => {
+    expect(
+      parseRichText({ blocks: [{ type: "paragraph", data: { text: "Таваг – 2\nАяга – 4" } }] }),
+    ).toEqual([{ type: "paragraph", html: "Таваг – 2\nАяга – 4" }]);
+  });
+
   it("maps paragraph, header, list and quote blocks", () => {
     const blocks = parseRichText(
       doc(

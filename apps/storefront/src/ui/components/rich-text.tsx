@@ -14,8 +14,15 @@ export function RichText({ blocks, className }: { blocks: RichTextBlock[]; class
         const key = `${block.type}-${index}`;
         switch (block.type) {
           case "paragraph":
-            // biome-ignore lint/security/noDangerouslySetInnerHtml: sanitized by parseRichText (allowlist)
-            return <p key={key} dangerouslySetInnerHTML={{ __html: block.html }} />;
+            // The dashboard's plain-text editor keeps single line breaks as "\n" inside a paragraph.
+            return (
+              <p
+                key={key}
+                className="whitespace-pre-wrap"
+                // biome-ignore lint/security/noDangerouslySetInnerHtml: sanitized by parseRichText (allowlist)
+                dangerouslySetInnerHTML={{ __html: block.html }}
+              />
+            );
           case "heading": {
             const Heading = `h${block.level}` as const;
             // biome-ignore lint/security/noDangerouslySetInnerHtml: sanitized by parseRichText (allowlist)

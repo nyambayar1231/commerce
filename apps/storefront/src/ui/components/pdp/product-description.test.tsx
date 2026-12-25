@@ -28,4 +28,16 @@ describe("ProductDescription", () => {
     // The text stays in the HTML (crawlers); only the region is collapsed.
     expect(screen.getByText("Зөөлөн ноолуур", { selector: "p" })).toBeTruthy();
   });
+
+  it("keeps the line breaks staff typed inside a paragraph", () => {
+    const { container } = render(
+      <ProductDescription
+        title="Тайлбар"
+        blocks={[{ type: "paragraph", html: "Таваг – 2\nАяга – 4" }]}
+      />,
+    );
+    const paragraph = container.querySelector("p");
+    expect(paragraph?.textContent).toBe("Таваг – 2\nАяга – 4");
+    expect(paragraph?.className).toContain("whitespace-pre-wrap");
+  });
 });
