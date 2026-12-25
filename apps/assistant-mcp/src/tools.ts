@@ -184,7 +184,9 @@ export const lowStock = define({
   name: "low_stock",
   description:
     "Product variants whose available stock (in stock minus reserved for orders) is at or below " +
-    "a threshold (default 3), lowest first. Only variants that track inventory.",
+    "a threshold (default 3), lowest first. Only variants that track inventory. " +
+    "`online` and `wholesale` say where the product is sold: the online store, the physical " +
+    "wholesale store, both or neither.",
   input: {
     threshold: z.number().int().min(0).max(1000).optional().describe("Default 3."),
   },
@@ -194,7 +196,8 @@ export const lowStock = define({
       category: string | null;
       variant: string | null;
       sku: string | null;
-      published: boolean;
+      online: boolean;
+      wholesale: boolean;
       available: number;
     }[] = [];
     let after: string | null = null;
@@ -218,7 +221,8 @@ export const lowStock = define({
               category: product.category?.name ?? null,
               variant: variant.name || null,
               sku: variant.sku ?? null,
-              published: product.isPublished,
+              online: product.isPublished,
+              wholesale: product.isWholesale,
               available,
             });
           }
@@ -244,10 +248,12 @@ export const searchProducts = define({
     "Find or list products. Every filter is optional: words from the name, part of a category " +
     "name, only products that have a photo. With no filters it lists the whole catalogue. Each " +
     "product comes with its category, a short description, its price (a range when variants " +
-    "differ), available stock, whether it is shown on the online store, and the URL of its main " +
-    "photo (null if none). `matched` is how many products fit; `limit` of them are returned from " +
-    "`offset` on, and `nextOffset` (null when none are left) fetches the next batch with the same " +
-    "filters. Use the returned category only; never guess one from the product name.",
+    "differ), available stock, where it is sold (`online`: the online store, `wholesale`: the " +
+    "physical wholesale store; both, one or neither), and the URL of its main photo (null if " +
+    "none). A product that is not online is not hidden when `wholesale` is true. `matched` is how " +
+    "many products fit; `limit` of them are returned from `offset` on, and `nextOffset` (null when " +
+    "none are left) fetches the next batch with the same filters. Use the returned category only; " +
+    "never guess one from the product name.",
   input: {
     query: z.string().trim().min(1).max(100).optional().describe("Words from the product name."),
     category: z
@@ -320,7 +326,8 @@ export const searchProducts = define({
           tracked.length === 0
             ? "not tracked"
             : tracked.reduce((total, variant) => total + variantStock(variant).available, 0),
-        published: node.isPublished,
+        online: node.isPublished,
+        wholesale: node.isWholesale,
         image: node.thumbnail?.url ?? null,
         variants: node.variants.map((variant) => ({
           name: variant.name || null,

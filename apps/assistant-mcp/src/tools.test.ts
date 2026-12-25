@@ -180,7 +180,8 @@ describe("low_stock", () => {
           {
             node: {
               name: "Kettle",
-              isPublished: true,
+              isPublished: false,
+              isWholesale: true,
               category: { name: "Kitchen" },
               variants: [variant("red", 5, 2), variant("blue", 10, 0), variant("green", 1, 1)],
             },
@@ -189,6 +190,7 @@ describe("low_stock", () => {
             node: {
               name: "Mug",
               isPublished: false,
+              isWholesale: false,
               category: null,
               variants: [variant("one", 0, 0, false)],
             },
@@ -205,7 +207,8 @@ describe("low_stock", () => {
           category: "Kitchen",
           variant: "green",
           sku: "GREEN",
-          published: true,
+          online: false,
+          wholesale: true,
           available: 0,
         },
         {
@@ -213,7 +216,8 @@ describe("low_stock", () => {
           category: "Kitchen",
           variant: "red",
           sku: "RED",
-          published: true,
+          online: false,
+          wholesale: true,
           available: 3,
         },
       ],
@@ -231,7 +235,8 @@ describe("search_products", () => {
           {
             node: {
               name: "Kettle",
-              isPublished: true,
+              isPublished: false,
+              isWholesale: true,
               category: { name: "Kitchen" },
               thumbnail: { url: "https://cdn.example/kettle.jpg" },
               variants: [variant("red", 5, 2)],
@@ -248,6 +253,8 @@ describe("search_products", () => {
         {
           name: "Kettle",
           category: "Kitchen",
+          online: false,
+          wholesale: true,
           image: "https://cdn.example/kettle.jpg",
           variants: [
             {
@@ -269,6 +276,7 @@ describe("search_products filters", () => {
       blocks: [{ type: "paragraph", data: { text: `<b>${name}</b>` } }],
     }),
     isPublished: true,
+    isWholesale: false,
     category: category ? { name: category } : null,
     thumbnail: image ? { url: `https://cdn.example/${name}.png` } : null,
     variants: prices.map((amount, i) => ({ ...variant(`v${i}`, 2, 0), price: money(amount) })),
