@@ -1,18 +1,15 @@
-// Adapted from saleor-storefront: src/ui/components/pdp/product-gallery.tsx and src/ui/components/ui/image-carousel.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
-import * as React from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { ProductViewImage } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
 import { ProductImage } from "@/ui/atoms/product-image";
 import { EmptyStage } from "./empty-stage";
 import {
-  galleryImageFrameClass,
+  GalleryImageFrame,
   PDP_GALLERY_IMAGE_CLIP_CLASS,
   PDP_GALLERY_IMAGE_FOCUS_CLASS,
   PDP_GALLERY_IMAGE_FOCUS_OVERLAY_CLASS,
@@ -33,85 +30,82 @@ interface ProductGalleryProps {
   productName: string;
 }
 
-/**
- * The PDP's gallery: a main stage with the thumbnail strip beside it on desktop, progress
- * dots below it on mobile, and hover arrows on the stage. Tapping the stage opens the
- * fullscreen viewer (keyboard: the stage is a button, so Enter opens it too). The first image
- * is the page's LCP rung — eager, high fetch priority; the rest are lazy.
- */
 export function ProductGallery({ images, productName }: ProductGalleryProps) {
   const t = useTranslations("pdp");
-  const [selectedIndex, setSelectedIndex] = React.useState(0);
+  const imagesKey = images.map((image) => image.src).join("|");
+  const [selectedIndex, setSelectedIndex] = useState(0);
 
-  // A variant switch reorders the images; the gallery then starts again at the first one.
-  const imagesKey = images.map((image) => image.src).join(",");
-  // biome-ignore lint/correctness/useExhaustiveDependencies: imagesKey is an intentional reset trigger (Paper's pattern), not a value the effect reads
-  React.useEffect(() => {
+  // A variant switch only reorders the same images, so the gallery restarts at the first one.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: imagesKey is the intentional reset trigger.
+  useEffect(() => {
     setSelectedIndex(0);
   }, [imagesKey]);
 
-  const { viewerIndex, isViewerOpen, openViewer, onViewerOpenChange } =
-    useProductImageViewer(imagesKey);
+  const {
+    viewerIndex,
+    isViewerOpen,
+    openViewer,
+    onOpenChange: onViewerOpenChange,
+  } = useProductImageViewer(imagesKey);
 
-  if (images.length === 0) {
-    return <EmptyStage productName={productName} />;
-  }
+  if (images.length === 0) return <EmptyStage productName={productName} />;
 
   const index = Math.min(selectedIndex, images.length - 1);
   const image = images[index];
   if (image === undefined) throw new Error("No image at the selected index");
-  const hasMultiple = images.length > 1;
+  const multiple = images.length > 1;
 
   return (
     <>
       <div className="flex flex-col gap-4 md:flex-row md:items-start">
-        {hasMultiple ? (
-          // The thumbnail column, beside the stage on desktop; mobile shows dots instead.
-          <div className="hidden max-h-160 gap-2 overflow-y-auto px-1 py-1 scrollbar-none md:flex md:flex-col">
-            {images.map((thumb, thumbIndex) => (
-              <button
-                key={thumb.id}
-                type="button"
-                onClick={() => setSelectedIndex(thumbIndex)}
-                aria-label={t("gallery.goToImage", { index: thumbIndex + 1 })}
-                aria-current={index === thumbIndex ? "true" : undefined}
-                className={cn(
-                  "relative h-20 w-20 shrink-0 rounded-md",
-                  PDP_GALLERY_IMAGE_FOCUS_CLASS,
-                  index === thumbIndex ? "opacity-100" : "opacity-60 hover:opacity-100",
-                )}
-              >
-                <span className={cn(PDP_GALLERY_IMAGE_CLIP_CLASS, "rounded-md")}>
-                  {/* biome-ignore lint/performance/noImgElement: the API's stored 128 WebP thumbnail, shown at 80px — no optimizer (ARCHITECTURE §10.12). */}
-                  <img
-                    src={thumb.thumb}
-                    alt=""
-                    width={PDP_THUMB_IMAGE_SIZE}
-                    height={PDP_THUMB_IMAGE_SIZE}
-                    loading="lazy"
-                    draggable={false}
-                    className="object-cover"
-                  />
-                </span>
-                <span
+        {multiple && (
+          <div className="hidden max-h-[40rem] flex-col gap-2 overflow-y-auto p-1 [scrollbar-width:none] md:flex [&::-webkit-scrollbar]:hidden">
+            {images.map((thumbImage, thumbIndex) => {
+              const selected = thumbIndex === index;
+              return (
+                <button
+                  key={thumbImage.id}
+                  type="button"
+                  aria-label={t("gallery.goToImage", { index: thumbIndex + 1 })}
+                  aria-current={selected ? "true" : undefined}
+                  onClick={() => setSelectedIndex(thumbIndex)}
                   className={cn(
-                    PDP_GALLERY_IMAGE_FOCUS_OVERLAY_CLASS,
-                    "rounded-md",
-                    index === thumbIndex && "ring-2 ring-foreground",
+                    "relative size-20 shrink-0 rounded-md",
+                    PDP_GALLERY_IMAGE_FOCUS_CLASS,
+                    selected ? "opacity-100" : "opacity-60 hover:opacity-100",
                   )}
-                  aria-hidden="true"
-                />
-              </button>
-            ))}
+                >
+                  <span className={cn(PDP_GALLERY_IMAGE_CLIP_CLASS, "rounded-md")}>
+                    {/* biome-ignore lint/performance/noImgElement: the API stores a 128 px WebP shown at 80 px. */}
+                    <img
+                      src={thumbImage.thumb}
+                      alt=""
+                      width={PDP_THUMB_IMAGE_SIZE}
+                      height={PDP_THUMB_IMAGE_SIZE}
+                      loading="lazy"
+                      draggable={false}
+                      className="size-full object-cover"
+                    />
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      PDP_GALLERY_IMAGE_FOCUS_OVERLAY_CLASS,
+                      selected && "shadow-[inset_0_0_0_2px_var(--foreground)]",
+                    )}
+                  />
+                </button>
+              );
+            })}
           </div>
-        ) : null}
+        )}
 
-        <div className="min-w-0 flex-1">
-          <div className={galleryImageFrameClass("group aspect-square w-full")}>
+        <div className="w-full min-w-0 flex-1">
+          <GalleryImageFrame className="group aspect-square w-full">
             <button
               type="button"
-              onClick={() => openViewer(index)}
               aria-label={t("gallery.viewImage", { name: image.alt, index: index + 1 })}
+              onClick={() => openViewer(index)}
               className={PDP_GALLERY_IMAGE_ZOOM_TRIGGER_CLASS}
             >
               <span className={PDP_GALLERY_IMAGE_CLIP_CLASS}>
@@ -124,53 +118,44 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
                   className="object-contain"
                 />
               </span>
-              <span className={PDP_GALLERY_IMAGE_FOCUS_OVERLAY_CLASS} aria-hidden="true" />
+              <span aria-hidden="true" className={PDP_GALLERY_IMAGE_FOCUS_OVERLAY_CLASS} />
             </button>
 
-            {/* Navigation arrows — hidden on mobile, revealed on desktop hover. */}
-            {hasMultiple && (
+            {multiple && (
               <>
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  onClick={() => setSelectedIndex((current) => Math.max(current - 1, 0))}
-                  disabled={index === 0}
                   aria-label={t("gallery.previousImage")}
-                  className={cn(
-                    "absolute left-4 top-1/2 z-10 -translate-y-1/2 border border-border bg-background opacity-0 shadow-none transition-opacity hover:bg-accent group-hover:opacity-100",
-                    "hidden disabled:opacity-0 md:flex",
-                  )}
+                  disabled={index === 0}
+                  onClick={() => setSelectedIndex(Math.max(index - 1, 0))}
+                  className="absolute top-1/2 left-4 z-10 hidden -translate-y-1/2 border border-border bg-background opacity-0 shadow-none transition-opacity group-hover:opacity-100 disabled:opacity-0 md:flex"
                 >
-                  <ChevronLeft />
+                  <ChevronLeft className="size-5" aria-hidden="true" />
                 </Button>
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  onClick={() =>
-                    setSelectedIndex((current) => Math.min(current + 1, images.length - 1))
-                  }
-                  disabled={index === images.length - 1}
                   aria-label={t("gallery.nextImage")}
-                  className={cn(
-                    "absolute right-4 top-1/2 z-10 -translate-y-1/2 border border-border bg-background opacity-0 shadow-none transition-opacity hover:bg-accent group-hover:opacity-100",
-                    "hidden disabled:opacity-0 md:flex",
-                  )}
+                  disabled={index === images.length - 1}
+                  onClick={() => setSelectedIndex(Math.min(index + 1, images.length - 1))}
+                  className="absolute top-1/2 right-4 z-10 hidden -translate-y-1/2 border border-border bg-background opacity-0 shadow-none transition-opacity group-hover:opacity-100 disabled:opacity-0 md:flex"
                 >
-                  <ChevronRight />
+                  <ChevronRight className="size-5" aria-hidden="true" />
                 </Button>
               </>
             )}
-          </div>
+          </GalleryImageFrame>
 
-          {hasMultiple && (
+          {multiple && (
             <GalleryProgressDots
               count={images.length}
               activeIndex={index}
               onSelect={setSelectedIndex}
               getAriaLabel={(imageNumber) => t("gallery.goToImage", { index: imageNumber })}
-              className="mt-4 md:hidden"
+              className="mt-4 justify-center md:hidden"
             />
           )}
         </div>

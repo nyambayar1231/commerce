@@ -1,58 +1,56 @@
-// Adapted from saleor-storefront: src/ui/components/pdp/product-gallery-shell.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 interface ProductGalleryShellProps {
-  /** Total images — used for the thumbnail and dot placeholders when chrome is shown. */
   imageCount: number;
   children: ReactNode;
 }
 
 /**
- * The gallery's chrome layout: the main stage, with the thumbnail strip beside it on desktop
- * and the progress dots below it on mobile. Used by the Suspense fallback and the skeleton so
- * the streamed gallery does not shift layout. Chrome shows only with more than one image.
+ * Reserves the thumbnail strip and dot row geometry for both the server fallback and the
+ * streamed gallery, so the swap never shifts the layout.
  */
 export function ProductGalleryShell({ imageCount, children }: ProductGalleryShellProps) {
   const showChrome = imageCount > 1;
-
+  const positions = Array.from({ length: imageCount }, (_, position) => position);
   return (
     <div className="flex flex-col gap-4 md:flex-row md:items-start">
-      {showChrome ? (
-        // The thumbnail column beside the stage on desktop; hidden on mobile (dots instead).
+      {showChrome && (
         <div
-          className="hidden max-h-160 gap-2 overflow-y-auto px-1 py-1 scrollbar-none md:flex md:flex-col"
           aria-hidden="true"
+          className="hidden max-h-[40rem] flex-col gap-2 overflow-y-auto p-1 [scrollbar-width:none] md:flex [&::-webkit-scrollbar]:hidden"
         >
-          {Array.from({ length: imageCount }).map((_, index) => (
+          {positions.map((position) => (
             <div
-              // biome-ignore lint/suspicious/noArrayIndexKey: placeholders have no identity of their own
-              key={index}
+              key={position}
               className={cn(
-                "relative isolate h-20 w-20 shrink-0 overflow-hidden rounded-md bg-secondary",
-                index === 0
+                "isolate size-20 shrink-0 overflow-hidden rounded-md bg-secondary",
+                position === 0
                   ? "ring-2 ring-foreground ring-offset-2 ring-offset-background"
                   : "opacity-60",
               )}
             />
           ))}
         </div>
-      ) : null}
+      )}
       <div className="w-full min-w-0 flex-1">
         {children}
-        {showChrome ? (
-          <div className="mt-4 flex justify-center gap-1.5 md:hidden" aria-hidden="true">
-            {Array.from({ length: imageCount }).map((_, index) => (
+        {showChrome && (
+          <div
+            aria-hidden="true"
+            className="mt-4 flex items-center justify-center gap-1.5 md:hidden"
+          >
+            {positions.map((position) => (
               <span
-                // biome-ignore lint/suspicious/noArrayIndexKey: placeholders have no identity of their own
-                key={index}
-                className={cn("h-2 w-2 rounded-full", index === 0 ? "bg-foreground" : "bg-border")}
+                key={position}
+                className={cn(
+                  "size-2 rounded-full",
+                  position === 0 ? "bg-foreground" : "bg-border",
+                )}
               />
             ))}
           </div>
-        ) : null}
+        )}
       </div>
     </div>
   );

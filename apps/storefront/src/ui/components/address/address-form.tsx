@@ -1,8 +1,5 @@
 "use client";
 
-// Adapted from saleor-storefront: src/ui/components/account/address-form-dialog.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 import { useTranslations } from "next-intl";
 import { type FormEvent, useActionState, useEffect, useState } from "react";
 import type {
@@ -19,11 +16,8 @@ import { FormMessage } from "./form-field";
 const idle: AddressActionState = { status: "idle" };
 
 /**
- * The address form (ARCHITECTURE §10.9): the shared `AddressFields` in a form of its own. The
- * address rules of `@commerce/contracts` run in the browser before the submit; the Server Action
- * and the API stay authoritative and their field errors come back through `state`. `onDone` runs
- * after a successful save. The account dialog shows "Save" and "Cancel"; the checkout names its
- * own button (`submitLabel`) and has nothing to cancel (no `onCancel`).
+ * Add or edit an address. The browser runs the same address rules for instant errors; the
+ * Server Action checks again and the API stays authoritative.
  */
 export function AddressForm({
   action,
@@ -33,11 +27,10 @@ export function AddressForm({
   onCancel,
   submitLabel,
   pendingLabel,
-  submitVariant,
+  submitVariant = "default",
 }: {
   action: AddressAction;
   countries: CountryOption[];
-  /** The address being edited or prefilled; none for a new one. */
   address?: AddressView;
   onDone: () => void;
   onCancel?: () => void;
@@ -45,7 +38,7 @@ export function AddressForm({
   pendingLabel?: string;
   submitVariant?: "default" | "outline";
 }) {
-  const t = useTranslations("address");
+  const t = useTranslations("address.book");
   const [state, formAction] = useActionState(action, idle);
   const [clientErrors, setClientErrors] = useState<FieldErrors | null>(null);
 
@@ -57,36 +50,44 @@ export function AddressForm({
     clientErrors ?? (state.status === "error" ? (state.fieldErrors ?? {}) : {});
   const message = clientErrors === null && state.status === "error" ? state.message : undefined;
 
-  // A form with errors never reaches the Server Action: React skips a prevented submit.
-  const validate = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     const errors = clientAddressErrors(readAddressForm(new FormData(event.currentTarget)));
-    setClientErrors(errors);
-    if (errors) event.preventDefault();
+    if (errors !== null) {
+      event.preventDefault();
+      setClientErrors(errors);
+      return;
+    }
+    setClientErrors(null);
   };
 
   return (
-    <form action={formAction} onSubmit={validate} noValidate className="space-y-4">
+    <form action={formAction} noValidate onSubmit={handleSubmit} className="space-y-4">
       <FormMessage message={message} />
+
       {address ? <input type="hidden" name="id" value={address.id} /> : null}
+
       <AddressFields
         countries={countries}
         address={address}
         submitted={state.values}
         errors={fieldErrors}
       />
+
       <div className="flex gap-3 pt-2">
-        <SubmitButton
-          label={submitLabel ?? t("book.save")}
-          pendingLabel={pendingLabel ?? t("book.saving")}
-          variant={submitVariant}
-        />
+        <div className="flex-1">
+          <SubmitButton
+            label={submitLabel ?? t("save")}
+            pendingLabel={pendingLabel ?? t("saving")}
+            variant={submitVariant}
+          />
+        </div>
         {onCancel ? (
           <button
             type="button"
             onClick={onCancel}
-            className="h-12 shrink-0 rounded-button border border-input px-6 text-base font-medium hover:bg-accent"
+            className="h-12 shrink-0 rounded-button border border-input px-6 text-base font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
-            {t("book.cancel")}
+            {t("cancel")}
           </button>
         ) : null}
       </div>

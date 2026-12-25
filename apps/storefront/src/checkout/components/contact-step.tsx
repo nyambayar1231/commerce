@@ -1,21 +1,15 @@
 "use client";
 
-// Adapted from saleor-storefront: src/checkout/components/contact/{guest-contact,signed-in-user}.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
-import { Field, SubmitButton } from "@/ui/components/auth/auth-form-parts";
-import type { CheckoutSession, ContactAction, ContactActionState } from "../types";
+import type { CheckoutSession, ContactAction, ContactActionState } from "@/checkout/types";
+import { Field, linkClassName, SubmitButton } from "@/ui/components/auth/auth-form-parts";
 import { StepMessage } from "./step-message";
 
 const idle: ContactActionState = { status: "idle" };
 
-/**
- * Contact (ARCHITECTURE §10.9): a signed-in customer's email is used as is (the Server Action
- * reads it from the session, not from this form); a guest types one or signs in and comes back.
- */
+/** Contact step: the guest's email, or a signed-in customer's email from the session. */
 export function ContactStep({
   session,
   email,
@@ -23,7 +17,6 @@ export function ContactStep({
   logout,
 }: {
   session: CheckoutSession;
-  /** The email already on the checkout, for a guest coming back to this step. */
   email: string | null;
   setEmail: ContactAction;
   logout: () => Promise<void>;
@@ -40,25 +33,17 @@ export function ContactStep({
       </h1>
 
       {signedIn ? (
-        <div className="space-y-4">
-          <p className="text-sm">
-            {t("signedInAs", { email: session.email })}{" "}
-            <button
-              type="button"
-              onClick={() => logout()}
-              className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
-            >
-              {t("notYou")}
-            </button>
-          </p>
-          <form action={formAction} className="space-y-4">
-            <StepMessage message={state.message} />
-            <SubmitButton label={t("continue")} pendingLabel={t("continuing")} />
-          </form>
-        </div>
-      ) : (
-        <form action={formAction} noValidate className="space-y-4">
-          <StepMessage message={state.message} />
+        <p className="text-sm">
+          {t("signedInAs", { email: session.email })}{" "}
+          <button type="button" onClick={() => void logout()} className={linkClassName}>
+            {t("notYou")}
+          </button>
+        </p>
+      ) : null}
+
+      <form action={formAction} noValidate className="space-y-4">
+        <StepMessage message={state.status === "error" ? state.message : undefined} />
+        {signedIn ? null : (
           <Field
             name="email"
             type="email"
@@ -70,17 +55,17 @@ export function ContactStep({
             defaultValue={state.values?.email ?? email ?? ""}
             error={state.fieldErrors?.email}
           />
-          <SubmitButton label={t("continue")} pendingLabel={t("continuing")} />
-          <p className="text-center text-sm text-muted-foreground">
-            {t("haveAccount")}{" "}
-            <Link
-              href="/login?next=/checkout"
-              className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
-            >
-              {t("signIn")}
-            </Link>
-          </p>
-        </form>
+        )}
+        <SubmitButton label={t("continue")} pendingLabel={t("continuing")} />
+      </form>
+
+      {signedIn ? null : (
+        <p className="text-center text-sm text-muted-foreground">
+          {t("haveAccount")}{" "}
+          <Link href="/login?next=/checkout" className={linkClassName}>
+            {t("signIn")}
+          </Link>
+        </p>
       )}
     </section>
   );

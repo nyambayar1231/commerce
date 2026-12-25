@@ -12,7 +12,7 @@ import { log } from "@/lib/log";
 // The shopper's way back from a payment gateway's page (ADR-0016, ARCHITECTURE §10.9). The API
 // already makes the order once the payment is in (webhook or reconciliation); this only works out
 // where the shopper should be now, asking the API to read the payment at its gateway first
-// (Saleor's transactionProcess) so they rarely wait for the webhook. Every step is idempotent: a
+// (`transactionProcess`) so they rarely wait for the webhook. Every step is idempotent: a
 // reload or a second tab ends in the same place.
 
 export type ReturnDestination =

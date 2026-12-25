@@ -1,33 +1,41 @@
 "use client";
 
-// Adapted from saleor-storefront: src/ui/components/ui/accordion.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 import { ChevronDown } from "lucide-react";
 import { createContext, type ReactNode, useContext, useId, useState } from "react";
 import { cn } from "@/lib/utils";
 
-// Paper's accordion without its separate item-context wrapper: an item owns its value, the root
-// owns which values are open. The content is always in the HTML (collapsed with CSS only), so a
-// default-open row is readable by crawlers and without JavaScript.
+interface AccordionContextValue {
+  openValues: string[];
+  toggle: (value: string) => void;
+}
 
-type AccordionContextValue = { openItems: string[]; toggle: (value: string) => void };
+interface AccordionItemContextValue {
+  value: string;
+  prefix: string;
+  open: boolean;
+}
+
 const AccordionContext = createContext<AccordionContextValue | null>(null);
-const ItemContext = createContext<{ value: string; ids: string } | null>(null);
+const AccordionItemContext = createContext<AccordionItemContextValue | null>(null);
 
-function useAccordion() {
+function useAccordion(): AccordionContextValue {
   const context = useContext(AccordionContext);
-  if (!context) throw new Error("Accordion parts must be used within <Accordion>");
+  if (context === null) throw new Error("Accordion parts must be used within <Accordion>");
   return context;
 }
 
-function useItem() {
-  const item = useContext(ItemContext);
-  if (!item)
+function useAccordionItem(): AccordionItemContextValue {
+  const context = useContext(AccordionItemContext);
+  if (context === null) {
     throw new Error("AccordionTrigger/AccordionContent must be used within <AccordionItem>");
-  return item;
+  }
+  return context;
 }
 
+/**
+ * A disclosure accordion whose content always stays in the HTML (collapsed with CSS), so an
+ * open-by-default panel remains readable by crawlers and without JavaScript.
+ */
 export function Accordion({
   type = "multiple",
   defaultValue = [],
@@ -39,19 +47,23 @@ export function Accordion({
   children: ReactNode;
   className?: string;
 }) {
-  const [openItems, setOpenItems] = useState<string[]>(defaultValue);
-  const toggle = (value: string) =>
-    setOpenItems((prev) => {
-      if (prev.includes(value)) return prev.filter((item) => item !== value);
-      return type === "single" ? [value] : [...prev, value];
+  const [openValues, setOpenValues] = useState<string[]>(defaultValue);
+
+  const toggle = (value: string) => {
+    setOpenValues((current) => {
+      if (current.includes(value)) return current.filter((item) => item !== value);
+      return type === "single" ? [value] : [...current, value];
     });
+  };
+
   return (
-    <AccordionContext.Provider value={{ openItems, toggle }}>
+    <AccordionContext.Provider value={{ openValues, toggle }}>
       <div className={cn("w-full", className)}>{children}</div>
     </AccordionContext.Provider>
   );
 }
 
+/** Owns one item's value and unique id prefix for its trigger and content. */
 export function AccordionItem({
   value,
   children,
@@ -61,13 +73,17 @@ export function AccordionItem({
   children: ReactNode;
   className?: string;
 }) {
-  const ids = useId();
+  const { openValues } = useAccordion();
+  const rawId = useId();
+  const prefix = `accordion-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const open = openValues.includes(value);
+
   return (
-    <ItemContext.Provider value={{ value, ids }}>
-      <div className={cn("border-b", className)} data-value={value}>
+    <AccordionItemContext.Provider value={{ value, prefix, open }}>
+      <div data-value={value} className={cn("border-b", className)}>
         {children}
       </div>
-    </ItemContext.Provider>
+    </AccordionItemContext.Provider>
   );
 }
 
@@ -78,29 +94,29 @@ export function AccordionTrigger({
   children: ReactNode;
   className?: string;
 }) {
-  const { openItems, toggle } = useAccordion();
-  const { value, ids } = useItem();
-  const isOpen = openItems.includes(value);
+  const { toggle } = useAccordion();
+  const { value, prefix, open } = useAccordionItem();
+
   return (
     <button
       type="button"
-      id={`${ids}-trigger`}
-      aria-expanded={isOpen}
-      aria-controls={`${ids}-content`}
-      data-state={isOpen ? "open" : "closed"}
+      id={`${prefix}-trigger`}
+      aria-expanded={open}
+      aria-controls={`${prefix}-content`}
+      data-state={open ? "open" : "closed"}
       onClick={() => toggle(value)}
       className={cn(
-        "flex w-full items-center justify-between py-4 text-left font-medium transition-all",
+        "flex w-full items-center justify-between gap-4 py-4 text-left font-medium",
         className,
       )}
     >
       {children}
       <ChevronDown
-        aria-hidden="true"
         className={cn(
-          "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-300 ease-out",
-          isOpen && "rotate-180",
+          "size-4 shrink-0 text-muted-foreground transition-transform duration-300 ease-out motion-reduce:transition-none",
+          open && "rotate-180",
         )}
+        aria-hidden="true"
       />
     </button>
   );
@@ -113,18 +129,17 @@ export function AccordionContent({
   children: ReactNode;
   className?: string;
 }) {
-  const { openItems } = useAccordion();
-  const { value, ids } = useItem();
-  const isOpen = openItems.includes(value);
+  const { prefix, open } = useAccordionItem();
+
   return (
     <section
-      id={`${ids}-content`}
-      aria-labelledby={`${ids}-trigger`}
-      data-state={isOpen ? "open" : "closed"}
-      inert={!isOpen}
+      id={`${prefix}-content`}
+      aria-labelledby={`${prefix}-trigger`}
+      data-state={open ? "open" : "closed"}
+      inert={!open}
       className={cn(
-        "grid transition-[grid-template-rows] duration-300 ease-out",
-        isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+        "grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none",
+        open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
       )}
     >
       <div className="overflow-hidden">

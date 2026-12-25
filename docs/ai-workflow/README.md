@@ -14,7 +14,7 @@ Built and verified with Herdr core `hc` 0.1.18, OpenCode 2.2.6 and Claude Code (
 |---|---|---|---|
 | **Lead** | Claude Code (Opus), your session | `scripts/ai/start.sh` | Architecture, ADRs, dependencies, briefs, reading every diff, `verify.sh`, commits, reports |
 | **Implementer: DeepSeek** | OpenCode Go, `OC_MODEL_IMPLEMENT` (DeepSeek V4.1 Flash) | `spawn.sh <name> <brief>` | API, DB, dashboard (wrote M1–M14; the cheapest) |
-| **Implementer: GLM** | OpenCode Go, `OC_MODEL_UI` (GLM-5.3) | `spawn.sh <name> <brief> --model ui` | Storefront UI adapted from Paper (pages, components) |
+| **Implementer: GLM** | OpenCode Go, `OC_MODEL_UI` (GLM-5.3) | `spawn.sh <name> <brief> --model ui` | Storefront UI (pages, components) |
 | **Implementer: Sonnet** | Claude Code subagent (`model: sonnet`, worktree) | the lead's Agent tool | Security- and state-critical code: scaffolds and conventions, sessions/auth, cart, checkout, e2e, deploy |
 | **Implementer: Haiku** | Claude Code subagent (`model: haiku`, worktree) | the lead's Agent tool | Mechanical, fully specified work: message catalogs, translation drafts, SEO files, license headers |
 | **Researcher** | OpenCode Go, DeepSeek V4.1 Flash (`.opencode/agents/researcher.md`) | `spawn.sh <name> <brief> --role researcher --cwd .` | One research question per brief (template `prompts/research.md`); reads public web pages, and with full `browse` access in the owner's Chrome (owner, 2026-12-08; no purchases, posts or personal data); writes only `.ai/research/` |

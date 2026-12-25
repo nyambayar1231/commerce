@@ -1,6 +1,3 @@
-// Adapted from saleor-storefront: src/app/(storefront)/[locale]/[channel]/(main)/account/addresses/page.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
@@ -18,6 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 async function AddressesContent() {
   const [book, t] = await Promise.all([getAddressBook(), getTranslations("address.book")]);
   if (!book.ok) return <AccountLoadFailed title={t("title")} />;
+
   return (
     <AddressBook
       book={book.data}

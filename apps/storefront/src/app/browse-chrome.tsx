@@ -1,6 +1,3 @@
-// Adapted from saleor-storefront: src/app/(storefront)/[locale]/[channel]/(main)/main-chrome.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 import { useTranslations } from "next-intl";
 import { type ReactNode, Suspense } from "react";
 import {
@@ -27,31 +24,25 @@ import { HeaderFrame } from "@/ui/components/header-frame";
 import { BottomBar, BottomBarLink } from "@/ui/components/nav/bottom-bar";
 import { SearchBar } from "@/ui/components/nav/search-bar";
 
-/**
- * Skip link, header, `<main>`, footer and the phone bottom bar. Shared by the browse layout and
- * the top-level 404, which renders outside every route group. The nav and footer menu are cached
- * data islands; the search form reads no data, so it renders directly. The Ангилал tab reads only
- * the pathname for its current state, so its boundary streams at once with the other tabs'. The
- * cart drawer and the header's cart button share the open state through `CartUIProvider`.
- */
+/** The browse chrome with each runtime slot in its own Suspense island. */
 export function BrowseChrome({ children }: { children: ReactNode }) {
   const t = useTranslations("common");
-  const shopName = (
-    <Suspense fallback={<ShopNameSkeleton />}>
-      <ShopNameSlot />
-    </Suspense>
-  );
 
   return (
     <CartUIProvider>
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-button focus:bg-background focus:px-4 focus:py-2"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-button focus:bg-background focus:px-4 focus:py-2 focus:text-foreground"
       >
         {t("skipToContent")}
       </a>
+
       <HeaderFrame
-        shopName={shopName}
+        shopName={
+          <Suspense fallback={<ShopNameSkeleton />}>
+            <ShopNameSlot />
+          </Suspense>
+        }
         nav={
           <Suspense fallback={<NavSlotSkeleton />}>
             <NavSlot />
@@ -69,9 +60,11 @@ export function BrowseChrome({ children }: { children: ReactNode }) {
           </Suspense>
         }
       />
+
       <Suspense fallback={null}>
         <CartDrawerSlot />
       </Suspense>
+
       <BottomBar
         home={
           <Suspense fallback={<BottomBarTabSkeleton />}>
@@ -94,20 +87,24 @@ export function BrowseChrome({ children }: { children: ReactNode }) {
           </Suspense>
         }
       />
+
       <div className="flex min-h-[calc(100dvh-var(--header-height))] flex-col">
         <main id="main-content" className="flex-1">
           {children}
         </main>
         <Footer
-          shopName={shopName}
+          shopName={
+            <Suspense fallback={<ShopNameSkeleton />}>
+              <ShopNameSlot />
+            </Suspense>
+          }
           menu={
             <Suspense fallback={<FooterMenuSkeleton />}>
               <FooterMenuSlot />
             </Suspense>
           }
           copyright={
-            // The year is read at request time; the fallback keeps the line's height.
-            <Suspense fallback=" ">
+            <Suspense fallback={" "}>
               <CopyrightSlot />
             </Suspense>
           }

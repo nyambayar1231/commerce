@@ -1,26 +1,14 @@
 "use client";
 
-// Adapted from saleor-storefront: src/ui/components/nav/components/user-menu/{user-menu,components/user-avatar,components/user-info}.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import type { CustomerSummary } from "@/lib/auth/types";
 
-const itemClassName =
-  "block w-full rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:outline-hidden";
+const MENU_ITEM_CLASS =
+  "block w-full rounded-sm px-2 py-1.5 text-left text-sm text-popover-foreground transition-colors duration-fast hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground focus-visible:outline-hidden";
 
-function initials(user: CustomerSummary): string {
-  return user.firstName && user.lastName
-    ? `${user.firstName.slice(0, 1)}${user.lastName.slice(0, 1)}`
-    : user.email.slice(0, 2);
-}
-
-/**
- * Signed-in menu: a disclosure (button + panel), closed by Escape or a click outside; Escape
- * returns focus to the trigger. `logoutAction` is the Server Action, passed in by the page.
- */
+/** The signed-in shopper's disclosure menu: account links and sign out. */
 export function UserMenu({
   user,
   logoutAction,
@@ -30,67 +18,81 @@ export function UserMenu({
 }) {
   const t = useTranslations("userMenu");
   const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const name = user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : null;
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
-    const onPointerDown = (event: MouseEvent) => {
-      if (root.current && !root.current.contains(event.target as Node)) setOpen(false);
+
+    const onMouseDown = (event: MouseEvent) => {
+      const root = rootRef.current;
+      if (root !== null && event.target instanceof Node && root.contains(event.target)) return;
+      setOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       setOpen(false);
-      trigger.current?.focus();
+      triggerRef.current?.focus();
     };
-    document.addEventListener("mousedown", onPointerDown);
+
+    document.addEventListener("mousedown", onMouseDown);
     document.addEventListener("keydown", onKeyDown);
     return () => {
-      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("mousedown", onMouseDown);
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [open]);
 
+  const hasBothNames = user.firstName !== "" && user.lastName !== "";
+  const fullName = hasBothNames ? `${user.firstName} ${user.lastName}` : null;
+  const initials = hasBothNames
+    ? `${user.firstName.slice(0, 1)}${user.lastName.slice(0, 1)}`
+    : user.email.slice(0, 2);
+
   return (
-    <div ref={root} className="relative">
+    <div ref={rootRef} className="relative">
       <button
-        ref={trigger}
+        ref={triggerRef}
         type="button"
         aria-expanded={open}
         aria-controls="user-menu-panel"
-        onClick={() => setOpen((value) => !value)}
-        className="relative flex h-10 w-10 items-center justify-center rounded-full text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        onClick={() => setOpen((current) => !current)}
+        className="relative inline-flex size-10 items-center justify-center rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <span className="sr-only">{t("open")}</span>
         <span
-          className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-card text-center text-xs font-bold uppercase text-foreground"
           aria-hidden="true"
+          className="flex size-8 items-center justify-center rounded-full border border-border bg-card text-xs font-bold uppercase text-foreground"
         >
-          {initials(user)}
+          {initials}
         </span>
       </button>
+
       {open ? (
         <div
           id="user-menu-panel"
-          className="absolute right-0 top-full z-50 mt-1 w-56 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md"
+          className="absolute top-full right-0 z-50 mt-1 w-56 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md"
         >
-          <div className="truncate px-2 py-1.5 text-xs text-muted-foreground">
-            {name ? (
-              <span className="mb-0.5 block truncate font-medium text-foreground">{name}</span>
+          <div className="px-2 py-1.5 text-xs text-muted-foreground">
+            {fullName !== null ? (
+              <p className="mb-0.5 truncate font-medium text-foreground">{fullName}</p>
             ) : null}
-            <span className="block truncate">{user.email}</span>
+            <p className="truncate">{user.email}</p>
           </div>
-          <hr className="-mx-1 my-1 border-border" />
-          <Link href="/account" className={itemClassName} onClick={() => setOpen(false)}>
+
+          <div className="-mx-1 my-1 h-px bg-border" aria-hidden="true" />
+
+          <Link href="/account" onClick={() => setOpen(false)} className={MENU_ITEM_CLASS}>
             {t("myAccount")}
           </Link>
-          <Link href="/account/orders" className={itemClassName} onClick={() => setOpen(false)}>
+          <Link href="/account/orders" onClick={() => setOpen(false)} className={MENU_ITEM_CLASS}>
             {t("myOrders")}
           </Link>
-          <hr className="-mx-1 my-1 border-border" />
+
+          <div className="-mx-1 my-1 h-px bg-border" aria-hidden="true" />
+
           <form action={logoutAction}>
-            <button type="submit" className={itemClassName}>
+            <button type="submit" className={MENU_ITEM_CLASS}>
               {t("signOut")}
             </button>
           </form>

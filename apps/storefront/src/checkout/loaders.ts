@@ -43,7 +43,7 @@ async function getSavedAddresses(): Promise<AddressView[]> {
 
 /**
  * Everything the checkout page shows, once per request. No cookie, an unknown checkout or one
- * without lines is `empty` (Paper's empty-cart view); an API outage is `unavailable`, never an
+ * without lines is `empty`; an API outage is `unavailable`, never an
  * empty cart. The API refuses writes to a completed checkout but still reads it: the cookie is
  * cleared when completion succeeds, so a completed one reads as a cart only until then.
  */

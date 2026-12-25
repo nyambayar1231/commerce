@@ -1,5 +1,4 @@
-// CopyrightSlot adapted from saleor-storefront: src/ui/components/copyright-text.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
+import "server-only";
 
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
@@ -23,36 +22,38 @@ import { UserMenu } from "@/ui/components/nav/user-menu/user-menu";
 import { UserMenuLoginLink } from "@/ui/components/nav/user-menu/user-menu-login-link";
 import { UserMenuUnavailable } from "@/ui/components/nav/user-menu/user-menu-unavailable";
 
-// The chrome's data islands. They live in src/app because they call loaders; the frames in
-// src/ui receive them as slots (ARCHITECTURE §10.3). Each one reads runtime data, so it is always
-// rendered inside `<Suspense>` with a fallback of the same size.
+// Each slot reads runtime data, so it is always rendered inside Suspense with a same-size
+// fallback to prevent layout shift.
 
-/** The logo, or the shop's name as text when the API gives a name the logo doesn't spell. */
+function cartQuantity(cart: Awaited<ReturnType<typeof getCart>>): number {
+  return cart !== null && !isCartUnavailable(cart) ? cart.quantity : 0;
+}
+
 export async function ShopNameSlot() {
   const shop = await getShop();
-  return shop.name === artwork.shopName ? (
-    <Logo name={shop.name} className="h-[1.8em]" />
-  ) : (
-    shop.name
-  );
+  if (shop.name === artwork.shopName) {
+    return <Logo name={shop.name} className="h-[1.8em]" />;
+  }
+  return <>{shop.name}</>;
 }
 
-/** Skeleton for `ShopNameSlot`: reserves the line's height and about one name's width. */
 export function ShopNameSkeleton() {
   return (
-    <span aria-hidden="true" className="block h-[1.8em] w-[7.1em] animate-pulse rounded bg-muted" />
+    <span
+      aria-hidden="true"
+      className="inline-block h-[1.8em] w-[7.1em] animate-pulse rounded bg-muted align-middle"
+    />
   );
 }
 
-/** The desktop nav: "Бүх бүтээгдэхүүн" and the published category tree (cached). */
 export async function NavSlot() {
-  return <NavLinksDesktop categories={await getCategoryTree()} />;
+  const categories = await getCategoryTree();
+  return <NavLinksDesktop categories={categories} />;
 }
 
-/** Skeleton for `NavSlot`: a row of link-sized pulses inside the desktop nav's width. */
 export function NavSlotSkeleton() {
   return (
-    <div aria-hidden="true" className="flex gap-6">
+    <div aria-hidden="true" className="flex items-center gap-6">
       <span className="h-4 w-16 animate-pulse rounded bg-muted" />
       <span className="h-4 w-12 animate-pulse rounded bg-muted" />
       <span className="h-4 w-8 animate-pulse rounded bg-muted" />
@@ -60,30 +61,25 @@ export function NavSlotSkeleton() {
   );
 }
 
-/** The bottom bar's Нүүр tab: a link to the home page. */
 export function BottomBarHomeSlot() {
   return <BottomBarLink tab="home" />;
 }
 
-/** The bottom bar's Сагс tab with the item count, from the checkout cookie. */
 export async function BottomBarCartSlot() {
   const cart = await getCart();
-  const count = cart === null || isCartUnavailable(cart) ? 0 : cart.quantity;
-  return <BottomBarLink tab="cart" count={count} />;
+  return <BottomBarLink tab="cart" count={cartQuantity(cart)} />;
 }
 
-/** The bottom bar's Миний tab: the account when signed in, else sign-in (as `UserMenuSlot`). */
 export async function BottomBarAccountSlot() {
-  const current = await getCurrentUser();
-  return <BottomBarLink tab="account" signedIn={current.status === "authenticated"} />;
+  const user = await getCurrentUser();
+  return <BottomBarLink tab="account" signedIn={user.status === "authenticated"} />;
 }
 
-/** Skeleton for a bottom-bar slot that waits: the icon and label placeholders at the tab's size. */
 export function BottomBarTabSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="flex h-full w-full flex-col items-center justify-center gap-1"
+      className="flex h-full w-full flex-col items-center justify-center gap-0.5"
     >
       <span className="size-6 animate-pulse rounded bg-muted" />
       <span className="h-3 w-8 animate-pulse rounded bg-muted" />
@@ -91,65 +87,59 @@ export function BottomBarTabSkeleton() {
   );
 }
 
-/** The footer menu's columns (cached); no columns when the `footer` menu is empty. */
 export async function FooterMenuSlot() {
   const items = await getMenu("footer");
   return <FooterMenuColumns items={items} />;
 }
 
-/** Skeleton for `FooterMenuSlot`: three column-shaped pulses beside the brand column. */
+const FOOTER_MENU_PLACEHOLDERS = ["one", "two", "three"] as const;
+
 export function FooterMenuSkeleton() {
   return (
     <>
-      {[0, 1, 2].map((column) => (
-        <div key={column} aria-hidden="true">
-          <div className="mb-4 h-4 w-20 animate-pulse rounded bg-muted" />
-          <div className="h-4 w-24 animate-pulse rounded bg-muted" />
-          <div className="mt-3 h-4 w-16 animate-pulse rounded bg-muted" />
+      {FOOTER_MENU_PLACEHOLDERS.map((placeholder) => (
+        <div key={placeholder} aria-hidden="true" className="flex flex-col gap-4">
+          <span className="h-4 w-20 animate-pulse rounded bg-white/20" />
+          <div className="flex flex-col gap-3">
+            <span className="h-4 w-24 animate-pulse rounded bg-white/10" />
+            <span className="h-4 w-16 animate-pulse rounded bg-white/10" />
+          </div>
         </div>
       ))}
     </>
   );
 }
 
-/** Sign-in link, the customer's menu, or the "unavailable" icon, from the session cookie. */
 export async function UserMenuSlot() {
-  const current = await getCurrentUser();
-  if (current.status === "authenticated") {
-    return <UserMenu user={current.user} logoutAction={logout} />;
+  const user = await getCurrentUser();
+  if (user.status === "authenticated") {
+    return <UserMenu user={user.user} logoutAction={logout} />;
   }
-  return current.status === "unavailable" ? <UserMenuUnavailable /> : <UserMenuLoginLink />;
+  if (user.status === "unavailable") return <UserMenuUnavailable />;
+  return <UserMenuLoginLink />;
 }
 
-/** Skeleton for `UserMenuSlot`: the size of the sign-in link. */
 export function UserMenuSkeleton() {
   return <div aria-hidden="true" className="h-10 w-24 animate-pulse rounded-md bg-muted" />;
 }
 
-/** The header's cart button with the item count, from the checkout cookie. */
 export async function CartButtonSlot() {
   const cart = await getCart();
-  return <CartButton count={cart === null || isCartUnavailable(cart) ? 0 : cart.quantity} />;
+  return <CartButton count={cartQuantity(cart)} />;
 }
 
-/** The cart drawer: a client shell around contents rendered here from the cart. */
 export async function CartDrawerSlot() {
   const cart = await getCart();
-  const itemCount = cart === null || isCartUnavailable(cart) ? 0 : cart.quantity;
   return (
-    <CartDrawer itemCount={itemCount}>
+    <CartDrawer itemCount={cartQuantity(cart)}>
       <CartDrawerContents cart={cart} updateLine={updateLine} removeLine={removeLine} />
     </CartDrawer>
   );
 }
 
-/**
- * Copyright line with the current year. `new Date()` during a prerender is sync IO and breaks the
- * Cache Components prerender, so the clock is read after `connection()`: a small dynamic hole
- * filled per request.
- */
 export async function CopyrightSlot() {
   await connection();
+  const year = new Date().getFullYear();
   const [t, shop] = await Promise.all([getTranslations("footer"), getShop()]);
-  return t("copyright", { year: new Date().getFullYear(), shopName: shop.name });
+  return t("copyright", { year, shopName: shop.name });
 }

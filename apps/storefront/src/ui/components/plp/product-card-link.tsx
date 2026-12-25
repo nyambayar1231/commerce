@@ -1,47 +1,37 @@
 "use client";
 
-// Adapted from saleor-storefront: src/ui/components/plp/product-card-link.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 import Link, { useLinkStatus } from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-type ProductCardLinkProps = Omit<ComponentProps<typeof Link>, "prefetch"> & {
-  children: ReactNode;
-};
-
 /**
- * Product grid link with immediate pending feedback on slow networks.
- * Next.js may not show route `loading.tsx` until prefetch/response is ready —
- * `useLinkStatus` closes that gap.
- *
- * `prefetch` is intentionally not configurable: under `partialPrefetching` the default
- * (`auto`) fetches the PDP App Shell, while `prefetch={true}` would additionally resolve
- * each card's `[slug]` content — a full route render per card, so a grid would fan out
- * into dozens of them. The shell plus the pending state below covers the perceived gap.
+ * A card's link to its product. It takes no `prefetch`: the default fetches the product page's
+ * shared shell once, while `true` would render every product of a grid on the server.
  */
-export function ProductCardLink({ href, className, children, ...props }: ProductCardLinkProps) {
+export function ProductCardLink({
+  children,
+  ...link
+}: Omit<ComponentProps<typeof Link>, "prefetch"> & { children: ReactNode }) {
   return (
-    <Link href={href} className={className} {...props}>
-      <ProductCardLinkPending>{children}</ProductCardLinkPending>
+    <Link {...link}>
+      <DimWhilePending>{children}</DimWhilePending>
     </Link>
   );
 }
 
-function ProductCardLinkPending({ children }: { children: ReactNode }) {
+/**
+ * Answers a tap at once on a slow network, before the next page's loading state can show. Opacity
+ * also reaches children placed absolutely against the link, when this span itself has no height.
+ */
+function DimWhilePending({ children }: { children: ReactNode }) {
   const { pending } = useLinkStatus();
-
-  // `opacity-60` dims the card even when children are absolutely positioned against the
-  // <Link> (this <span> collapses to 0 height): opacity opens a stacking context that applies
-  // to absolutely-positioned descendants too.
   return (
     <span
+      aria-busy={pending}
       className={cn(
-        "block transition-opacity duration-150",
+        "block transition-opacity duration-fast",
         pending && "pointer-events-none opacity-60",
       )}
-      aria-busy={pending}
     >
       {children}
     </span>

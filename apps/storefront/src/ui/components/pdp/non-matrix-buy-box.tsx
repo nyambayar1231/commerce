@@ -1,6 +1,3 @@
-// Adapted from saleor-storefront: src/ui/components/pdp/non-matrix-buy-box.tsx and src/ui/components/pdp/variant-selection/variant-name-selector.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { VariantView } from "@/lib/catalog/types";
@@ -12,40 +9,28 @@ interface NonMatrixBuyBoxProps {
   productSlug: string;
 }
 
-/**
- * The non-matrix buy box: a product with several variants and no attribute matrix, so a list
- * is the honest picker. Each variant is a radio-style link that replaces the URL without
- * scrolling (`?variant=<id>`); sold-out variants are shown, marked with a strike-through.
- * A single-variant product has nothing to choose and renders nothing.
- */
 export function NonMatrixBuyBox({
   variants,
   selectedVariantId,
   productSlug,
 }: NonMatrixBuyBoxProps) {
   const t = useTranslations("pdp");
-
   if (variants.length <= 1) return null;
 
   const pricesVary = new Set(variants.map((variant) => variant.price)).size > 1;
 
   return (
-    <div className="space-y-3">
-      <span className="block text-sm font-semibold">{t("variantsLabel")}</span>
+    <div className="flex flex-col gap-3">
+      <span className="text-sm font-semibold">{t("variantsLabel")}</span>
       <div role="radiogroup" aria-label={t("variantsLabel")} className="flex flex-wrap gap-3">
         {variants.map((variant) => {
           const selected = variant.id === selectedVariantId;
           const soldOut = variant.stock === "outOfStock";
-          // The accessible name carries what the visual pill shows: the variant, its price
-          // when they differ, and its sold-out state.
-          const accessibleName = [
+          const label = [
             variant.name,
-            pricesVary ? variant.price : null,
-            soldOut ? t("outOfStock") : null,
-          ]
-            .filter(Boolean)
-            .join(", ");
-
+            ...(pricesVary ? [variant.price] : []),
+            ...(soldOut ? [t("outOfStock")] : []),
+          ].join(", ");
           return (
             <Link
               key={variant.id}
@@ -55,26 +40,23 @@ export function NonMatrixBuyBox({
               role="radio"
               aria-checked={selected}
               aria-current={selected ? "true" : undefined}
-              aria-label={accessibleName}
+              aria-label={label}
               className={cn(
-                "inline-flex min-h-11 min-w-18 items-center justify-center rounded-button border px-4 text-sm font-medium transition-all",
-                "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                "inline-flex min-h-11 min-w-18 items-center justify-center rounded-button border px-4 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                 selected
-                  ? "border-primary bg-primary/8 text-primary ring-1 ring-primary"
+                  ? "border-primary bg-primary/[0.08] text-primary ring-1 ring-primary"
                   : "border-input bg-background text-foreground hover:border-primary",
                 soldOut && "text-muted-foreground line-through",
               )}
             >
-              <span className="flex items-center gap-2">
-                {variant.name}
-                {pricesVary && (
-                  <span
-                    className={cn("text-xs", selected ? "opacity-80" : "text-muted-foreground")}
-                  >
-                    {variant.price}
-                  </span>
-                )}
-              </span>
+              {variant.name}
+              {pricesVary && (
+                <span
+                  className={cn("ml-2 text-xs", selected ? "opacity-80" : "text-muted-foreground")}
+                >
+                  {variant.price}
+                </span>
+              )}
             </Link>
           );
         })}

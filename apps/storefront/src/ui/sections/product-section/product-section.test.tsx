@@ -20,7 +20,7 @@ vi.mock("next-intl", () => ({
     return `${ns}.${key}`;
   },
 }));
-// The grid is Paper's own component, tested elsewhere; here it only proves the items arrive.
+// The grid is its own component, tested elsewhere; here it only proves the items arrive.
 vi.mock("@/ui/components/plp/product-grid", async () => {
   const { createElement } = await import("react");
   return {

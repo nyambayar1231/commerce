@@ -1,27 +1,26 @@
 "use client";
 
-// Adapted from saleor-storefront: src/ui/components/nav/components/user-menu/user-menu-login-link.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 import { UserIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 
-const NO_NEXT = new Set(["/", "/login", "/signup"]);
+const RETURN_TO_SELF = ["/", "/login", "/signup"];
 
-/** Guest: a link to /login that returns to the current page afterwards. */
+/** The header's sign-in link, returning to the current page after login when it makes sense. */
 export function UserMenuLoginLink() {
   const t = useTranslations("userMenu");
   const pathname = usePathname();
-  const href = NO_NEXT.has(pathname) ? "/login" : `/login?next=${encodeURIComponent(pathname)}`;
+  const href = RETURN_TO_SELF.includes(pathname)
+    ? "/login"
+    : `/login?next=${encodeURIComponent(pathname)}`;
 
   return (
     <Link
       href={href}
-      className="inline-flex h-10 items-center gap-2 rounded-md px-3 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+      className="inline-flex h-10 items-center gap-2 rounded-md px-3 text-sm font-medium text-foreground transition-colors duration-fast hover:bg-accent hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <UserIcon className="h-5 w-5" aria-hidden="true" />
+      <UserIcon className="size-5" aria-hidden="true" />
       {t("signIn")}
     </Link>
   );

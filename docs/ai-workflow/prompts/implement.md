@@ -32,8 +32,7 @@ Generated files you may regenerate (never hand-edit): <e.g. apps/api/schema.grap
 - `ARCHITECTURE.md` §<n>: <why>
 - `docs/adr/<file>`: <why>
 - `<our file>:<lines>`: <the pattern to follow>
-- Reference: `../saleor-core/<path>`, `../saleor-dashboard/src/<path>` or (UI only, FSL header)
-  `../saleor-storefront/src/<path>`: <what to match>
+- Reference: `../saleor-core/<path>`, `../saleor-dashboard/src/<path>` (never for the storefront): <what to match>
 
 ## Decisions already made
 

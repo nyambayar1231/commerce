@@ -76,8 +76,8 @@ export function toProduct(node: ProductDetailsNode): ProductView {
       };
     });
 
-  // The API lists the ancestors root first, without the category itself (Saleor's MPTT
-  // `get_ancestors()`); the trail ends with the product's own category.
+  // The API lists the ancestors root first, without the category itself;
+  // the trail ends with the product's own category.
   const breadcrumbs =
     node.category === null
       ? []

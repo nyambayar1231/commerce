@@ -1,27 +1,18 @@
-// Adapted from saleor-storefront: src/ui/components/plp/filter-bar.tsx and ui/{badge,dropdown-menu}.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 import { Check, ChevronDown } from "lucide-react";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
-// Paper's dropdown pills without Radix or client JavaScript: the pill is a `<button
-// popovertarget>` and its panel a native `popover` (light dismiss and Escape included); every
-// option is a plain `<Link>`. The panel sits under its pill with CSS anchor positioning; a browser
-// without it shows the popover centred, which is still usable.
-
-/** An option already worded: the bar turns the view model's choices into these. */
 export type FilterChoice = {
   key: string;
   label: string;
   href: string;
   selected: boolean;
-  /** Indentation steps, for nested categories. */
+  /** How deep a category sits in the tree. */
   level?: number;
 };
 
-/** Paper's small count badge: a selected state (primary), round like every count (system.md §4). */
+/** How many values are set. Left readable, so it is part of its button's name. */
 export function CountBadge({ count }: { count: number }) {
   return (
     <span className="inline-flex h-5 items-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground">
@@ -30,7 +21,7 @@ export function CountBadge({ count }: { count: number }) {
   );
 }
 
-/** The options of one filter as links; the selected one gets a check mark and `aria-current`. */
+/** The options as plain links: each one is the same page with one thing changed. */
 export function FilterChoiceList({
   choices,
   className,
@@ -40,22 +31,18 @@ export function FilterChoiceList({
 }) {
   return (
     <ul className={className}>
-      {choices.map((choice) => (
-        <li key={choice.key}>
+      {choices.map(({ key, label, href, selected, level }) => (
+        <li key={key}>
           <Link
-            href={choice.href}
-            aria-current={choice.selected ? "true" : undefined}
-            className={cn(
-              "flex min-h-11 items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-foreground outline-hidden",
-              "hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent",
-              choice.selected && "font-medium",
-            )}
-            style={choice.level ? { paddingLeft: `${0.5 + choice.level}rem` } : undefined}
+            href={href}
+            aria-current={selected ? "true" : undefined}
+            style={level ? { paddingLeft: `${0.5 + level}rem` } : undefined}
+            className="flex min-h-11 items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-foreground outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent aria-[current]:font-medium"
           >
-            <span className="flex h-4 w-4 shrink-0 items-center justify-center">
-              {choice.selected && <Check className="h-4 w-4 text-primary" aria-hidden="true" />}
+            <span className="size-4 shrink-0">
+              {selected && <Check aria-hidden="true" className="size-4 text-primary" />}
             </span>
-            <span className="flex-1">{choice.label}</span>
+            <span className="min-w-0 flex-1">{label}</span>
           </Link>
         </li>
       ))}
@@ -64,17 +51,20 @@ export function FilterChoiceList({
 }
 
 interface FilterPillProps {
-  /** Unique within the page: the popover's id and the anchor's name. */
+  /** Unique on the page: the panel's id and the name its position hangs on. */
   id: string;
   label: string;
-  /** Paper's badge: how many values of this filter are set. */
   count: number;
-  /** The panel's heading (Paper's dropdown label). */
   heading: string;
   choices: FilterChoice[];
   className?: string;
 }
 
+/**
+ * A button and the panel under it, with no client JavaScript: a native popover closes itself on a
+ * click outside or Escape, and CSS anchor positioning puts it under its button. A browser without
+ * anchors shows the panel in the middle of the screen, where it works just as well.
+ */
 export function FilterPill({ id, label, count, heading, choices, className }: FilterPillProps) {
   const anchor = `--${id}`;
   return (
@@ -82,26 +72,25 @@ export function FilterPill({ id, label, count, heading, choices, className }: Fi
       <Button
         type="button"
         variant="outline"
-        className="shrink-0"
         popoverTarget={id}
-        style={{ anchorName: anchor }}
+        className="shrink-0"
+        style={{ anchorName: anchor } as CSSProperties}
       >
         {label}
         {count > 0 && <CountBadge count={count} />}
-        <ChevronDown className="opacity-50" aria-hidden="true" />
+        <ChevronDown aria-hidden="true" className="opacity-50" />
       </Button>
       <div
         id={id}
         popover="auto"
-        className={cn(
-          "w-56 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-elevated",
-          "supports-[position-area:bottom]:inset-auto supports-[position-area:bottom]:m-[0.25rem_0_0]",
-        )}
-        style={{
-          positionAnchor: anchor,
-          positionArea: "bottom span-right",
-          positionTryFallbacks: "flip-inline",
-        }}
+        style={
+          {
+            positionAnchor: anchor,
+            positionArea: "bottom span-right",
+            positionTryFallbacks: "flip-inline",
+          } as CSSProperties
+        }
+        className="m-auto w-56 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-elevated supports-[position-area:bottom]:m-0 supports-[position-area:bottom]:mt-1"
       >
         <p className="px-2 py-1.5 text-sm font-semibold">{heading}</p>
         <div className="-mx-1 my-1 h-px bg-border" />

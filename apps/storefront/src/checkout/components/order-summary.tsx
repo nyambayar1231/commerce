@@ -1,15 +1,11 @@
-// Adapted from saleor-storefront: src/checkout/views/saleor-checkout/order-summary.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import type { CheckoutView } from "@/checkout/types";
 import { LineThumbnail } from "@/ui/components/cart/line-thumbnail";
-import type { CheckoutView } from "../types";
 
-/** The checkout's lines and totals, read-only: every figure was formatted on the server. */
+/** Read-only summary of the checkout's lines and totals. */
 export function OrderSummary({ checkout }: { checkout: CheckoutView }) {
   const t = useTranslations("checkout.summary");
-  const shippingChosen = checkout.hasDeliveryMethod;
 
   return (
     <section aria-labelledby="checkout-summary-title" className="p-6">
@@ -30,7 +26,7 @@ export function OrderSummary({ checkout }: { checkout: CheckoutView }) {
           <li key={line.id} className="flex gap-4 py-4 first:pt-0">
             <LineThumbnail image={line.image} productName={line.productName} className="size-16" />
             <div className="min-w-0 flex-1">
-              <p className="line-clamp-2 text-sm font-medium">{line.productName}</p>
+              <p className="line-clamp-2 text-sm font-medium text-foreground">{line.productName}</p>
               {line.variantName !== "" ? (
                 <p className="mt-0.5 text-sm text-muted-foreground">{line.variantName}</p>
               ) : null}
@@ -38,7 +34,7 @@ export function OrderSummary({ checkout }: { checkout: CheckoutView }) {
                 {t("quantity", { count: line.quantity })}
               </p>
             </div>
-            <span className="text-sm font-bold tabular-nums text-foreground">
+            <span className="shrink-0 text-sm font-bold tabular-nums text-foreground">
               {line.totalPrice}
             </span>
           </li>
@@ -52,9 +48,11 @@ export function OrderSummary({ checkout }: { checkout: CheckoutView }) {
         </div>
         <div className="flex justify-between">
           <dt className="text-muted-foreground">{t("shipping")}</dt>
-          <dd className="tabular-nums text-foreground">
-            {shippingChosen ? checkout.shipping : t("shippingPending")}
-          </dd>
+          {checkout.hasDeliveryMethod ? (
+            <dd className="tabular-nums text-foreground">{checkout.shipping}</dd>
+          ) : (
+            <dd className="text-foreground">{t("shippingPending")}</dd>
+          )}
         </div>
         <div className="flex justify-between border-t border-border pt-3 text-lg font-bold">
           <dt>{t("total")}</dt>

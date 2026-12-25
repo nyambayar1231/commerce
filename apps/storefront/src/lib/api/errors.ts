@@ -1,4 +1,4 @@
-// Mutation error codes (Saleor's `errors[].code`) → keys of the `errors` message namespace.
+// Mutation error codes (`errors[].code`) → keys of the `errors` message namespace.
 // Later steps extend the map.
 export type ErrorKey = "required" | "invalid" | "notFound" | "unavailable" | "generic";
 

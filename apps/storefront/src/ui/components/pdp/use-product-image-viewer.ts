@@ -1,25 +1,24 @@
-// Adapted from saleor-storefront: src/ui/components/pdp/use-product-image-viewer.ts (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 "use client";
 
-import * as React from "react";
+import { type Dispatch, type SetStateAction, useEffect, useState } from "react";
 
-/** Local open/close state for the fullscreen product image viewer. */
+/**
+ * Open/close state for the fullscreen product image viewer. The key resets the viewer when a
+ * variant switch reorders the images, so it never keeps an index from the old order.
+ */
 export function useProductImageViewer(imagesKey: string) {
-  const [viewerIndex, setViewerIndex] = React.useState<number | null>(null);
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: imagesKey is an intentional reset trigger (Paper's pattern), not a value the effect reads
-  React.useEffect(() => {
+  // biome-ignore lint/correctness/useExhaustiveDependencies: imagesKey is the intentional reset trigger.
+  useEffect(() => {
     setViewerIndex(null);
   }, [imagesKey]);
 
-  return {
-    viewerIndex,
-    isViewerOpen: viewerIndex !== null,
-    openViewer: setViewerIndex,
-    onViewerOpenChange: (open: boolean) => {
-      if (!open) setViewerIndex(null);
-    },
+  const isViewerOpen = viewerIndex !== null;
+  const openViewer: Dispatch<SetStateAction<number | null>> = setViewerIndex;
+  const onOpenChange = (open: boolean) => {
+    if (!open) setViewerIndex(null);
   };
+
+  return { viewerIndex, isViewerOpen, openViewer, onOpenChange };
 }

@@ -1,61 +1,46 @@
 "use client";
 
-// Adapted from saleor-storefront: src/ui/components/cart/cart-drawer.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 import { ShoppingBag, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useRef } from "react";
-import { cn } from "@/lib/utils";
 import { useCartUI } from "./cart-context";
 
-// Paper's cart sheet rebuilt on a native `<dialog>` (no dialog library): `showModal()` traps focus
-// and Escape closes it; the browser returns focus to the element that had it. The open state is
-// the provider's, so the header button and the add-to-cart buttons can open it; the dialog's
-// own `close` event (Escape, the close button, a backdrop click) writes it back.
+const TITLE_ID = "cart-drawer-title";
 
-/** The drawer's frame: title, close button, and the server-rendered contents. */
+/**
+ * The cart as a sheet on the right. A native modal `<dialog>` keeps focus inside, closes on Escape
+ * and gives focus back to whatever opened it, all without a library.
+ */
 export function CartDrawer({ itemCount, children }: { itemCount: number; children: ReactNode }) {
   const t = useTranslations("cart");
   const { isOpen, close } = useCartUI();
-  const dialog = useRef<HTMLDialogElement>(null);
+  const sheet = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    const element = dialog.current;
-    if (!element) return;
-    if (isOpen && !element.open) element.showModal();
-    if (!isOpen && element.open) element.close();
+    const dialog = sheet.current;
+    if (!dialog || dialog.open === isOpen) return;
+    if (isOpen) dialog.showModal();
+    else dialog.close();
   }, [isOpen]);
 
-  useEffect(() => {
-    const element = dialog.current;
-    if (!element) return;
-    // A click on the backdrop lands on the dialog element itself (its content fills the box).
-    const onBackdropClick = (event: MouseEvent) => {
-      if (event.target === element) close();
-    };
-    element.addEventListener("close", close);
-    element.addEventListener("click", onBackdropClick);
-    return () => {
-      element.removeEventListener("close", close);
-      element.removeEventListener("click", onBackdropClick);
-    };
-  }, [close]);
-
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: the click only catches the backdrop; Escape is the dialog's own.
     <dialog
-      ref={dialog}
-      aria-labelledby="cart-drawer-title"
-      className={cn(
-        "m-0 ml-auto h-dvh max-h-dvh w-full max-w-md overflow-hidden rounded-l-card border-none bg-background p-0",
-        "backdrop:bg-foreground/50",
-      )}
+      ref={sheet}
+      aria-labelledby={TITLE_ID}
+      // The browser can close the dialog by itself (Escape), so the state follows its event.
+      onClose={close}
+      // The content covers the whole box: a click on the dialog itself was on the backdrop.
+      onClick={(event) => {
+        if (event.target === event.currentTarget) close();
+      }}
+      className="m-0 ml-auto h-dvh max-h-dvh w-full max-w-md overflow-hidden rounded-l-card border-0 bg-background p-0 text-foreground backdrop:bg-foreground/50"
     >
       <div className="flex h-full flex-col">
-        <div className="flex items-center justify-between border-b border-border px-6 py-4">
+        <header className="flex items-center justify-between border-b border-border px-6 py-4">
           <div className="flex items-center gap-3">
-            <ShoppingBag className="h-5 w-5" aria-hidden="true" />
-            <h2 id="cart-drawer-title" className="text-lg font-semibold">
+            <ShoppingBag aria-hidden="true" className="size-5" />
+            <h2 id={TITLE_ID} className="text-lg font-semibold">
               {t("drawerTitle")}
             </h2>
             {itemCount > 0 && (
@@ -66,13 +51,13 @@ export function CartDrawer({ itemCount, children }: { itemCount: number; childre
           </div>
           <button
             type="button"
-            onClick={close}
             aria-label={t("close")}
-            className="flex size-11 items-center justify-center rounded-button transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={close}
+            className="inline-flex size-11 items-center justify-center rounded-button outline-hidden transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <X className="h-5 w-5" aria-hidden="true" />
+            <X aria-hidden="true" className="size-5" />
           </button>
-        </div>
+        </header>
         {children}
       </div>
     </dialog>

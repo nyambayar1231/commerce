@@ -1,157 +1,70 @@
-/* Adapted from saleor-storefront: src/styles/brand.css (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce) */
-/* See THIRD_PARTY_LICENSES.md */
-/**
- * ========================================
- * HOMELY DESIGN TOKENS: direction A, "price first" (docs/design/brand.md)
- * ========================================
- *
- * Single source of truth for visual design. Edit this file to rebrand.
- * Tailwind consumes these via the @theme block in src/app/globals.css.
- *
- * Color format: OKLCH (perceptually uniform, good for programmatic tweaks)
- *
- */
-
-/* ============================================
- * Light theme (only)
- * ============================================ */
 :root {
-  /* --- Color tokens: full OKLCH colours ---
-	 * Tailwind reads them through `@theme inline` in src/app/globals.css (`bg-primary` is
-	 * `background-color: var(--primary)`) and applies opacity modifiers with color-mix(), so
-	 * `bg-foreground/40` works. shadcn/ui components use the same names and also read them
-	 * directly (`var(--secondary)`); in CSS and inline styles use `var(--token)` too.
-	 * (Until 2026-12-09 these were bare `L C H` channels for Tailwind 3's <alpha-value>.)
-	 *
-	 * "Weightless" (2026-12-23): Sentry's palette, at the owner's request. Light grey page, ink text,
-	 * violet for actions, near-black purple for the dock and footer. Pink is a small accent only,
-	 * never text on grey (2.7:1). Lilac stands behind drawn objects. */
-  --night: oklch(0.2 0.04 300); /* #181225 */
-  --pink: oklch(0.7 0.24 345); /* #ff4bc1 */
-  --lilac: oklch(0.91 0.035 295); /* #e2dcf8 */
-  --background: oklch(0.953 0 0); /* #efefef: the page */
-  --card: oklch(1 0 0); /* white: cards, dropdowns, modals */
+  /* Weightless restyle (2026-12-23): light grey page, ink text, violet actions,
+     near-black purple dock and footer, pink as a tiny accent, lilac behind drawings. */
+  --night: oklch(0.2 0.04 300);
+  --pink: oklch(0.7 0.24 345);
+  --lilac: oklch(0.91 0.035 295);
+
+  --background: oklch(0.953 0 0);
+  --foreground: oklch(0.215 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.215 0 0);
   --popover: oklch(1 0 0);
-  --secondary: oklch(0.905 0.008 295); /* quiet panels, buttons */
-  --muted: oklch(0.905 0.008 295);
-  --accent: oklch(0.905 0.008 295); /* hover fill (shadcn's accent) */
-
-  /* --- Foregrounds (text on light surfaces) --- */
-  --foreground: oklch(0.215 0 0); /* #191919 */
-  --card-foreground: oklch(0.215 0 0); /* #191919 */
-  --popover-foreground: oklch(0.215 0 0); /* #191919 */
-  --secondary-foreground: oklch(0.215 0 0); /* #191919 */
-  --muted-foreground: oklch(0.44 0.02 295); /* 6.5:1 on the page */
-  --accent-foreground: oklch(0.215 0 0); /* #191919 */
-
-  /* --- Primary (actions, links, selected states) --- */
-  --primary: oklch(0.52 0.24 285); /* violet: actions, links, selected states; white on it 5.9:1 */
+  --popover-foreground: oklch(0.215 0 0);
+  --primary: oklch(0.52 0.24 285);
   --primary-foreground: oklch(1 0 0);
-
-  /* --- Semantic --- */
+  --secondary: oklch(0.905 0.008 295);
+  --secondary-foreground: oklch(0.215 0 0);
+  --muted: oklch(0.905 0.008 295);
+  --muted-foreground: oklch(0.44 0.02 295);
+  --accent: oklch(0.905 0.008 295);
+  --accent-foreground: oklch(0.215 0 0);
   --destructive: oklch(0.55 0.2 25);
   --destructive-foreground: oklch(0.98 0 0);
   --success: oklch(0.48 0.13 150);
   --success-foreground: oklch(0.98 0 0);
-  --bestseller: oklch(0.56 0.084 68); /* Bronze outline (~#8B6B3D) — bestseller badge */
+  --border: oklch(0.86 0.008 295);
+  --input: oklch(0.6 0.015 295);
+  --ring: oklch(0.52 0.24 285);
 
-  /* --- Interactive --- */
-  --border: oklch(0.86 0.008 295); /* dividers (decorative) */
-  /* #8e939a: field borders, 3.1:1 on white (WCAG 1.4.11); 2.8:1 on secondary */
-  --input: oklch(0.6 0.015 295); /* field borders, 3.3:1 on the page (WCAG 1.4.11) */
-  --ring: oklch(0.52 0.24 285); /* focus ring: the violet */
-
-  /* --- Typography: fluid type scale (rem + clamp) ---
-	 * Sized in rem so it respects the user's browser font size (a11y).
-	 * clamp() scales smoothly between mobile and desktop — no breakpoint jumps.
-	 * Weight / tracking / line-height are baked into the Tailwind fontSize tokens
-	 * (see the @theme block in globals.css: --text-*): text-display/h1/h2/h3/lead.
-	 *
-	 * --font-display: headings, Roboto Flex at weight 1000 with a width axis (src/lib/fonts.ts). */
   --font-display: var(--font-flex), var(--font-onest), system-ui, sans-serif;
-  --text-display: clamp(2.5rem, 1.7rem + 3.2vw, 4.75rem); /* 40 → 76px, the home headline only */
-  --text-h1: clamp(1.625rem, 1.35rem + 1.1vw, 2.25rem); /* 26 → 36px */
-  --text-h2: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem); /* 20 → 26px */
-  --text-h3: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); /* 17 → 20px */
-  --text-lead: clamp(1rem, 0.95rem + 0.25vw, 1.125rem); /* 16 → 18px */
-  --text-eyebrow: 0.75rem; /* 12px fixed — overlines, brand labels */
 
-  /* --- Layout / shape ---
-	 * Corner styles are split out so the whole UI can be re-shaped from one place.
-	 * To experiment with a different look in dev, change these here — every button,
-	 * input, card and tile follows. E.g. set --radius-button: 9999px for pill buttons
-	 * site-wide, or --radius-card: 0 for hard-edged tiles. No component edits needed. */
-  --radius: 1rem; /* 16px base: fields, menus, sheets → rounded-sm/md/lg/xl */
-  --radius-button: 1.5rem; /* 24px: a pill at button height, a soft block when text wraps */
-  --radius-card: 1.25rem; /* 20px: cards, image wells, panels */
+  --text-display: clamp(2.5rem, 1.7rem + 3.2vw, 4.75rem);
+  --text-h1: clamp(1.625rem, 1.35rem + 1.1vw, 2.25rem);
+  --text-h2: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  --text-h3: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-lead: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
 
-  /* --- Container widths ---
-	 * Named page-width tokens. `content` is the canonical storefront body width
-	 * (formerly the bare `max-w-7xl` magic string). Page width is a DESIGN DECISION:
-	 * full-bleed (`full`) is fully supported — Paper does not assume a fixed desktop
-	 * width. Even inside wide/full layouts, keep text measure readable (see README). */
-  --container-prose: 48rem; /* ~75ch reading measure — long-form copy, legal, FAQ */
-  --container-content: 80rem; /* 1280px — default storefront body width (was max-w-7xl) */
-  --container-wide: 96rem; /* 1536px — immersive / editorial layouts */
-  /* 160rem (2560px) — full-bleed feel on typical desktops; caps ultrawide / very wide 4K.
-	 * Identical to container-full below ~2560px CSS width; above that, content centers with
-	 * side margins. Use for immersive PDP and editorial bands. True edge-to-edge at any
-	 * resolution → container-full. See ui-design-system.md § Page width. */
+  --radius: 1rem;
+  --radius-button: 1.5rem;
+  --radius-card: 1.25rem;
+  --container-content: 80rem;
+  --container-wide: 96rem;
   --container-super-wide: 160rem;
-  --container-full: 100%; /* edge-to-edge content at every viewport width */
+  --container-nav: 100%;
 
-  /* Header/nav column width. Defaults to the main content width so the nav lines
-	 * up with page bodies (the current look). A brand can take the nav edge-to-edge
-	 * by setting this to var(--container-full) (or var(--container-wide)) — the header
-	 * bar AND the mega-menu panel follow, no component edits. Always reversible:
-	 * restore var(--container-content) for the default. */
-  --container-nav: var(--container-full);
-
-  /* --- Chrome heights (single source of truth for sticky/offset math) ---
-	 * Everything that needs to reason about "how tall is the fixed chrome?" reads
-	 * these instead of hardcoding magic numbers. Keep the announcement bar a known,
-	 * single-line height so the sum is deterministic; consumers always subtract the
-	 * MAX chrome (bar present), so a dismissed/absent bar only leaves harmless extra
-	 * space — it can never clip content. See `gallery-layout.ts`, `main-chrome.tsx`. */
-  --header-height: 4rem; /* matches header h-16 */
-  --nav-row-height: 2.8125rem; /* lg nav row: h-11 + 1px border */
-  /* Phones (below md): the floating dock (Нүүр, Ангилал, Сагс, Миний), 64px with 8px of air
-	 * around it, plus the iPhone home-indicator inset. Content below md ends above it. */
+  --header-height: 4rem;
+  --nav-row-height: 2.8125rem;
   --bottom-bar-height: calc(5rem + env(safe-area-inset-bottom));
-  --announcement-bar-height: 2.5rem; /* single-line announcement bar */
-  --chrome-offset: calc(var(--header-height) + var(--announcement-bar-height));
-  /* PDP-local vertical budget above/below the immersive image (breadcrumb, page
-	 * padding, gallery gap, controls row) — stable, not chrome-dependent. */
   --pdp-immersive-reserved: 9.5rem;
 
-  /* --- Section rhythm (fluid vertical spacing for full-bleed bands) ---
-	 * Use as py-section-* / gap-section-*. Keeps the cadence between marketing
-	 * sections consistent instead of ad-hoc `py-16 md:py-24 lg:py-28` per section. */
-  --section-space-sm: clamp(2.5rem, 1.7rem + 3vw, 4rem); /* 40 → 64px */
-  --section-space-md: clamp(4rem, 2.6rem + 5vw, 7rem); /* 64 → 112px */
-  --section-space-lg: clamp(5rem, 3rem + 7vw, 9rem); /* 80 → 144px */
+  --section-space-sm: clamp(2.5rem, 1.7rem + 3vw, 4rem);
+  --section-space-md: clamp(4rem, 2.6rem + 5vw, 7rem);
+  --section-space-lg: clamp(5rem, 3rem + 7vw, 9rem);
 
-  /* --- Elevation (use shadow-card / shadow-elevated / shadow-overlay) --- */
   --shadow-card: 0 1px 2px 0 oklch(0.204 0.007 258.4 / 0.05);
   --shadow-elevated: 0 4px 16px -2px oklch(0.204 0.007 258.4 / 0.1);
   --shadow-overlay: 0 12px 40px -4px oklch(0.204 0.007 258.4 / 0.18);
 
-  /* --- Motion ---
-	 * Standard durations / easings (use duration-fast|base|slow, ease-standard|emphasized).
-	 * Always pair non-trivial motion with a prefers-reduced-motion guard in components. */
   --duration-fast: 150ms;
   --duration-base: 250ms;
   --duration-slow: 400ms;
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
 
-  /* --- Skeleton --- */
   --skeleton-delay: 300ms;
 }
 
-/* ============================================
- * Delayed skeleton — invisible until --skeleton-delay
- * ============================================ */
 @keyframes skeleton-fade-in {
   from {
     opacity: 0;

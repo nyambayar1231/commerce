@@ -1,9 +1,6 @@
 "use client";
 
-// Adapted from saleor-storefront: src/ui/components/cart/cart-drawer.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
-import { Minus, Plus } from "lucide-react";
+import { type LucideIcon, Minus, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useOptimistic, useState, useTransition } from "react";
 import type { CartErrorKey, UpdateLineAction } from "@/lib/cart/types";
@@ -13,16 +10,14 @@ interface QuantityControlProps {
   /** The product's name, for the buttons' labels. */
   name: string;
   quantity: number;
-  /** What is available; null when stock is not tracked. */
+  /** The stock left; null when it is not tracked. */
   maxQuantity: number | null;
   updateLine: UpdateLineAction;
 }
 
 /**
- * Shared by the drawer and the cart page: - / value / + with labelled buttons. The number is
- * optimistic (`useOptimistic`): it shows the new value at once and snaps back when the action
- * fails, with the reason in an `aria-live` region. Disabled while a change is in flight, and +
- * stops at the available stock.
+ * A line's − and +. The new number shows at once; if the server refuses it, the old one comes back
+ * with the reason underneath.
  */
 export function QuantityControl({
   lineId,
@@ -32,55 +27,71 @@ export function QuantityControl({
   updateLine,
 }: QuantityControlProps) {
   const t = useTranslations("cart");
-  const messageId = useId();
+  const errorId = useId();
   const [shown, setShown] = useOptimistic(quantity);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<CartErrorKey | null>(null);
 
-  const change = (next: number) => {
+  function change(next: number) {
+    if (pending) return;
     setError(null);
     startTransition(async () => {
       setShown(next);
-      const state = await updateLine(lineId, next);
-      if (state.status === "error") setError(state.message ?? "generic");
+      const result = await updateLine(lineId, next);
+      if (result.status === "error") setError(result.message ?? "generic");
     });
-  };
-
-  const buttonClass =
-    "flex size-11 items-center justify-center transition-colors hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40";
+  }
 
   return (
-    <div>
+    <div className="min-w-0">
       <fieldset
-        aria-describedby={messageId}
-        className="m-0 inline-flex min-w-0 items-center overflow-hidden rounded-button border border-input p-0"
+        aria-describedby={errorId}
+        className="inline-flex min-w-0 items-center overflow-hidden rounded-button border border-input"
       >
         <legend className="sr-only">{t("quantity", { name })}</legend>
-        <button
-          type="button"
-          onClick={() => change(shown - 1)}
+        <StepButton
+          icon={Minus}
+          label={t("decrease", { name })}
           disabled={pending || shown <= 1}
-          className={buttonClass}
-        >
-          <Minus className="size-5" aria-hidden="true" />
-          <span className="sr-only">{t("decrease", { name })}</span>
-        </button>
-        <span className="w-9 text-center text-sm font-medium tabular-nums" aria-live="off">
+          onClick={() => change(shown - 1)}
+        />
+        <span aria-live="off" className="w-9 text-center text-sm font-medium tabular-nums">
           {shown}
         </span>
-        <button
-          type="button"
-          onClick={() => change(shown + 1)}
+        <StepButton
+          icon={Plus}
+          label={t("increase", { name })}
           disabled={pending || (maxQuantity !== null && shown >= maxQuantity)}
-          className={buttonClass}
-        >
-          <Plus className="size-5" aria-hidden="true" />
-          <span className="sr-only">{t("increase", { name })}</span>
-        </button>
+          onClick={() => change(shown + 1)}
+        />
       </fieldset>
-      <p id={messageId} role="status" aria-live="polite" className="mt-1 text-sm text-destructive">
-        {error === null ? null : t(`errors.${error}`)}
+      <p id={errorId} role="status" aria-live="polite" className="mt-1 text-sm text-destructive">
+        {error && t(`errors.${error}`)}
       </p>
     </div>
+  );
+}
+
+function StepButton({
+  icon: Icon,
+  label,
+  disabled,
+  onClick,
+}: {
+  icon: LucideIcon;
+  label: string;
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className="flex size-11 items-center justify-center outline-hidden transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-40"
+    >
+      <Icon aria-hidden="true" className="size-5" />
+      <span className="sr-only">{label}</span>
+    </button>
   );
 }

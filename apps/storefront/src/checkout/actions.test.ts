@@ -664,7 +664,7 @@ describe("placeOrder with a gateway the shopper pays on its own page (Wire, ADR-
 });
 
 describe("placeOrder when the API refuses to start a payment for a checkout that can't become an order (ADR-0016 §7)", () => {
-  // A gateway that settles later checks the checkout first and answers Saleor's INVALID on the
+  // A gateway that settles later checks the checkout first and answers INVALID on the
   // field completion would have refused (QA run 2026-11-27, J6.3: the shopper saw "Алдаа гарлаа").
   const refused = (field: string) =>
     ok({

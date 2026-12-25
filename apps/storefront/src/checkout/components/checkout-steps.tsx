@@ -1,47 +1,40 @@
 "use client";
 
-// Adapted from saleor-storefront: src/checkout/views/saleor-checkout/checkout-header.tsx (FSL-1.1-ALv2, Copyright 2026 Saleor Commerce)
-// See THIRD_PARTY_LICENSES.md
-
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { type CheckoutStep, STEPS } from "@/checkout/types";
 import { cn } from "@/lib/utils";
-import { STEPS } from "../types";
 
-/**
- * The three checkout steps in the header, the current one `aria-current="step"`. It reads the
- * URL: the checkout page redirects to the step the checkout allows, so `?step=` is always the
- * real one. Earlier steps are links; later ones are not reachable yet. Outside `/checkout` (the
- * order page) it shows nothing.
- */
+/** The checkout progress in the header; it reads only the URL. */
 export function CheckoutSteps({ variant }: { variant: "desktop" | "mobile" }) {
   const t = useTranslations("checkout.steps");
   const pathname = usePathname();
-  const requested = useSearchParams().get("step");
+  const searchParams = useSearchParams();
+
   if (pathname !== "/checkout") return null;
 
-  const current = Math.max(
-    STEPS.findIndex((step) => step === requested),
-    0,
-  );
-  const total = STEPS.length;
-  const label = t(STEPS[current] ?? "contact");
+  const requested = searchParams.get("step");
+  const found = STEPS.indexOf(requested as CheckoutStep);
+  const currentIndex = found === -1 ? 0 : found;
+  const currentStep = STEPS[currentIndex] ?? "contact";
 
   if (variant === "mobile") {
     return (
-      <nav className="mt-3 md:hidden" aria-label={t("ariaLabel")}>
-        <div className="mb-2 flex items-center justify-between text-sm text-muted-foreground">
-          <span>{t("stepOf", { step: current + 1, total })}</span>
+      <nav aria-label={t("ariaLabel")} className="mt-3 md:hidden">
+        <div className="flex items-center justify-between gap-4 text-sm">
+          <span className="text-muted-foreground">
+            {t("stepOf", { step: currentIndex + 1, total: STEPS.length })}
+          </span>
           <span aria-current="step" className="font-medium text-foreground">
-            {label}
+            {t(currentStep)}
           </span>
         </div>
-        <div className="h-1 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+        <div aria-hidden="true" className="mt-2 h-1 w-full overflow-hidden rounded-full bg-muted">
           <div
-            className="h-full bg-primary transition-all duration-300"
-            style={{ width: `${((current + 1) / total) * 100}%` }}
+            className="h-full rounded-full bg-primary transition-all duration-300"
+            style={{ width: `${((currentIndex + 1) / STEPS.length) * 100}%` }}
           />
         </div>
       </nav>
@@ -49,65 +42,56 @@ export function CheckoutSteps({ variant }: { variant: "desktop" | "mobile" }) {
   }
 
   return (
-    <>
-      <nav className="hidden items-center gap-2 md:flex" aria-label={t("ariaLabel")}>
-        <ol className="flex items-center">
-          {STEPS.map((step, index) => {
-            const done = index < current;
-            const body = (
-              <>
+    <nav aria-label={t("ariaLabel")} className="hidden items-center gap-2 md:flex">
+      <ol className="flex items-center">
+        {STEPS.map((step, index) => {
+          const completed = index < currentIndex;
+          const current = index === currentIndex;
+          const badgeClass = cn(
+            "flex size-6 shrink-0 items-center justify-center rounded-full text-sm font-medium",
+            index <= currentIndex
+              ? "bg-primary text-primary-foreground"
+              : "bg-secondary text-muted-foreground",
+          );
+          const labelClass = cn(
+            "text-sm",
+            current ? "font-medium text-foreground" : "",
+            !current && completed ? "text-foreground" : "",
+            !completed && !current ? "text-muted-foreground" : "",
+          );
+          const content = (
+            <>
+              <span className={badgeClass}>
+                {completed ? <Check className="size-3.5" aria-hidden="true" /> : index + 1}
+              </span>
+              <span className={labelClass}>{t(step)}</span>
+            </>
+          );
+
+          return (
+            <li key={step} className="flex items-center">
+              {completed ? (
+                <Link href={`/checkout?step=${step}`} className="flex min-h-11 items-center gap-2">
+                  {content}
+                </Link>
+              ) : (
                 <span
-                  className={cn(
-                    "flex size-6 items-center justify-center rounded-full text-sm font-medium",
-                    index <= current
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-secondary text-muted-foreground",
-                  )}
+                  aria-current={current ? "step" : undefined}
+                  className="flex items-center gap-2"
                 >
-                  {done ? <Check className="size-3.5" aria-hidden="true" /> : index + 1}
+                  {content}
                 </span>
+              )}
+              {index < STEPS.length - 1 ? (
                 <span
-                  className={cn(
-                    "text-sm",
-                    index === current
-                      ? "font-medium text-foreground"
-                      : index < current
-                        ? "text-foreground"
-                        : "text-muted-foreground",
-                  )}
-                >
-                  {t(step)}
-                </span>
-              </>
-            );
-            return (
-              <li key={step} className="flex items-center">
-                {done ? (
-                  <Link
-                    href={`/checkout?step=${step}`}
-                    className="flex min-h-11 items-center gap-2"
-                  >
-                    {body}
-                  </Link>
-                ) : (
-                  <span
-                    aria-current={index === current ? "step" : undefined}
-                    className="flex items-center gap-2"
-                  >
-                    {body}
-                  </span>
-                )}
-                {index < total - 1 ? (
-                  <span
-                    aria-hidden="true"
-                    className={cn("mx-4 h-px w-8", done ? "bg-primary" : "bg-border")}
-                  />
-                ) : null}
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
-    </>
+                  aria-hidden="true"
+                  className={cn("mx-4 h-px w-8", completed ? "bg-primary" : "bg-border")}
+                />
+              ) : null}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
   );
 }
